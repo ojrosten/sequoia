@@ -217,6 +217,22 @@ namespace sequoia::testing
           "MSVC pointer to function as a template argument",
           tidy_name("reset_on_move<int (__cdecl*)(void),0>", msvc_type{}),
           "reset_on_move<int (*)(), 0>"s);
+
+    check(equality, "__int64",          tidy_name("__int64",          msvc_type{}), "long long"s);
+    check(equality, "unsigned __int64", tidy_name("unsigned __int64", msvc_type{}), "unsigned long long"s);
+    check(equality,
+          "__int64 as a template argument",
+          tidy_name("class std::vector<__int64,class std::allocator<__int64> >", msvc_type{}),
+          "std::vector<long long, std::allocator<long long> >"s);
+
+    check(equality, "An identifier containing __int64",     tidy_name("my__int64_t", msvc_type{}), "my__int64_t"s);
+    check(equality, "An identifier ending in __int64",      tidy_name("as__int64",   msvc_type{}), "as__int64"s);
+    check(equality, "An identifier beginning with __int64", tidy_name("__int64_tag", msvc_type{}), "__int64_tag"s);
+    check(equality,
+          "An identifier containing __int64, beside an __int64",
+          tidy_name("my__int64_t<__int64>", msvc_type{}),
+          "my__int64_t<long long>"s);
+
     check(equality, "", tidy_name("",  gcc_type{}), ""s);
     check(equality, "", tidy_name(" ", gcc_type{}), " "s);
     check(equality,
