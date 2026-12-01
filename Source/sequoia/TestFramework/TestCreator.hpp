@@ -122,14 +122,26 @@ namespace sequoia::testing
 
     void full_name(std::string name) { m_FullName = std::move(name); }
 
-    /** \brief Returns the path of the testing utilities, if one was given.
+    /** \brief Returns the path of the file holding the testing utilities, if
+               they were given.
 
         Otherwise, returns an empty path.
      */
     [[nodiscard]]
     const std::filesystem::path& testing_utilities() const noexcept { return m_TestingUtilities; }
 
-    void testing_utilities(std::filesystem::path header) { m_TestingUtilities = std::move(header); }
+    /** \brief Sets `testing_utilities()` to the path of the regular file that
+               `utilitiesHeader` names within the tests repository.
+
+        `utilitiesHeader` is normalised, and made relative to the tests
+        repository if it is absolute; it then names each regular file whose
+        path within the repository ends with it, component by component.
+
+        \throws std::runtime_error if `utilitiesHeader` is empty, lies outside
+                the tests repository, or names no regular file there, or
+                several.
+     */
+    void testing_utilities(const std::filesystem::path& utilitiesHeader);
 
     void generate_source_files(gen_source_option opt)
     {
@@ -176,9 +188,8 @@ namespace sequoia::testing
         may lie outside the directory requested.
 
         \throws std::runtime_error if
-        -# The header under test cannot be found and is not to be generated;
-        -# `testing_utilities()` does not name exactly one regular file anywhere within the tests repository;
-        -# A full name was given which cannot name the test.
+        - The header under test cannot be found and is not to be generated;
+        - A full name was given which cannot name the test.
 
         These conditions are checked before any file is written.
      */
@@ -262,13 +273,6 @@ namespace sequoia::testing
     void on_source_path_error() const;
 
     void finalize_header(const std::filesystem::path& sourcePath);
-
-    /** \brief Replaces `testing_utilities()` with the path of the regular file it names anywhere within the
-        tests repository.
-
-        \throws std::runtime_error if `testing_utilities()` names no such file, or several.
-     */
-    void locate_testing_utilities();
 
     /** \brief Checks that the full name can name the test.
 
