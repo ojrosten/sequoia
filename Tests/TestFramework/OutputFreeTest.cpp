@@ -1028,12 +1028,12 @@ namespace sequoia::testing
                                                      compiler_flavour_constant<Flavour> compiler,
                                                      const std::string& prediction)
   {
-    const auto tidied{tidy_name(std::move(name), compiler)};
-    check(equality, description, tidied, prediction);
+    const auto tidiedName{tidy_name(std::move(name), compiler)};
+    check(equality, description, tidiedName, prediction);
     check(equality,
           {append_lines(report(description), "A second pass leaves the result unchanged"), no_source_location},
-          tidy_name(tidied, compiler),
-          tidied
+          tidy_name(tidiedName, compiler),
+          tidiedName
     );
   }
 }
