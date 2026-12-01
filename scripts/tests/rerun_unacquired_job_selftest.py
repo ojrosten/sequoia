@@ -67,11 +67,21 @@ SETTLED_JOBS_READER = SCRIPTS / 'read_settled_jobs.sh'
 WAIT_LINE        = 'wait_limit=420 interval=10\n'
 SHRUNK_WAIT_LINE = 'wait_limit=4 interval=1\n'
 
+# The repository and the run the script is given, the workflow and branch of
+# the run, and runs of that workflow and branch created after it and before it.
+REPOSITORY   = 'owner/repo'
+RUN_ID       = 7
+WORKFLOW_ID  = 3
+BRANCH       = 'b'
+NEWER_RUN_ID = RUN_ID + 1
+OLDER_RUN_ID = RUN_ID - 1
+
 # Far beyond the longest run of the script, about 5 s, in which the jobs cannot
 # be read and read_settled_jobs.sh waits its shrunk 4 s.
 DEADLINE_SECONDS = 60
 
-# The fake gh serves $FAKE/run.json for the run, $FAKE/jobs.json for the jobs,
+# The body of the fake gh, which a line setting $run_id to RUN_ID precedes. The
+# fake serves $FAKE/run.json for run $run_id, $FAKE/jobs.json for the jobs,
 # and $FAKE/every_attempt_jobs.json for the jobs of every attempt, each job on
 # a line of its own; and the `annotation` field of each job in
 # $FAKE/every_attempt_jobs.json as that job's annotations. From
@@ -84,8 +94,7 @@ DEADLINE_SECONDS = 60
 # call fail as gh does on an HTTP error, whose status the file can hold. A file
 # $FAKE/runs_empty or $FAKE/runs_malformed makes the list of runs an empty
 # answer, or one whose second page holds no list.
-FAKE_GH = r'''#!/bin/bash
-echo "$*" >> "$FAKE/calls"
+FAKE_GH = r'''echo "$*" >> "$FAKE/calls"
 shift
 method=GET
 if [ "$1" = -X ]; then method=$2; shift 2; fi
@@ -127,25 +136,20 @@ case "$method $path" in
     id=${path#*check-runs/}
     jq -r --argjson id "${id%/annotations}" '.[] | select(.id == $id) | .annotation // empty' \
        "$FAKE/every_attempt_jobs.json";;
-  'GET '*/runs/7/jobs'?filter=all'*)
+  'GET '*/runs/$run_id/jobs'?filter=all'*)
     failing every_attempt_jobs
     jq -c '.[]' "$FAKE/every_attempt_jobs.json";;
-  'GET '*/runs/7/jobs*)
+  'GET '*/runs/$run_id/jobs*)
     failing jobs
     jq -c '.[]' "$FAKE/jobs.json"
     if [ -f "$FAKE/runs_after_jobs.json" ]; then mv "$FAKE/runs_after_jobs.json" "$FAKE/runs.json"; fi;;
-  'GET '*/runs/7)                  failing run; cat "$FAKE/run.json";;
+  'GET '*/runs/$run_id)            failing run; cat "$FAKE/run.json";;
   *)                               echo "the fake gh has no answer for: $method $path" >&2; exit 1;;
 esac
 '''
 
 NOT_ACQUIRED          = 'The job was not acquired by Runner of type hosted even after multiple attempts'
 FAILED_TO_BE_ACQUIRED = 'The job was not started because it repeatedly failed to be acquired (5 attempts).'
-
-# The run the script is given, and the workflow and branch of its runs.
-RUN_ID      = 7
-WORKFLOW_ID = 3
-BRANCH      = 'b'
 
 
 def timestamp_of(time):
@@ -162,16 +166,17 @@ def job(job_id, conclusion, step_count, runner, name, *, annotation=None):
             'annotation': annotation}
 
 
-def with_times(created, completed, listed):
-    """Return the job `listed`, created and completed at those times of
+def with_times(created, completed, listed_job):
+    """Return `listed_job`, created and completed at those times of
     2026-11-04."""
-    return listed | {'created_at': timestamp_of(created), 'completed_at': timestamp_of(completed)}
+    return listed_job | {'created_at': timestamp_of(created), 'completed_at': timestamp_of(completed)}
 
 
 def jobs_of_attempts(*attempts):
     """Return the jobs lists of a run's attempts, the first attempt's first, as
     one list."""
-    return tuple(listed | {'run_attempt': attempt} for attempt, jobs in enumerate(attempts, 1) for listed in jobs)
+    return tuple(listed_job | {'run_attempt': attempt}
+                 for attempt, jobs in enumerate(attempts, 1) for listed_job in jobs)
 
 
 def workflow_run(run_id, status, *, workflow_id=WORKFLOW_ID, branch=BRANCH, event='push', days=0):
@@ -179,6 +184,9 @@ def workflow_run(run_id, status, *, workflow_id=WORKFLOW_ID, branch=BRANCH, even
     created = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=days)
     return {'id': run_id, 'status': status, 'workflow_id': workflow_id, 'head_branch': branch, 'event': event,
             'created_at': created.strftime('%Y-%m-%dT%H:%M:%SZ')}
+
+
+THIS_RUN = workflow_run(RUN_ID, 'completed')
 
 
 LOST_COLUMN = (job(10, 'success',   3,  'r1', 'scope'),
@@ -330,12 +338,26 @@ class Outcome:
     calls:           list[str]
     reruns:          list[str]
 
+    @property
+    def every_line(self):
+        """The lines of standard output, then those of standard error."""
+        return self.standard_output + self.standard_error
+
 
 def lines_of(text):
     """Return the lines of `text`, each ended by an LF, or by the end of
-    `text`."""
+    `text`.
+
+    str.splitlines would also split at a CR, a VT, an FF, \\x1c to \\x1e, \\x85
+    and the Unicode separators, and so split a logged name that grep, and
+    GitHub's log, read as one line."""
     lines = text.split('\n')
     return lines[:-1] if lines[-1] == '' else lines
+
+
+def any_line_starts_with(lines, prefix):
+    """Return whether one of `lines` starts with `prefix`."""
+    return any(line.startswith(prefix) for line in lines)
 
 
 def lines_recorded_in(file):
@@ -345,18 +367,19 @@ def lines_recorded_in(file):
 
 
 def write_json(file, value):
+    """Write `value` to `file` as JSON."""
     file.write_text(json.dumps(value), encoding='utf-8', newline='\n')
 
 
-def outcome_of_script(script_copies, directory, arguments, gh_repo):
+def outcome_of_script(script_directory, directory, arguments, gh_repo):
     """Return the outcome of the script given `arguments` and, where `gh_repo`
     is not None, $GH_REPO, run from `directory`, with the fake gh serving what
     `directory` holds. Kill a run that outlives DEADLINE_SECONDS, with every
     process it started, and raise subprocess.TimeoutExpired."""
     environment = ({name: value for name, value in os.environ.items() if name != 'GH_REPO'}
-                   | {'FAKE': str(directory), 'PATH': f'{script_copies / "bin"}{os.pathsep}{os.environ["PATH"]}'}
+                   | {'FAKE': str(directory), 'PATH': f'{script_directory / "bin"}{os.pathsep}{os.environ["PATH"]}'}
                    | ({} if gh_repo is None else {'GH_REPO': gh_repo}))
-    with subprocess.Popen(['bash', str(script_copies / 'rerun_unacquired_job.sh'), *arguments], cwd=directory,
+    with subprocess.Popen(['bash', str(script_directory / 'rerun_unacquired_job.sh'), *arguments], cwd=directory,
                           env=environment, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                           start_new_session=True) as process:
         try:
@@ -372,39 +395,39 @@ def outcome_of_script(script_copies, directory, arguments, gh_repo):
                    lines_recorded_in(directory / 'calls'), lines_recorded_in(directory / 'reruns'))
 
 
-def outcome_of_case(script_copies, directory, jobs, *, attempt=1, every_attempt_jobs=None, run=None, runs=None,
-                    runs_after_jobs=None, files=None):
+def outcome_of_attempt(script_directory, directory, jobs, *, attempt=1, every_attempt_jobs=None, run=None,
+                       runs=None, runs_after_jobs=None, files=None):
     """Return the outcome of the script given attempt `attempt` of run RUN_ID,
     by default the first, with the fake gh serving `jobs` as that attempt's
     and `every_attempt_jobs` as every attempt's, by default `jobs`.
 
-    The run is `run`, by default a push to BRANCH whose attempt began when the
-    first of `jobs` was created. The workflow's and branch's runs are `runs`,
-    by default the run alone, completed, and `runs_after_jobs` once the jobs
-    are read. `files` maps the names of other files for the fake gh to their
-    text."""
-    attempt_jobs = tuple(listed | {'run_attempt': attempt} for listed in jobs)
+    The run is `run`, by default a push to BRANCH whose attempt began at the
+    earliest creation time of `jobs`. The workflow's and branch's runs are
+    `runs`, by default the run alone, completed, and `runs_after_jobs` once
+    the jobs are read. `files` maps the names of other files for the fake gh
+    to their text."""
+    attempt_jobs = tuple(listed_job | {'run_attempt': attempt} for listed_job in jobs)
     write_json(directory / 'jobs.json', attempt_jobs)
     write_json(directory / 'every_attempt_jobs.json',
                attempt_jobs if every_attempt_jobs is None else every_attempt_jobs)
     write_json(directory / 'run.json',
-               workflow_run(RUN_ID, 'completed') | {'run_started_at': min(listed['created_at'] for listed in jobs)}
+               THIS_RUN | {'run_started_at': min(listed_job['created_at'] for listed_job in jobs)}
                if run is None else run)
-    write_json(directory / 'runs.json', [workflow_run(RUN_ID, 'completed')] if runs is None else runs)
+    write_json(directory / 'runs.json', [THIS_RUN] if runs is None else runs)
     if runs_after_jobs is not None:
         write_json(directory / 'runs_after_jobs.json', runs_after_jobs)
     for name, text in (files or {}).items():
         (directory / name).write_text(text, encoding='utf-8', newline='\n')
-    return outcome_of_script(script_copies, directory, [str(RUN_ID), str(attempt)], 'owner/repo')
+    return outcome_of_script(script_directory, directory, [str(RUN_ID), str(attempt)], REPOSITORY)
 
 
-def rerun_path_of(job_id):
+def rerun_request_path_of(job_id):
     """Return the path of the re-run of job `job_id`."""
-    return f'repos/owner/repo/actions/jobs/{job_id}/rerun'
+    return f'repos/{REPOSITORY}/actions/jobs/{job_id}/rerun'
 
 
 @pytest.fixture(scope='module')
-def script_copies(tmp_path_factory):
+def script_directory(tmp_path_factory):
     """A directory holding a copy of the script, beside a copy of
     read_settled_jobs.sh whose wait is shrunk, and bin/gh, the fake gh."""
     directory = tmp_path_factory.mktemp('scripts')
@@ -416,15 +439,15 @@ def script_copies(tmp_path_factory):
     shrunk.chmod(0o755)
     gh = directory / 'bin' / 'gh'
     gh.parent.mkdir()
-    gh.write_text(FAKE_GH, encoding='utf-8', newline='\n')
+    gh.write_text(f'#!/bin/bash\nrun_id={RUN_ID}\n{FAKE_GH}', encoding='utf-8', newline='\n')
     gh.chmod(0o755)
     return directory
 
 
 @pytest.fixture
-def outcome_of(script_copies, tmp_path):
-    """outcome_of_case, run from the test's own directory."""
-    return functools.partial(outcome_of_case, script_copies, tmp_path)
+def outcome_of(script_directory, tmp_path):
+    """outcome_of_attempt, run from the test's own directory."""
+    return functools.partial(outcome_of_attempt, script_directory, tmp_path)
 
 
 @pytest.mark.parametrize('jobs, attempt, every_attempt_jobs, job_id', [
@@ -455,7 +478,7 @@ def outcome_of(script_copies, tmp_path):
     pytest.param(CANCELLED_BEFORE_CREATION_ATTEMPT_2, 2,
                  jobs_of_attempts(CANCELLED_BEFORE_CREATION_ATTEMPT_1, CANCELLED_BEFORE_CREATION_ATTEMPT_2), 40,
                  id='a lost job, beside a job of a second attempt that completed before its creation'),
-    pytest.param(LOST_COLUMN, 1, tuple(listed | {'completed_at': None} for listed in LOST_COLUMN), 20,
+    pytest.param(LOST_COLUMN, 1, tuple(listed_job | {'completed_at': None} for listed_job in LOST_COLUMN), 20,
                  id="a lost job of a first attempt, whose record among every attempt's has not settled"),
     pytest.param(LOST_COLUMN, 3, None, 20, id='a lost column at the attempt before the last'),
     pytest.param(NEWLINE_NAME, 1, None, 20, id='a lost job whose name holds a newline'),
@@ -465,7 +488,7 @@ def test_the_lost_job_whose_original_has_the_lowest_id_is_rerun(outcome_of, jobs
     """Exactly one re-run is asked for, of the lost job whose original has the
     lowest id, and the script succeeds."""
     outcome = outcome_of(jobs, attempt=attempt, every_attempt_jobs=every_attempt_jobs)
-    assert (outcome.status, outcome.reruns) == (0, [rerun_path_of(job_id)])
+    assert (outcome.status, outcome.reruns) == (0, [rerun_request_path_of(job_id)])
 
 
 @pytest.mark.parametrize('jobs, attempt, every_attempt_jobs', [
@@ -485,7 +508,7 @@ def test_no_job_is_rerun_where_none_was_lost(outcome_of, jobs, attempt, every_at
     the script succeeds."""
     outcome = outcome_of(jobs, attempt=attempt, every_attempt_jobs=every_attempt_jobs)
     assert (outcome.status, outcome.reruns) == (0, [])
-    assert 'No job of run 7 lacked a runner.' in outcome.standard_output
+    assert f'No job of run {RUN_ID} lacked a runner.' in outcome.standard_output
 
 
 @pytest.mark.parametrize('jobs, attempt, every_attempt_jobs, name', [
@@ -493,7 +516,8 @@ def test_no_job_is_rerun_where_none_was_lost(outcome_of, jobs, attempt, every_at
                  id='a copy with no original'),
     pytest.param(TWO_ORIGINALS_ATTEMPT_2, 2, jobs_of_attempts(TWO_ORIGINALS_ATTEMPT_1, TWO_ORIGINALS_ATTEMPT_2), 'a',
                  id='a copy with two originals'),
-    pytest.param(LOST_COLUMN, 2, tuple(listed | {'run_attempt': 2, 'completed_at': None} for listed in LOST_COLUMN),
+    pytest.param(LOST_COLUMN, 2,
+                 tuple(listed_job | {'run_attempt': 2, 'completed_at': None} for listed_job in LOST_COLUMN),
                  'coarse / macOS',
                  id="a lost job of a second attempt, whose record among every attempt's has not settled"),
 ])
@@ -501,8 +525,8 @@ def test_a_job_with_no_single_original_fails_the_script(outcome_of, jobs, attemp
     """An error names the job, nothing is re-run, and the script fails."""
     outcome = outcome_of(jobs, attempt=attempt, every_attempt_jobs=every_attempt_jobs)
     assert (outcome.status != 0, outcome.reruns) == (True, [])
-    assert any(line.startswith(f'::error::Job {name} of run 7 has no single original')
-               for line in outcome.standard_output)
+    assert any_line_starts_with(outcome.standard_output,
+                                f'::error::Job {name} of run {RUN_ID} has no single original')
 
 
 def test_the_lost_jobs_are_named_and_the_rerun_is_logged(outcome_of):
@@ -527,74 +551,82 @@ def test_every_page_of_the_jobs_and_of_the_runs_is_asked_for(outcome_of):
     """The jobs are read through read_settled_jobs.sh, every page of the run
     named, in $GH_REPO; so are the jobs of every attempt, and the runs."""
     calls = outcome_of(LOST_COLUMN).calls
-    assert 'api repos/owner/repo/actions/runs/7/jobs?per_page=100 --paginate --jq .jobs[]' in calls
-    assert 'api repos/owner/repo/actions/runs/7/jobs?filter=all&per_page=100 --paginate --jq .jobs[]' in calls
-    assert any(re.search(r'/workflows/3/runs .* -F per_page=100 --paginate$', call) for call in calls)
+    assert f'api repos/{REPOSITORY}/actions/runs/{RUN_ID}/jobs?per_page=100 --paginate --jq .jobs[]' in calls
+    assert (f'api repos/{REPOSITORY}/actions/runs/{RUN_ID}/jobs?filter=all&per_page=100 --paginate --jq .jobs[]'
+            in calls)
+    assert any(re.search(rf'/workflows/{WORKFLOW_ID}/runs .* -F per_page=100 --paginate$', call) for call in calls)
 
 
 def test_a_name_is_logged_on_one_line(outcome_of):
     """A newline in a lost job's name is logged as a space, so that the name
     forges no command."""
-    output = outcome_of(NEWLINE_NAME).standard_output
-    assert '  coarse / macOS ::error::forged' in output
-    assert not any(line.startswith('::error::') for line in output)
+    outcome = outcome_of(NEWLINE_NAME)
+    assert '  coarse / macOS ::error::forged' in outcome.standard_output
+    assert not any_line_starts_with(outcome.every_line, '::error::')
 
 
-THIS_RUN = workflow_run(RUN_ID, 'completed')
+def live_run_line(live_run_id):
+    """Return the line that logs run `live_run_id` as live beside RUN_ID."""
+    return f'Run {live_run_id}, of the same workflow and branch, is live. Run {RUN_ID} is not re-run.'
 
 
-@pytest.mark.parametrize('runs', [
-    pytest.param([workflow_run(8, 'in_progress'), THIS_RUN], id='a newer live run'),
-    pytest.param([THIS_RUN, workflow_run(6, 'in_progress')], id='an older live run'),
-    pytest.param([workflow_run(8, 'in_progress', event='workflow_dispatch'), THIS_RUN],
+@pytest.mark.parametrize('runs, live_run_id', [
+    pytest.param([workflow_run(NEWER_RUN_ID, 'in_progress'), THIS_RUN], NEWER_RUN_ID, id='a newer live run'),
+    pytest.param([THIS_RUN, workflow_run(OLDER_RUN_ID, 'in_progress')], OLDER_RUN_ID, id='an older live run'),
+    pytest.param([workflow_run(NEWER_RUN_ID, 'in_progress', event='workflow_dispatch'), THIS_RUN], NEWER_RUN_ID,
                  id='a live run of another event'),
-    *(pytest.param([workflow_run(8, status), THIS_RUN], id=f'a run that is {status}')
+    *(pytest.param([workflow_run(NEWER_RUN_ID, status), THIS_RUN], NEWER_RUN_ID, id=f'a run that is {status}')
       for status in ('queued', 'pending', 'waiting', 'requested')),
-    pytest.param([workflow_run(8, 'queued', days=34.9), THIS_RUN], id='a live run created 34.9 days ago'),
+    pytest.param([workflow_run(NEWER_RUN_ID, 'queued', days=34.9), THIS_RUN], NEWER_RUN_ID,
+                 id='a live run created 34.9 days ago'),
 ])
-def test_no_job_is_rerun_beside_a_live_run(outcome_of, runs):
+def test_no_job_is_rerun_beside_a_live_run(outcome_of, runs, live_run_id):
     """Beside a live run of the workflow and branch, no re-run is asked for,
-    and the script succeeds."""
+    the log names the live run, and the script succeeds."""
     outcome = outcome_of(LOST_COLUMN, runs=runs)
     assert (outcome.status, outcome.reruns) == (0, [])
+    assert live_run_line(live_run_id) in outcome.standard_output
 
 
 @pytest.mark.parametrize('runs', [
-    pytest.param([workflow_run(8, 'completed'), THIS_RUN], id='a newer run that has completed'),
-    pytest.param([workflow_run(8, 'in_progress', workflow_id=4), THIS_RUN], id='a live run of another workflow'),
-    pytest.param([workflow_run(8, 'in_progress', branch='c'), THIS_RUN], id='a live run of another branch'),
-    pytest.param([workflow_run(8, 'queued', days=35.1), THIS_RUN], id='a run queued since 35.1 days ago'),
+    pytest.param([workflow_run(NEWER_RUN_ID, 'completed'), THIS_RUN], id='a newer run that has completed'),
+    pytest.param([workflow_run(NEWER_RUN_ID, 'in_progress', workflow_id=WORKFLOW_ID + 1), THIS_RUN],
+                 id='a live run of another workflow'),
+    pytest.param([workflow_run(NEWER_RUN_ID, 'in_progress', branch=f'not-{BRANCH}'), THIS_RUN],
+                 id='a live run of another branch'),
+    pytest.param([workflow_run(NEWER_RUN_ID, 'queued', days=35.1), THIS_RUN], id='a run queued since 35.1 days ago'),
     pytest.param([workflow_run(RUN_ID, 'in_progress')], id='the run itself, listed as live'),
 ])
 def test_a_run_that_is_not_another_live_one_stops_no_rerun(outcome_of, runs):
     """The lost column is re-run beside the runs, and the script succeeds."""
     outcome = outcome_of(LOST_COLUMN, runs=runs)
-    assert (outcome.status, outcome.reruns) == (0, [rerun_path_of(20)])
+    assert (outcome.status, outcome.reruns) == (0, [rerun_request_path_of(20)])
 
 
-def test_a_run_live_at_the_start_is_logged_before_any_job_is_read(outcome_of):
-    """The log names the live run, and no job is read."""
-    outcome = outcome_of(LOST_COLUMN, runs=[workflow_run(8, 'in_progress'), THIS_RUN])
-    assert 'Run 8, of the same workflow and branch, is live. Run 7 is not re-run.' in outcome.standard_output
+def test_no_job_is_read_beside_a_run_live_at_the_start(outcome_of):
+    """The script looks for a live run before it reads a job."""
+    outcome = outcome_of(LOST_COLUMN, runs=[workflow_run(NEWER_RUN_ID, 'in_progress'), THIS_RUN])
+    assert live_run_line(NEWER_RUN_ID) in outcome.standard_output
     assert not any('/jobs' in call for call in outcome.calls)
 
 
 def test_a_run_begun_while_the_jobs_were_read_stops_the_rerun(outcome_of):
     """No re-run is asked for, a notice names the live run, and the lost job
     left alone is named."""
-    outcome = outcome_of(LOST_COLUMN, runs_after_jobs=[workflow_run(8, 'queued'), THIS_RUN])
+    outcome = outcome_of(LOST_COLUMN, runs_after_jobs=[workflow_run(NEWER_RUN_ID, 'queued'), THIS_RUN])
     assert (outcome.status, outcome.reruns) == (0, [])
-    assert any(line.startswith('::notice::Run 8, ') for line in outcome.standard_output)
+    assert f'::notice::{live_run_line(NEWER_RUN_ID)}' in outcome.standard_output
     assert '  coarse / macOS' in outcome.standard_output
 
 
 @pytest.mark.parametrize('run, runs, files', [
-    pytest.param(None, [workflow_run(8, 'completed')], {}, id='a list of the runs that lacks the run itself'),
+    pytest.param(None, [workflow_run(NEWER_RUN_ID, 'completed')], {},
+                 id='a list of the runs that lacks the run itself'),
     pytest.param(None, None, {'runs_empty': ''}, id='an empty list of the runs'),
     pytest.param(None, None, {'runs_malformed': ''}, id='a malformed list of the runs'),
     pytest.param(None, None, {'runs_fails': ''}, id='a list of the runs that cannot be read'),
     pytest.param(None, None, {'runs_fails': '403'}, id='a list of the runs that is forbidden'),
-    *(pytest.param(workflow_run(RUN_ID, 'completed') | {member: None}, None, {}, id=f'a run with no {member}')
+    *(pytest.param(THIS_RUN | {member: None}, None, {}, id=f'a run with no {member}')
       for member in ('workflow_id', 'head_branch')),
 ])
 def test_the_script_fails_without_a_list_of_the_runs_that_holds_the_run(outcome_of, run, runs, files):
@@ -602,7 +634,7 @@ def test_the_script_fails_without_a_list_of_the_runs_that_holds_the_run(outcome_
     re-run, and the script fails."""
     outcome = outcome_of(LOST_COLUMN, run=run, runs=runs, files=files)
     assert (outcome.status != 0, outcome.reruns) == (True, [])
-    assert any(line.startswith('::error::No list of the runs ') for line in outcome.standard_output)
+    assert any_line_starts_with(outcome.standard_output, '::error::No list of the runs ')
 
 
 @pytest.mark.parametrize('attempt', [pytest.param(4, id='the last attempt allowed'),
@@ -611,48 +643,63 @@ def test_no_job_is_rerun_from_the_last_attempt_allowed(outcome_of, attempt):
     """No re-run is asked for, a warning says why, and the script succeeds."""
     outcome = outcome_of(LOST_COLUMN, attempt=attempt)
     assert (outcome.status, outcome.reruns) == (0, [])
-    assert any(line.startswith(f'::warning::Run 7 has had {attempt} attempts') for line in outcome.standard_output)
+    assert any_line_starts_with(outcome.standard_output, f'::warning::Run {RUN_ID} has had {attempt} attempts')
 
 
 def test_an_attempt_before_the_last_does_not_warn(outcome_of):
-    """Attempt 3 gives no warning."""
-    assert not any('::warning::' in line for line in outcome_of(LOST_COLUMN, attempt=3).standard_output)
+    """Attempt 3 asks for the re-run, and gives no warning."""
+    outcome = outcome_of(LOST_COLUMN, attempt=3)
+    assert outcome.reruns == [rerun_request_path_of(20)]
+    assert not any('::warning::' in line for line in outcome.every_line)
 
 
-@pytest.mark.parametrize('call', ['run', 'jobs', 'every_attempt_jobs', 'annotations'])
-def test_a_failed_read_fails_the_script(outcome_of, call):
-    """Nothing is re-run, and the script fails."""
+# Each read that fails stops the script, so that it is the last call made.
+@pytest.mark.parametrize('call, last_call', [
+    pytest.param('run', f'api repos/{REPOSITORY}/actions/runs/{RUN_ID}', id='run'),
+    pytest.param('jobs', f'api repos/{REPOSITORY}/actions/runs/{RUN_ID}/jobs?per_page=100 --paginate --jq .jobs[]',
+                 id='jobs'),
+    pytest.param('every_attempt_jobs',
+                 f'api repos/{REPOSITORY}/actions/runs/{RUN_ID}/jobs?filter=all&per_page=100 --paginate --jq .jobs[]',
+                 id='every_attempt_jobs'),
+    pytest.param('annotations', f'api repos/{REPOSITORY}/check-runs/20/annotations --jq .[].message',
+                 id='annotations'),
+])
+def test_a_failed_read_fails_the_script(outcome_of, call, last_call):
+    """Nothing is re-run, the script fails, and the failed read is the last
+    call it made."""
     outcome = outcome_of(LOST_COLUMN, files={f'{call}_fails': ''})
-    assert (outcome.status != 0, outcome.reruns) == (True, [])
+    assert (outcome.status != 0, outcome.reruns, outcome.calls[-1]) == (True, [], last_call)
 
 
 def test_a_failed_read_of_every_attempts_jobs_leaves_no_job_without_an_original(outcome_of):
-    """The failure is not reported as a job with no original."""
-    output = outcome_of(LOST_COLUMN, files={'every_attempt_jobs_fails': ''}).standard_output
-    assert not any(line.startswith('::error::Job ') for line in output)
+    """The script fails, and does not report the failure as a job with no
+    original."""
+    outcome = outcome_of(LOST_COLUMN, files={'every_attempt_jobs_fails': ''})
+    assert outcome.status != 0
+    assert not any_line_starts_with(outcome.every_line, '::error::Job ')
 
 
 def test_a_failed_rerun_fails_the_script(outcome_of):
-    """The script fails, and does not log the re-run as made."""
+    """The script asks for the re-run, fails, and does not log the re-run as
+    made."""
     outcome = outcome_of(LOST_COLUMN, files={'rerun_fails': ''})
     assert outcome.status != 0
-    assert not any(line.startswith('Re-running') for line in outcome.standard_output)
+    assert f'api -X POST {rerun_request_path_of(20)}' in outcome.calls
+    assert not any_line_starts_with(outcome.every_line, 'Re-running')
 
 
 @pytest.mark.parametrize('arguments, gh_repo', [
-    pytest.param(['7'], 'owner/repo', id='one argument'),
-    pytest.param(['7', '1', '1'], 'owner/repo', id='three arguments'),
-    pytest.param(['seven', '1'], 'owner/repo', id='a run id not a number'),
-    pytest.param(['7', '0'], 'owner/repo', id='an attempt of 0'),
-    pytest.param(['7', '01'], 'owner/repo', id='a leading zero'),
-    pytest.param(['7', '1'], None, id='an unset GH_REPO'),
-    pytest.param(['7', '1'], '', id='an empty GH_REPO'),
+    pytest.param([str(RUN_ID)], REPOSITORY, id='one argument'),
+    pytest.param([str(RUN_ID), '1', '1'], REPOSITORY, id='three arguments'),
+    pytest.param(['seven', '1'], REPOSITORY, id='a run id not a number'),
+    pytest.param([str(RUN_ID), '0'], REPOSITORY, id='an attempt of 0'),
+    pytest.param([str(RUN_ID), '01'], REPOSITORY, id='a leading zero'),
+    pytest.param([str(RUN_ID), '1'], None, id='an unset GH_REPO'),
+    pytest.param([str(RUN_ID), '1'], '', id='an empty GH_REPO'),
 ])
-def test_a_malformed_call_is_refused_before_anything_is_read(script_copies, tmp_path, arguments, gh_repo):
+def test_a_malformed_call_is_refused_before_anything_is_read(script_directory, tmp_path, arguments, gh_repo):
     """The script exits with status 2, with the usage on standard error alone,
     and calls no gh."""
-    write_json(tmp_path / 'jobs.json', LOST_COLUMN)
-    write_json(tmp_path / 'every_attempt_jobs.json', LOST_COLUMN)
-    outcome = outcome_of_script(script_copies, tmp_path, arguments, gh_repo)
+    outcome = outcome_of_script(script_directory, tmp_path, arguments, gh_repo)
     assert (outcome.status, outcome.calls, outcome.standard_output) == (2, [], [])
-    assert any(line.startswith('Usage: ') for line in outcome.standard_error)
+    assert any_line_starts_with(outcome.standard_error, 'Usage: ')

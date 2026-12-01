@@ -148,16 +148,19 @@ jobs:
           fi
           echo "Every selftest passed: $SELFTESTS"
 
-      # The selftests written for pytest run under its pinned release, in an
-      # environment of their own. pytest fails where it collects no test, so a
-      # selftest that runs nothing fails the step. The step runs whether or not
-      # the bash selftests passed, as each of those runs whichever others fail.
-      # -B and -p no:cacheprovider keep pytest from writing in the checkout.
+      # The selftests written for pytest run in an environment of their own,
+      # which holds pytest and its dependencies at the versions and hashes that
+      # scripts/tests/pytest_requirements.txt pins. pytest fails where it
+      # collects no test, so a selftest that runs nothing fails the step. The
+      # step runs after an earlier step fails, so that a failed bash selftest
+      # hides no pytest one, and not on a cancelled run. -B and
+      # -p no:cacheprovider keep pytest from writing in the checkout.
       - name: Run the pytest selftests
-        if: ${{ always() && inputs.needs_testing == 'true' && matrix.name == 'Linux' }}
+        if: inputs.needs_testing == 'true' && matrix.name == 'Linux' && !cancelled()
         run: |
           python3 -m venv "$RUNNER_TEMP/pytest"
-          "$RUNNER_TEMP/pytest/bin/pip" install --disable-pip-version-check --no-input pytest==9.2.0
+          "$RUNNER_TEMP/pytest/bin/pip" install --disable-pip-version-check --no-input --require-hashes \
+            -r scripts/tests/pytest_requirements.txt
           "$RUNNER_TEMP/pytest/bin/python" -B -m pytest -p no:cacheprovider scripts/tests/rerun_unacquired_job_selftest.py
 
   # A selftest no job names would run nowhere, and every job would stay green.
