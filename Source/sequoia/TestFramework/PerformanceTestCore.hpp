@@ -435,6 +435,9 @@ namespace sequoia::testing
       if(!(parameters.prediction.lower >= 0))
         throw std::invalid_argument{"Relative performance test requires prediction.lower >= 0"};
 
+      // Only a prediction lying wholly above 1 has a gate against tasks of
+      // equal speed, which would too often pass a prediction lying wholly
+      // below 1.
       if(!(parameters.prediction.upper >= 1))
         throw std::invalid_argument{"Relative performance test requires prediction.upper >= 1"};
 
