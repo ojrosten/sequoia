@@ -893,7 +893,10 @@ namespace sequoia::testing
     replace_all(name, "nan(ind)",  "nan");
     replace_all(name, "nan(snan)", "nan");
 
-    replace_all(name, ",", ", ");
+    // Collapse before expanding, so that a name already respelled keeps one
+    // space after each comma
+    replace_all(name, ", ", ",");
+    replace_all(name, ",",  ", ");
     replace_all(name, " ,", ",");
 
     replace_all(name, " & __ptr64", "&");

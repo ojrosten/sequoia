@@ -10,6 +10,9 @@
 /** \file */
 
 #include "sequoia/TestFramework/FreeTestCore.hpp"
+#include "sequoia/PlatformSpecific/PlatformDiscriminators.hpp"
+
+#include <string>
 
 namespace sequoia::testing
 {
@@ -40,5 +43,18 @@ namespace sequoia::testing
     void test_relative_reporting_path();
 
     void test_absolute_reporting_path();
+
+    /** Checks that `tidy_name` respells `name` as `prediction`, and that
+        `tidy_name` returns its own result unchanged.
+
+        A name that `tidy_name` returns unchanged on every machine gets a
+        plain check instead: a second pass would repeat the first, so a check
+        of the second pass could fail only where the plain check fails.
+     */
+    template<compiler_flavour Flavour>
+    void check_idempotent_respelling(const reporter& description,
+                                     std::string name,
+                                     compiler_flavour_constant<Flavour> compiler,
+                                     const std::string& prediction);
   };
 }
