@@ -131,15 +131,15 @@ namespace sequoia::testing
     const std::filesystem::path& testing_utilities() const noexcept { return m_TestingUtilities; }
 
     /** \brief Sets `testing_utilities()` to the path of the regular file that
-               `header` names within the tests repository.
+               `utilitiesHeader` names within the tests repository.
 
-        An absolute `header` names the file at its normalised path, and a
-        relative one any file whose path ends with its normalised form.
+        An absolute `utilitiesHeader` names the file at its normalised path,
+        and a relative one any file whose path ends with its normalised form.
 
-        \throws std::runtime_error if `header` lies outside the tests
+        \throws std::runtime_error if `utilitiesHeader` lies outside the tests
                 repository, or names no regular file there, or several.
      */
-    void testing_utilities(const std::filesystem::path& header);
+    void testing_utilities(const std::filesystem::path& utilitiesHeader);
 
     void generate_source_files(gen_source_option opt)
     {

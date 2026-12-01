@@ -166,26 +166,26 @@ namespace sequoia::testing
       return std::ranges::mismatch(canonicalRoot, fs::canonical(dir)).in1 == canonicalRoot.end();
     }
 
-    /** \brief Returns the path of the regular file that `header` names within
-               the tests repository.
+    /** \brief Returns the path of the regular file that `utilitiesHeader`
+               names within the tests repository.
 
-        `header` is normalised, and made relative to the tests repository if it
-        is absolute: `./Stuff/X.hpp`, `Stuff/../Maths/X.hpp` and a full path
-        all find their file. Each regular file whose path ends with `header` is
-        a candidate, wherever it lies within the repository; a directory is
-        never one.
+        `utilitiesHeader` is normalised, and made relative to the tests
+        repository if it is absolute: `./Stuff/X.hpp`, `Stuff/../Maths/X.hpp`
+        and a full path all find their file. Each regular file whose path ends
+        with `utilitiesHeader` is a candidate, wherever it lies within the
+        repository; a directory is never one.
 
-        \throws std::runtime_error if `header`
+        \throws std::runtime_error if `utilitiesHeader`
         - Lies outside the tests repository;
         - Names no regular file there;
         - Names several.
      */
     [[nodiscard]]
-    fs::path locate_testing_utilities(const fs::path& header, const project_paths& paths)
+    fs::path locate_testing_utilities(const fs::path& utilitiesHeader, const project_paths& projPaths)
     {
-      const auto& repo    {paths.tests().repo()};
-      const auto  repoName{fs::relative(repo, paths.project_root()).generic_string()};
-      const auto  sought  {header.lexically_normal()};
+      const auto& repo    {projPaths.tests().repo()};
+      const auto  repoName{fs::relative(repo, projPaths.project_root()).generic_string()};
+      const auto  sought  {utilitiesHeader.lexically_normal()};
 
       auto failureMessage{
         [&sought, &repoName](std::string_view problem) {
@@ -441,9 +441,9 @@ namespace sequoia::testing
     return to_camel_case(test_name());
   }
 
-  void nascent_test_base::testing_utilities(const fs::path& header)
+  void nascent_test_base::testing_utilities(const fs::path& utilitiesHeader)
   {
-    m_TestingUtilities = locate_testing_utilities(header, m_Paths);
+    m_TestingUtilities = locate_testing_utilities(utilitiesHeader, m_Paths);
   }
 
   [[nodiscard]]
