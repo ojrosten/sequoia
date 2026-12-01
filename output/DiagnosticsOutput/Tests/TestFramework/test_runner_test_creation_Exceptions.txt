@@ -325,6 +325,15 @@ Expected Exception Type:
 =======================================
 
 Tests/TestFramework/TestRunnerTestCreation.cpp, Line 419
+Testing utilities absent, refused before a later option names present ones
+
+Expected Exception Type:
+[std::runtime_error]
+The testing utilities AbsentTestingUtilities.hpp cannot be found in the tests repository Tests
+
+=======================================
+
+Tests/TestFramework/TestRunnerTestCreation.cpp, Line 419
 An empty equivalent type
 
 Expected Exception Type:

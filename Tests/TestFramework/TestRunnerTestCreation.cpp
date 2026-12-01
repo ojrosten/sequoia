@@ -486,6 +486,15 @@ namespace sequoia::testing
              "--testing-utilities", "ProbabilityTestingUtilities.hpp",
              "--fullname", "widget_test"});
 
+    // A refusal deferred past the options would let the second
+    // --testing-utilities replace the first, and would refuse the full name,
+    // already registered, instead.
+    refused("Testing utilities absent, refused before a later option names present ones",
+            {"regular_test", "stuff::widget", "std::vector<int>",
+             "--testing-utilities", "AbsentTestingUtilities.hpp",
+             "--testing-utilities", "ProbabilityTestingUtilities.hpp",
+             "--fullname", "widget_test"});
+
     // The type sprocket is new, so every file for it would be new too: the
     // checks below then see any file written before a refusal. Each creation
     // generates sprocket's header: a search for the header would fail, and
