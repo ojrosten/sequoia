@@ -136,8 +136,9 @@ namespace sequoia::testing
         An absolute `utilitiesHeader` names the file at its normalised path,
         and a relative one any file whose path ends with its normalised form.
 
-        \throws std::runtime_error if `utilitiesHeader` lies outside the tests
-                repository, or names no regular file there, or several.
+        \throws std::runtime_error if `utilitiesHeader` is empty, lies outside
+                the tests repository, or names no regular file there, or
+                several.
      */
     void testing_utilities(const std::filesystem::path& utilitiesHeader);
 

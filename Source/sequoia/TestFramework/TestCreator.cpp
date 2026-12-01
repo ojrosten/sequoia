@@ -176,6 +176,7 @@ namespace sequoia::testing
         repository; a directory is never one.
 
         \throws std::runtime_error if `utilitiesHeader`
+        - Is empty;
         - Lies outside the tests repository;
         - Names no regular file there;
         - Names several.
@@ -186,6 +187,9 @@ namespace sequoia::testing
       const auto& repo    {projPaths.tests().repo()};
       const auto  repoName{fs::relative(repo, projPaths.project_root()).generic_string()};
       const auto  sought  {utilitiesHeader.lexically_normal()};
+
+      if(sought.empty())
+        throw std::runtime_error{"The testing utilities are named by an empty path"};
 
       auto failureMessage{
         [&sought, &repoName](std::string_view problem) {

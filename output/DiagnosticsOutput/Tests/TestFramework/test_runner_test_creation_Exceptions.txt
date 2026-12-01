@@ -305,6 +305,15 @@ The testing utilities ../TestSandbox/TestSandbox.cpp do not lie within the tests
 =======================================
 
 Tests/TestFramework/TestRunnerTestCreation.cpp, Line 419
+Testing utilities named by an empty path
+
+Expected Exception Type:
+[std::runtime_error]
+The testing utilities are named by an empty path
+
+=======================================
+
+Tests/TestFramework/TestRunnerTestCreation.cpp, Line 419
 Testing utilities ambiguous
 
 Expected Exception Type:

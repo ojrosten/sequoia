@@ -474,6 +474,8 @@ namespace sequoia::testing
             {"regular_test", "bar::things", "double", "--testing-utilities", "AbsentTestingUtilities.hpp"});
     refused("Testing utilities outside the tests repository",
             {"regular_test", "bar::things", "double", "--testing-utilities", "../TestSandbox/TestSandbox.cpp"});
+    refused("Testing utilities named by an empty path",
+            {"regular_test", "bar::things", "double", "--testing-utilities", ""});
 
     // A second file of the same name makes a bare name ambiguous; a directory of that name does not.
     fs::copy(project / "Tests/Stuff/WidgetTestingUtilities.hpp", project / "Tests/Utilities");
