@@ -869,25 +869,16 @@ namespace sequoia::testing
   [[nodiscard]]
   std::string tidy_name(std::string name, msvc_type)
   {
-    auto peel{
-      [](std::string& s, std::string_view prefix){
-        if(s.size() >= prefix.size())
-        {
-          std::string_view sv{s};
-          auto start{sv.substr(0, prefix.size())};
-          if(start == prefix)
-            s.erase(0, prefix.size());
-        }
+    auto removePrefix{
+      [&name](std::string_view prefix){
+        replace_all(name, is_identifier_delimiter, prefix, [](char){ return true; }, "");
       }
     };
 
-    peel(name, "struct ");
-    peel(name, "class ");
-    peel(name, "enum ");
-
-    replace_all(name, "<,{(", "struct ", "", "");
-    replace_all(name, "<,{(", "class ",  "", "");
-    replace_all(name, "<,{(", "enum ",   "", "");
+    removePrefix("struct ");
+    removePrefix("class ");
+    removePrefix("enum ");
+    removePrefix("union ");
 
     remove_member_types(name);
     replace_all(name, "nan(ind)",  "nan");

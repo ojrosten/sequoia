@@ -250,6 +250,20 @@ namespace sequoia::testing
       "void (*)(E)"
     );
 
+    check_idempotent_tidy_name(
+      "MSVC pointer to function with a union parameter",
+      "void (__cdecl*)(union U)",
+      msvc_type{},
+      "void (*)(U)"
+    );
+
+    check_idempotent_tidy_name(
+      "An identifier ending in class, before a qualifier",
+      "struct W<class subclass const * __ptr64>",
+      msvc_type{},
+      "W<subclass const*>"
+    );
+
     check_idempotent_tidy_name("__int64",          "__int64",          msvc_type{}, "long long");
     check_idempotent_tidy_name("unsigned __int64", "unsigned __int64", msvc_type{}, "unsigned long long");
     check_idempotent_tidy_name(
