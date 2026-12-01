@@ -257,6 +257,13 @@ namespace sequoia::testing
       "coordinates<my_vec_space<1> >"
     );
 
+    check_idempotent_tidy_name(
+      "libstdc++'s inline namespace _V2",
+      "std::chrono::_V2::steady_clock",
+      gcc_type{},
+      "std::chrono::steady_clock"
+    );
+
     // Each of the other compilers' overloads would change this name
     check(equality,
           "An unrecognised compiler's name is left as it is",
