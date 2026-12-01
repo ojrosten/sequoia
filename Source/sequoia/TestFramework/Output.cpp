@@ -502,8 +502,8 @@ namespace sequoia::testing
       respell("std::_Array_iterator<",       "*");
     }
 
-    /** The respellings with which the clang and gcc overloads of `tidy_name` both finish, into MSVC's spelling where
-        there is one:
+    /** The respellings with which the clang and gcc overloads of `tidy_name` both finish, into the spelling that the
+        MSVC overload gives, where it gives one:
         -# Where `long` and `long long` have the same size, each is spelled `long long`;
         -# `true` and `false`, as template arguments or braced members, are spelled `1` and `0`;
         -# The parenthesised type before a literal is erased, as `remove_literal_casts` erases it.
