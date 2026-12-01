@@ -167,19 +167,8 @@ namespace sequoia::testing
     }
 
     /** \brief Returns the path of the regular file that `utilitiesHeader`
-               names within the tests repository.
-
-        `utilitiesHeader` is normalised, and made relative to the tests
-        repository if it is absolute: `./Stuff/X.hpp`, `Stuff/../Maths/X.hpp`
-        and a full path all find their file. Each regular file whose path ends
-        with `utilitiesHeader` is a candidate, wherever it lies within the
-        repository; a directory is never one.
-
-        \throws std::runtime_error if `utilitiesHeader`
-        - Is empty;
-        - Lies outside the tests repository;
-        - Names no regular file there;
-        - Names several.
+               names within the tests repository, by the rule and with the
+               refusals that `nascent_test_base::testing_utilities` states.
      */
     [[nodiscard]]
     fs::path locate_testing_utilities(const fs::path& utilitiesHeader, const project_paths& projPaths)

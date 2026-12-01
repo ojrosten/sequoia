@@ -133,8 +133,9 @@ namespace sequoia::testing
     /** \brief Sets `testing_utilities()` to the path of the regular file that
                `utilitiesHeader` names within the tests repository.
 
-        An absolute `utilitiesHeader` names the file at its normalised path,
-        and a relative one any file whose path ends with its normalised form.
+        `utilitiesHeader` is normalised, and made relative to the tests
+        repository if it is absolute; it then names each regular file whose
+        path within the repository ends with it, component by component.
 
         \throws std::runtime_error if `utilitiesHeader` is empty, lies outside
                 the tests repository, or names no regular file there, or

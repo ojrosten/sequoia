@@ -490,7 +490,7 @@ namespace sequoia::testing
 
     // A refusal deferred past the options would let the second
     // --testing-utilities replace the first, and would refuse the full name,
-    // already registered, instead.
+    // already registered, instead: the recorded message tells the two apart.
     refused("Testing utilities absent, refused before a later option names present ones",
             {"regular_test", "stuff::widget", "std::vector<int>",
              "--testing-utilities", "AbsentTestingUtilities.hpp",
