@@ -222,6 +222,34 @@ namespace sequoia::testing
       "reset_on_move<int (*)(), 0>"
     );
 
+    check_idempotent_tidy_name(
+      "MSVC pointer to function with a class parameter",
+      "void (__cdecl*)(class A)",
+      msvc_type{},
+      "void (*)(A)"
+    );
+
+    check_idempotent_tidy_name(
+      "MSVC pointer to function with two class parameters",
+      "void (__cdecl*)(class A,class B)",
+      msvc_type{},
+      "void (*)(A, B)"
+    );
+
+    check_idempotent_tidy_name(
+      "MSVC pointer to function with a struct parameter",
+      "void (__cdecl*)(struct S)",
+      msvc_type{},
+      "void (*)(S)"
+    );
+
+    check_idempotent_tidy_name(
+      "MSVC pointer to function with an enum parameter",
+      "void (__cdecl*)(enum E)",
+      msvc_type{},
+      "void (*)(E)"
+    );
+
     check_idempotent_tidy_name("__int64",          "__int64",          msvc_type{}, "long long");
     check_idempotent_tidy_name("unsigned __int64", "unsigned __int64", msvc_type{}, "unsigned long long");
     check_idempotent_tidy_name(
