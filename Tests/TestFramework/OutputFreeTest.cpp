@@ -286,6 +286,13 @@ namespace sequoia::testing
     );
 
     check_idempotent_tidy_name(
+      "libstdc++'s inline namespace __cxx11",
+      "std::__cxx11::list<int>",
+      gcc_type{},
+      "std::list<int>"
+    );
+
+    check_idempotent_tidy_name(
       "libstdc++'s inline namespace _V2",
       "std::chrono::_V2::steady_clock",
       gcc_type{},
