@@ -6,7 +6,8 @@ name: selftests
 # job also runs generate_coverage_report's: developers run that script on
 # their Macs, though CI runs it only on Linux. A selftest is named rather than
 # found, since report_crashes' selftest passes on Linux having run nothing.
-# The inventory job checks that every selftest runs somewhere.
+# The Linux job also runs the selftests written for pytest, each named by its
+# path. The inventory job checks that every selftest runs somewhere.
 #
 # symbol_dashboard's selftest runs on Linux alone. Its subject is the
 # dashboard's script, which runs in a browser. The platform enters only
@@ -52,7 +53,7 @@ jobs:
             packages: gdb
             selftests: apt_get_demoting_preferred_mirrors_on_retry compile_time_report cron_expression_at
               generate_coverage_report leftover_materials_setup_record metrics_gate
-              propose_tightened_baseline read_settled_jobs rerun_unacquired_job retry runner_setup_record
+              propose_tightened_baseline read_settled_jobs retry runner_setup_record
               snapshot_at_deadline store_symbol_table_record symbol_dashboard symbol_table_provenance
               symbol_table_report
           # report_crashes' selftest runs on macOS alone. The system there writes
@@ -146,6 +147,18 @@ jobs:
             exit 1
           fi
           echo "Every selftest passed: $SELFTESTS"
+
+      # The selftests written for pytest run under its pinned release, in an
+      # environment of their own. pytest fails where it collects no test, so a
+      # selftest that runs nothing fails the step. The step runs whether or not
+      # the bash selftests passed, as each of those runs whichever others fail.
+      # -B and -p no:cacheprovider keep pytest from writing in the checkout.
+      - name: Run the pytest selftests
+        if: ${{ always() && inputs.needs_testing == 'true' && matrix.name == 'Linux' }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pytest"
+          "$RUNNER_TEMP/pytest/bin/pip" install --disable-pip-version-check --no-input pytest==9.2.0
+          "$RUNNER_TEMP/pytest/bin/python" -B -m pytest -p no:cacheprovider scripts/tests/rerun_unacquired_job_selftest.py
 
   # A selftest no job names would run nowhere, and every job would stay green.
   # So every selftest in scripts/tests must be named in a list above, or by its
