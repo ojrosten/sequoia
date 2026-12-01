@@ -901,16 +901,7 @@ namespace sequoia::testing
 
     replace_all(name, "`anonymous namespace'", "(anonymous namespace)");
 
-#ifdef _MSC_VER
-    if constexpr(sizeof(__int64) == sizeof(long))
-    {
-      replace_all(name, "__int64", "long");
-    }
-    else if constexpr(sizeof(__int64) == sizeof(long long))
-    {
-      replace_all(name, "__int64", "long long");
-    }
-#endif
+    replace_all(name, is_identifier_delimiter, "__int64", is_identifier_delimiter, "long long");
 
     replace_all(name, "__cdecl(void)", "()");
     replace_all(name, "__cdecl", "");
