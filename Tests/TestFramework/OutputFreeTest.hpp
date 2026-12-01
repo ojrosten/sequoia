@@ -45,16 +45,17 @@ namespace sequoia::testing
     void test_absolute_reporting_path();
 
     /** Checks that `tidy_name` respells `name` as `prediction`, and that
-        `tidy_name` returns its own result unchanged.
+        `tidy_name`, given that result with the same `compiler`, returns it
+        unchanged.
 
-        A name that `tidy_name` returns unchanged on every machine gets a
+        A name that `tidy_name` returns unchanged on every platform gets a
         plain check instead: a second pass would repeat the first, so a check
         of the second pass could fail only where the plain check fails.
      */
-    template<compiler_flavour Flavour>
-    void check_idempotent_respelling(const reporter& description,
-                                     std::string name,
-                                     compiler_flavour_constant<Flavour> compiler,
-                                     const std::string& prediction);
+    template<compiler_flavour F>
+    void check_idempotent_tidy_name(const reporter& description,
+                                    std::string name,
+                                    compiler_flavour_constant<F> compiler,
+                                    const std::string& prediction);
   };
 }

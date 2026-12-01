@@ -189,42 +189,42 @@ namespace sequoia::testing
 
   void output_free_test::test_tidy_name()
   {
-    check_idempotent_respelling("", "(some enum)0", clang_type{}, "0");
-    check_idempotent_respelling("", "<0f>",         clang_type{}, "<0>");
-    check_idempotent_respelling("", "<0ul>",        clang_type{}, "<0>");
-    check_idempotent_respelling("", "<1ul, 0f>",    clang_type{}, "<1, 0>");
-    check_idempotent_respelling("", "<2ul, 1f>",    clang_type{}, "<2, 1>");
+    check_idempotent_tidy_name("", "(some enum)0", clang_type{}, "0");
+    check_idempotent_tidy_name("", "<0f>",         clang_type{}, "<0>");
+    check_idempotent_tidy_name("", "<0ul>",        clang_type{}, "<0>");
+    check_idempotent_tidy_name("", "<1ul, 0f>",    clang_type{}, "<1, 0>");
+    check_idempotent_tidy_name("", "<2ul, 1f>",    clang_type{}, "<2, 1>");
     check(equality, "", tidy_name("<textued_2d>", clang_type{}), "<textued_2d>"s);
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "A hexadecimal float, as libc++abi writes one",
       "value_holder<0x1.8p+0>",
       clang_type{},
       "value_holder<1.500000>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "A negative hexadecimal float with a suffix",
       "value_holder<-0x1p-2f>",
       clang_type{},
       "value_holder<-0.250000>"
     );
 
-    check_idempotent_respelling("", "struct foo", msvc_type{}, "foo");
-    check_idempotent_respelling("MSVC function type",         "int __cdecl(void)",    msvc_type{}, "int ()");
-    check_idempotent_respelling("MSVC pointer to function",   "int (__cdecl*)(void)", msvc_type{}, "int (*)()");
-    check_idempotent_respelling("MSVC reference to function", "int (__cdecl&)(void)", msvc_type{}, "int (&)()");
-    check_idempotent_respelling("MSVC parameter list kept",   "int (__cdecl*)(int)",  msvc_type{}, "int (*)(int)");
-    check_idempotent_respelling(
+    check_idempotent_tidy_name("", "struct foo", msvc_type{}, "foo");
+    check_idempotent_tidy_name("MSVC function type",         "int __cdecl(void)",    msvc_type{}, "int ()");
+    check_idempotent_tidy_name("MSVC pointer to function",   "int (__cdecl*)(void)", msvc_type{}, "int (*)()");
+    check_idempotent_tidy_name("MSVC reference to function", "int (__cdecl&)(void)", msvc_type{}, "int (&)()");
+    check_idempotent_tidy_name("MSVC parameter list kept",   "int (__cdecl*)(int)",  msvc_type{}, "int (*)(int)");
+    check_idempotent_tidy_name(
       "MSVC pointer to function as a template argument",
       "reset_on_move<int (__cdecl*)(void),0>",
       msvc_type{},
       "reset_on_move<int (*)(), 0>"
     );
 
-    check_idempotent_respelling("__int64",          "__int64",          msvc_type{}, "long long");
-    check_idempotent_respelling("unsigned __int64", "unsigned __int64", msvc_type{}, "unsigned long long");
-    check_idempotent_respelling(
+    check_idempotent_tidy_name("__int64",          "__int64",          msvc_type{}, "long long");
+    check_idempotent_tidy_name("unsigned __int64", "unsigned __int64", msvc_type{}, "unsigned long long");
+    check_idempotent_tidy_name(
       "__int64 as a template argument",
       "class std::vector<__int64,class std::allocator<__int64> >",
       msvc_type{},
@@ -234,7 +234,7 @@ namespace sequoia::testing
     check(equality, "An identifier containing __int64",     tidy_name("my__int64_t", msvc_type{}), "my__int64_t"s);
     check(equality, "An identifier ending in __int64",      tidy_name("as__int64",   msvc_type{}), "as__int64"s);
     check(equality, "An identifier beginning with __int64", tidy_name("__int64_tag", msvc_type{}), "__int64_tag"s);
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "An identifier containing __int64, beside an __int64",
       "my__int64_t<__int64>",
       msvc_type{},
@@ -243,14 +243,14 @@ namespace sequoia::testing
 
     check(equality, "", tidy_name("",  gcc_type{}), ""s);
     check(equality, "", tidy_name(" ", gcc_type{}), " "s);
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "",
       std::format("<(float)[{}]>", std::format("{:X}", std::bit_cast<int>(3.14f))),
       gcc_type{},
       std::format("<{:.6f}>", 3.14f)
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "",
       "coordinates<my_vec_space<1ul>>",
       gcc_type{},
@@ -266,22 +266,22 @@ namespace sequoia::testing
 
     const std::string normalizedLong{(sizeof(unsigned long) == sizeof(unsigned long long)) ? "long long" : "long"};
 
-    check_idempotent_respelling("long", "long", clang_type{}, normalizedLong);
-    check_idempotent_respelling(
+    check_idempotent_tidy_name("long", "long", clang_type{}, normalizedLong);
+    check_idempotent_tidy_name(
       "unsigned long",
       "unsigned long",
       clang_type{},
       std::format("unsigned {}", normalizedLong)
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "long as a template argument",
       "vector<long>",
       clang_type{},
       std::format("vector<{}>", normalizedLong)
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "long twice",
       "pair<long, long>",
       clang_type{},
@@ -292,7 +292,7 @@ namespace sequoia::testing
     check(equality, "An identifier containing long",     tidy_name("my_long_type", clang_type{}), "my_long_type"s);
     check(equality, "An identifier ending in long",      tidy_name("prolong",      clang_type{}), "prolong"s);
     check(equality, "An identifier beginning with long", tidy_name("longitude",    clang_type{}), "longitude"s);
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "An identifier containing long, beside a long",
       "belongs_to<long>",
       clang_type{},
@@ -300,28 +300,28 @@ namespace sequoia::testing
     );
 
     // The top hex nibble of a negative float is 8 through F, so its hex form begins with a letter
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "A negative float",
       "<(float)[C048F5C3]>",
       gcc_type{},
       "<-3.140000>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "A negative float of unit magnitude",
       "<(float)[BF800000]>",
       gcc_type{},
       "<-1.000000>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "A hex form with no decimal digit at all",
       "<(float)[FF]>",
       gcc_type{},
       "<0.000000>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "A double whose hex form has no decimal digit",
       "<(double)[FF]>",
       gcc_type{},
@@ -329,21 +329,21 @@ namespace sequoia::testing
     );
 
     // The top bit of a negative double is set, so its hex form overflows a signed 64-bit read
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "A negative double",
       "<(double)[C00921FB54442D18]>",
       gcc_type{},
       "<-3.141593>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "Negative infinity as a double",
       "<(double)[FFF0000000000000]>",
       gcc_type{},
       "<-inf>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "A positive float, as the control",
       "<(float)[4048F5C3]>",
       gcc_type{},
@@ -368,49 +368,49 @@ namespace sequoia::testing
           "<(float)[4048F5C300]>"s
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "A literal cast",
       "S<(E)1>",
       gcc_type{},
       "S<1>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "Four literal casts",
       "S<(E)1, (E)2, (E)3, (E)4>",
       gcc_type{},
       "S<1, 2, 3, 4>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "A short literal cast right after a long",
       "S<(long)1,(E)2>",
       gcc_type{},
       "S<1,2>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "A literal cast after a group that is not",
       "S<(E)x, (E)2>",
       gcc_type{},
       "S<(E)x, 2>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "A literal cast to a parenthesised type",
       "S<(E (*)())1>",
       gcc_type{},
       "S<1>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "A literal cast within parentheses",
       "S<g((E)1)>",
       gcc_type{},
       "S<g(1)>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "A cast of a negative literal",
       "S<(E)-1>",
       gcc_type{},
@@ -441,7 +441,7 @@ namespace sequoia::testing
           "S<(E>"s
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "A literal cast after an unmatched (",
       "S<(E, (F)1>",
       gcc_type{},
@@ -460,7 +460,7 @@ namespace sequoia::testing
           "X<&f[abi:cxx11]>"s
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "A hex form that ends the name",
       "<(float)[3F800000]",
       gcc_type{},
@@ -505,14 +505,14 @@ namespace sequoia::testing
 
     const auto dynamicExtent{std::format("{}", std::dynamic_extent)};
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "libc++'s spelling of a span of dynamic extent",
       std::format("std::__1::span<int, {}ul>", dynamicExtent),
       clang_type{},
       "std::span<int, -1>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "libstdc++'s spelling of a span of dynamic extent",
       std::format("std::span<int, {}>", dynamicExtent),
       gcc_type{},
@@ -537,7 +537,7 @@ namespace sequoia::testing
           std::format("foo::std::span<int, {}>", dynamicExtent)
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "A span of dynamic extent as a template argument",
       std::format("S<std::span<int, {}> >", dynamicExtent),
       gcc_type{},
@@ -787,63 +787,63 @@ namespace sequoia::testing
           std::format("{0}value_holder<{0}outer{{{0}inner{{1.000000}}, 2.000000}}>", fixtureNamespace)
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's float infinities in a class-type template argument",
       "struct value_holder<struct bounds<float>{float:-inf,float:inf}>",
       msvc_type{},
       "value_holder<bounds<float>{-inf, inf}>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's double infinities in a class-type template argument",
       "struct value_holder<struct bounds<double>{double:-inf,double:inf}>",
       msvc_type{},
       "value_holder<bounds<double>{-inf, inf}>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's finite floats in a class-type template argument",
       "struct value_holder<struct bounds<float>{float:0.000000,float:1.500000}>",
       msvc_type{},
       "value_holder<bounds<float>{0.000000, 1.500000}>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's long doubles in a class-type template argument",
       "struct value_holder<struct bounds<long double>{long double:-inf,long double:1.500000}>",
       msvc_type{},
       "value_holder<bounds<long double>{-inf, 1.500000}>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's floats in a nested class-type template argument",
       "struct value_holder<struct outer{struct inner{float:1.000000},float:2.000000}>",
       msvc_type{},
       "value_holder<outer{inner{1.000000}, 2.000000}>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's integer and float in a class-type template argument",
       "struct value_holder<struct two_members<int,float>{int:1,float:2.000000}>",
       msvc_type{},
       "value_holder<two_members<int, float>{1, 2.000000}>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's bool and char in a class-type template argument",
       "struct value_holder<struct two_members<bool,char>{bool:1,char:97}>",
       msvc_type{},
       "value_holder<two_members<bool, char>{1, 97}>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's enumeration and unsigned in a class-type template argument",
       "struct value_holder<struct two_members<enum member_enum,unsigned int>{enum member_enum:1,unsigned int:3}>",
       msvc_type{},
       "value_holder<two_members<member_enum, unsigned int>{1, 3}>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's class template member of a class-type template argument",
       "struct value_holder<struct two_members<struct two_members<int,int>,int>"
       "{struct two_members<int,int>{int:1,int:2},int:3}>",
@@ -851,14 +851,14 @@ namespace sequoia::testing
       "value_holder<two_members<two_members<int, int>, int>{two_members<int, int>{1, 2}, 3}>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's qualified enumeration member of a class-type template argument",
       "struct value_holder<struct two_members<int,enum ns::E>{int:1,enum ns::E:1}>",
       msvc_type{},
       "value_holder<two_members<int, ns::E>{1, 1}>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's enumeration nested in a class template, in a class-type template argument",
       "struct value_holder<struct two_members<enum enclosing<int,float>::nested,int>"
       "{enum enclosing<int,float>::nested:1,int:3}>",
@@ -866,21 +866,21 @@ namespace sequoia::testing
       "value_holder<two_members<enclosing<int, float>::nested, int>{1, 3}>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's NaNs in a class-type template argument",
       "struct value_holder<struct bounds<float>{float:nan,float:-nan(ind)}>",
       msvc_type{},
       "value_holder<bounds<float>{nan, -nan}>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's negative NaN as a template argument",
       "struct value_holder<-nan(ind)>",
       msvc_type{},
       "value_holder<-nan>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's signalling NaN as a template argument",
       "struct value_holder<nan(snan)>",
       msvc_type{},
@@ -932,35 +932,35 @@ namespace sequoia::testing
           "std::pair<int* const, int>"s
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's std::array const iterator over a std::array's const iterators",
       "class std::_Array_const_iterator<class std::_Array_const_iterator<int,2>,3>",
       msvc_type{},
       "int const* const*"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's std::array const iterator over a std::array's mutable iterators",
       "class std::_Array_const_iterator<class std::_Array_iterator<int,2>,3>",
       msvc_type{},
       "int* const*"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's const std::array iterator in a pair",
       "struct box<struct std::pair<class std::_Array_iterator<int,2> const ,int> >",
       msvc_type{},
       "box<std::pair<int* const, int> >"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's pointer to a const std::array const iterator",
       "struct box<class std::_Array_const_iterator<int,2> const * __ptr64>",
       msvc_type{},
       "box<int const* const*>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's subrange of a std::array's const iterators",
       "class std::ranges::subrange<class std::_Array_const_iterator<double,2>,"
       "class std::_Array_const_iterator<double,2>,1>",
@@ -968,7 +968,7 @@ namespace sequoia::testing
       "std::ranges::subrange<double const*, double const*, 1>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's subrange of a std::array's const reverse iterators",
       "class std::ranges::subrange<class std::reverse_iterator<class std::_Array_const_iterator<double,2> >,"
       "class std::reverse_iterator<class std::_Array_const_iterator<double,2> >,1>",
@@ -976,7 +976,7 @@ namespace sequoia::testing
       "std::ranges::subrange<std::reverse_iterator<double const*>, std::reverse_iterator<double const*>, 1>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's subrange of a one-element std::array's const iterators",
       "class std::ranges::subrange<class std::_Array_const_iterator<float,1>,"
       "class std::_Array_const_iterator<float,1>,1>",
@@ -984,14 +984,14 @@ namespace sequoia::testing
       "std::ranges::subrange<float const*, float const*, 1>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's subrange of a std::array's mutable iterators",
       "class std::ranges::subrange<class std::_Array_iterator<int,12>,class std::_Array_iterator<int,12>,1>",
       msvc_type{},
       "std::ranges::subrange<int*, int*, 1>"
     );
 
-    check_idempotent_respelling(
+    check_idempotent_tidy_name(
       "MSVC's subrange of the const iterators of a std::array of class template type",
       "class std::ranges::subrange<class std::_Array_const_iterator<struct std::pair<int,float>,3>,"
       "class std::_Array_const_iterator<struct std::pair<int,float>,3>,1>",
@@ -1022,16 +1022,16 @@ namespace sequoia::testing
     check(equality, "A relative repository leaves the file unchanged", path_for_reporting(file, "Tests"), file);
   }
 
-  template<compiler_flavour Flavour>
-  void output_free_test::check_idempotent_respelling(const reporter& description,
-                                                     std::string name,
-                                                     compiler_flavour_constant<Flavour> compiler,
-                                                     const std::string& prediction)
+  template<compiler_flavour F>
+  void output_free_test::check_idempotent_tidy_name(const reporter& description,
+                                                    std::string name,
+                                                    compiler_flavour_constant<F> compiler,
+                                                    const std::string& prediction)
   {
     const auto tidiedName{tidy_name(std::move(name), compiler)};
     check(equality, description, tidiedName, prediction);
     check(equality,
-          {append_lines(report(description), "A second pass leaves the result unchanged"), no_source_location},
+          {append_lines(report(description), "tidy_name leaves its own result unchanged"), no_source_location},
           tidy_name(tidiedName, compiler),
           tidiedName
     );

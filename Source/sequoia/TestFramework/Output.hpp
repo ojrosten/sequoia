@@ -273,7 +273,8 @@ namespace sequoia::testing
              the compiler. The overload is chosen by compiler, but its
              respellings are those libc++'s names need.
 
-      The overload leaves unchanged a name that it has respelled.
+      For such a name, respelling the result a second time leaves the result
+      unchanged.
    */
   [[nodiscard]]
   std::string tidy_name(std::string name, clang_type);
@@ -282,7 +283,8 @@ namespace sequoia::testing
              compiled by gcc, into the shared spelling; its respellings are
              those libstdc++'s names need.
 
-      The overload leaves unchanged a name that it has respelled.
+      For such a name, respelling the result a second time leaves the result
+      unchanged.
    */
   [[nodiscard]]
   std::string tidy_name(std::string name, gcc_type);
@@ -290,7 +292,8 @@ namespace sequoia::testing
   /** \brief Respells a type name, as written by MSVC's `type_info::name`,
              into the shared spelling.
 
-      The overload leaves unchanged a name that it has respelled.
+      For such a name, respelling the result a second time leaves the result
+      unchanged.
    */
   [[nodiscard]]
   std::string tidy_name(std::string name, msvc_type);
