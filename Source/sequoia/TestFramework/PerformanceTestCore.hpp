@@ -504,11 +504,7 @@ namespace sequoia::testing
        claims that the fast task is faster. An attempt against such a
        prediction passes only if the fast task is also distinguishably faster.
        The check refuses a predicted interval lying wholly below 1, which
-       claims that the slow task is faster. An attempt never requires the
-       slow task to be distinguishably faster, so tasks of equal speed would
-       too often pass a prediction lying wholly below 1. Swapping the tasks
-       and taking the reciprocal of each end of the predicted interval makes
-       the same claim.
+       claims that the slow task is faster.
 
        A predicted interval may include 1. For example, [0.9, 1.1] predicts
        that the tasks take about the same time. A predicted interval whose
