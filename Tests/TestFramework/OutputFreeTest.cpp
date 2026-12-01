@@ -264,6 +264,9 @@ namespace sequoia::testing
       "std::chrono::steady_clock"
     );
 
+    check(equality, "An identifier ending in _V2",      tidy_name("proto_V2::Foo", gcc_type{}), "proto_V2::Foo"s);
+    check(equality, "An identifier beginning with _V2", tidy_name("ns::_V2_tag",   gcc_type{}), "ns::_V2_tag"s);
+
     // Each of the other compilers' overloads would change this name
     check(equality,
           "An unrecognised compiler's name is left as it is",

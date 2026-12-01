@@ -1,2 +1,2 @@
 output_free_test
-Standard Top Level Checks:               234;  Failures:  0  [Deep checks: 254]
+Standard Top Level Checks:               236;  Failures:  0  [Deep checks: 256]
