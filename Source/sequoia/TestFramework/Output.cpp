@@ -502,8 +502,8 @@ namespace sequoia::testing
       respell("std::_Array_iterator<",       "*");
     }
 
-    /** The respellings with which the clang and gcc overloads of `tidy_name` both finish, into MSVC's spelling where
-        there is one:
+    /** The respellings with which the clang and gcc overloads of `tidy_name` both finish, into the spelling that the
+        MSVC overload gives, where it gives one:
         -# Where `long` and `long long` have the same size, each is spelled `long long`;
         -# `true` and `false`, as template arguments or braced members, are spelled `1` and `0`;
         -# The parenthesised type before a literal is erased, as `remove_literal_casts` erases it.
@@ -845,7 +845,7 @@ namespace sequoia::testing
   [[nodiscard]]
   std::string tidy_name(std::string name, clang_type)
   {
-    replace_all(name, "::__1::", "::");
+    replace_all(name, "::__1::",  "::");
     replace_all(name, "::__fs::", "::");
     replace_all_recursive(name, ">>", "> >");
     process_literals(name);
@@ -857,8 +857,8 @@ namespace sequoia::testing
   [[nodiscard]]
   std::string tidy_name(std::string name, gcc_type)
   {
-    replace_all(name, "__cxx11::", "");
-    replace_all(name, "_V2::", "");  
+    replace_all(name, "::__cxx11::", "::");
+    replace_all(name, "::_V2::",     "::");
     replace_all_recursive(name, ">>", "> >");
     process_literals(name);
     process_spans(name);
@@ -869,31 +869,25 @@ namespace sequoia::testing
   [[nodiscard]]
   std::string tidy_name(std::string name, msvc_type)
   {
-    auto peel{
-      [](std::string& s, std::string_view prefix){
-        if(s.size() >= prefix.size())
-        {
-          std::string_view sv{s};
-          auto start{sv.substr(0, prefix.size())};
-          if(start == prefix)
-            s.erase(0, prefix.size());
-        }
+    auto removePrefix{
+      [&name](std::string_view prefix){
+        replace_all(name, is_identifier_delimiter, prefix, [](char){ return true; }, "");
       }
     };
 
-    peel(name, "struct ");
-    peel(name, "class ");
-    peel(name, "enum ");
-
-    replace_all(name, "<,{", "struct ", "", "");
-    replace_all(name, "<,{", "class ",  "", "");
-    replace_all(name, "<,{", "enum ",   "", "");
+    removePrefix("struct ");
+    removePrefix("class ");
+    removePrefix("enum ");
+    removePrefix("union ");
 
     remove_member_types(name);
     replace_all(name, "nan(ind)",  "nan");
     replace_all(name, "nan(snan)", "nan");
 
-    replace_all(name, ",", ", ");
+    // Collapsing keeps one space after each comma of the overload's own
+    // result; after expanding, the collapse would undo the expansion
+    replace_all(name, ", ", ",");
+    replace_all(name, ",",  ", ");
     replace_all(name, " ,", ",");
 
     replace_all(name, " & __ptr64", "&");
@@ -901,16 +895,7 @@ namespace sequoia::testing
 
     replace_all(name, "`anonymous namespace'", "(anonymous namespace)");
 
-#ifdef _MSC_VER
-    if constexpr(sizeof(__int64) == sizeof(long))
-    {
-      replace_all(name, "__int64", "long");
-    }
-    else if constexpr(sizeof(__int64) == sizeof(long long))
-    {
-      replace_all(name, "__int64", "long long");
-    }
-#endif
+    replace_all(name, is_identifier_delimiter, "__int64", is_identifier_delimiter, "long long");
 
     replace_all(name, "__cdecl(void)", "()");
     replace_all(name, "__cdecl", "");
