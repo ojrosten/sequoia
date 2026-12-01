@@ -292,6 +292,18 @@ namespace sequoia::testing
       "std::list<int>"
     );
 
+    check(equality,
+          "An identifier ending in __cxx11",
+          tidy_name("as__cxx11::Foo", gcc_type{}),
+          "as__cxx11::Foo"s
+    );
+
+    check(equality,
+          "An identifier beginning with __cxx11",
+          tidy_name("ns::__cxx11_tag", gcc_type{}),
+          "ns::__cxx11_tag"s
+    );
+
     check_idempotent_tidy_name(
       "libstdc++'s inline namespace _V2",
       "std::chrono::_V2::steady_clock",
