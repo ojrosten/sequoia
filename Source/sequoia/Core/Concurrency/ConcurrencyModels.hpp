@@ -203,7 +203,8 @@ namespace sequoia::concurrency
       thread may take a task from another thread's queue (task stealing).
 
       Several threads may call `push` concurrently, with one another and with
-      `join`. Every task that `push` accepts runs before `join`, or the
+      `join`. A thread of the pool runs each task that `push` accepts, without
+      waiting for a call of `join`. The task finishes before `join`, or the
       destructor, returns. Once a call of `join` has returned, a later call
       joins no thread. A constructor that throws leaves no thread running.
 

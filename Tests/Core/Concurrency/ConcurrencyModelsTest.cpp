@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <concepts>
 #include <cstddef>
 #include <format>
@@ -213,6 +214,9 @@ namespace sequoia::testing
 
     test_every_task_pushed_from_several_threads_runs<thread_pool<int>>("a queue for each thread");
     test_every_task_pushed_from_several_threads_runs<thread_pool_with_shared_queue<int>>("a shared queue");
+
+    test_each_task_runs_without_join<thread_pool<int>>("a queue for each thread");
+    test_each_task_runs_without_join<thread_pool_with_shared_queue<int>>("a shared queue");
 
     test_every_push_during_join_runs_or_throws<thread_pool<int>>("a queue for each thread");
     test_every_push_during_join_runs_or_throws<thread_pool_with_shared_queue<int>>("a shared queue");
@@ -445,6 +449,44 @@ namespace sequoia::testing
                       poolKind),
           sum_results(std::move(pusherSums)),
           numPushers * pushesPerPusher);
+  }
+
+  template<class ThreadPool>
+  void threading_models_test::test_each_task_runs_without_join(std::string_view poolKind)
+  {
+    constexpr int numThreads{2}, numPushes{100};
+
+    // The test pushes each task only once the task before it has finished, so
+    // that every other thread of the pool waits for a task; with a queue for
+    // each thread, the pushes go to each queue in turn. The deadline is far
+    // beyond a task's run, so that only a task left unrun reaches it; the
+    // pool's destructor then runs that task, and the test ends.
+    constexpr std::chrono::seconds deadline{5};
+
+    std::atomic<int> runCount{};
+    ThreadPool pool{numThreads};
+
+    // A future is ready once its task has run, or once a pool that drops the
+    // task has destroyed it; the count of runs tells the two apart
+    auto pushedTaskFinishes{
+      [&pool, &runCount, deadline]() {
+        return pool.push([&runCount](){ return ++runCount; }).wait_for(deadline) == std::future_status::ready;
+      }
+    };
+
+    int pushes{};
+    while((pushes < numPushes) && pushedTaskFinishes())
+    {
+      ++pushes;
+    }
+
+    check(equality,
+          std::format("Each of {} tasks pushed one at a time to a {}-thread pool with {} runs with no call of join",
+                      numPushes,
+                      numThreads,
+                      poolKind),
+          runCount.load(),
+          numPushes);
   }
 
   template<class ThreadPool>
