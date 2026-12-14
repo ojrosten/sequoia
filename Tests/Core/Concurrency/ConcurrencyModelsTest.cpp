@@ -504,7 +504,7 @@ namespace sequoia::testing
     pool.join();
 
     check(equality,
-          std::format("A second join of a pool with {} returns, and the task pushed before the first has run",
+          std::format("A second join of a pool with {} returns, and the task pushed before the first yields its result",
                       poolKind),
           result.get(),
           1);
