@@ -233,16 +233,14 @@ namespace sequoia::concurrency
 
     explicit thread_pool(const std::size_t numThreads)
       requires(Arrangement == task_queue_arrangement::shared)
-    {
-      make_pool(numThreads);
-    }
+      : m_Threads{make_threads(numThreads)}
+    {}
 
     explicit thread_pool(const std::size_t numThreads)
       requires(Arrangement == task_queue_arrangement::one_per_thread)
       : m_Queues(numThreads)
-    {
-      make_pool(numThreads);
-    }
+      , m_Threads{make_threads(numThreads)}
+    {}
 
     thread_pool(const thread_pool&)= delete;
     thread_pool(thread_pool&&)     = delete;
@@ -300,23 +298,8 @@ namespace sequoia::concurrency
 
     void join()
     {
-      if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
-      {
-        for(auto& q : m_Queues)
-        {
-          q.finish();
-        }
-      }
-      else
-      {
-        m_Queues.finish();
-      }
-
-      for(auto& t : m_Threads)
-      {
-        if(t.joinable())
-          t.join();
-      }
+      finish_queues();
+      join_each(m_Threads);
     }
   private:
     using task_type   = impl::queue_details<R, Arrangement>::task_type;
@@ -325,16 +308,20 @@ namespace sequoia::concurrency
     constexpr static std::size_t push_cycles{46};
 
     Queues_type m_Queues;
-    std::vector<std::thread> m_Threads;
-
     std::atomic<std::size_t> m_QueueIndex{};
 
-    void make_pool(const std::size_t numThreads)
+    // Declared after m_Queues, since each thread reads m_Queues from the
+    // moment it starts
+    std::vector<std::thread> m_Threads;
+
+    [[nodiscard]]
+    std::vector<std::thread> make_threads(const std::size_t numThreads)
     {
       if(!numThreads)
         throw std::invalid_argument{"A thread pool requires at least one thread"};
 
-      m_Threads.reserve(numThreads);
+      std::vector<std::thread> threads{};
+      threads.reserve(numThreads);
 
       for(std::size_t q{}; q<numThreads; ++q)
       {
@@ -380,17 +367,44 @@ namespace sequoia::concurrency
 
         try
         {
-          m_Threads.emplace_back(loop);
+          threads.emplace_back(loop);
         }
         catch(...)
         {
           // A thread that cannot start leaves those already started joinable,
-          // and destroying m_Threads would then terminate the program. No
+          // and destroying `threads` would then terminate the program. No
           // test reaches this handler, since none can make a thread's start
           // fail.
-          join();
+          finish_queues();
+          join_each(threads);
           throw;
         }
+      }
+
+      return threads;
+    }
+
+    void finish_queues()
+    {
+      if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
+      {
+        for(auto& q : m_Queues)
+        {
+          q.finish();
+        }
+      }
+      else
+      {
+        m_Queues.finish();
+      }
+    }
+
+    static void join_each(std::vector<std::thread>& threads)
+    {
+      for(auto& t : threads)
+      {
+        if(t.joinable())
+          t.join();
       }
     }
   };
