@@ -18,6 +18,7 @@
 #include <stdexcept>
 #include <thread>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -176,6 +177,7 @@ namespace sequoia::testing
 
   void threading_models_test::run_tests()
   {
+    test_a_thread_count_converts_to_no_pool();
     test_task_queue();
     test_try_lock_successes();
     test_try_lock_failures();
@@ -211,6 +213,14 @@ namespace sequoia::testing
 
     test_serial_exceptions();
     test_serial_execution();
+  }
+
+  void threading_models_test::test_a_thread_count_converts_to_no_pool()
+  {
+    STATIC_CHECK( std::is_constructible_v<thread_pool<int>, std::size_t>);
+    STATIC_CHECK(!std::is_convertible_v<std::size_t, thread_pool<int>>);
+    STATIC_CHECK( std::is_constructible_v<thread_pool_with_shared_queue<int>, std::size_t>);
+    STATIC_CHECK(!std::is_convertible_v<std::size_t, thread_pool_with_shared_queue<int>>);
   }
 
   void threading_models_test::test_task_queue()

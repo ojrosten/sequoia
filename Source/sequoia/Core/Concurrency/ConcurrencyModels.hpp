@@ -239,7 +239,7 @@ namespace sequoia::concurrency
       make_pool(numThreads);
     }
 
-    thread_pool(const std::size_t numThreads, const std::size_t pushCycles = 46)
+    explicit thread_pool(const std::size_t numThreads, const std::size_t pushCycles = 46)
       requires(Arrangement == task_queue_arrangement::one_per_thread)
       : impl::queue_details<R, Arrangement>{pushCycles}
       , m_Queues(numThreads)
