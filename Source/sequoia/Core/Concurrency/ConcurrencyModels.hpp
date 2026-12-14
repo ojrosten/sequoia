@@ -208,8 +208,6 @@ namespace sequoia::concurrency
       \throws std::invalid_argument if constructed with zero threads.
       \throws std::system_error if constructed where a thread cannot be
                started.
-      \throws std::logic_error from `push` after `join` has returned, and
-               possibly from a `push` concurrent with `join`.
    */
 
   template<class R, task_queue_arrangement Arrangement=task_queue_arrangement::one_per_thread>
@@ -240,6 +238,9 @@ namespace sequoia::concurrency
     thread_pool& operator=(const thread_pool&) = delete;
     thread_pool& operator=(thread_pool&&)      = delete;
 
+    /** \throws std::logic_error if `join` has returned, and possibly if a
+                 call of `join` is in progress
+     */
     template<std::invocable Fn>
       requires std::is_convertible_v<std::invoke_result_t<Fn>, R> && std::move_constructible<Fn>
     [[nodiscard]]
@@ -272,6 +273,9 @@ namespace sequoia::concurrency
       return f;
     }
 
+    /** \throws std::logic_error if `join` has returned, and possibly if a
+                 call of `join` is in progress
+     */
     template<class Fn, class... Args>
       requires    std::invocable<Fn, Args...>
                && std::is_convertible_v<std::invoke_result_t<Fn, Args...>, R>

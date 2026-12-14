@@ -115,14 +115,13 @@ namespace sequoia::testing
 
       `join` returns once the thread has finished with every discarded root
       enqueued before the call. The destructor joins likewise.
-
-      \throws std::logic_error from `enqueue_removal` after `join`.
    */
   class discarded_materials_remover
   {
   public:
     using future_type = std::future<std::optional<removal_failure>>;
 
+    /** \throws std::logic_error if `join` has returned */
     [[nodiscard]]
     future_type enqueue_removal(std::filesystem::path discardedRoot);
 
