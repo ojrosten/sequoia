@@ -454,7 +454,7 @@ namespace sequoia::testing
 
     std::atomic<int> runCount{},
                      refusalCount{};
-    std::atomic<bool> joinReturned{};
+    std::atomic<bool> joinHasReturned{};
     ThreadPool pool{numThreads};
     std::latch firstPushesAccepted{numPushers};
 
@@ -463,7 +463,7 @@ namespace sequoia::testing
     // the queues while pushes continue. The pusher then pushes once more,
     // after `join` has returned, which every correct pool refuses.
     auto pushUntilRefused{
-      [&pool, &runCount, &refusalCount, &joinReturned, &firstPushesAccepted]() {
+      [&pool, &runCount, &refusalCount, &joinHasReturned, &firstPushesAccepted]() {
         int accepted{};
         auto pushOne{
           [&pool, &runCount, &firstPushesAccepted, &accepted]() {
@@ -475,10 +475,10 @@ namespace sequoia::testing
 
         try
         {
-          while((accepted < maxPushesDuringJoin) && !joinReturned.load())
+          while((accepted < maxPushesDuringJoin) && !joinHasReturned.load())
             pushOne();
 
-          joinReturned.wait(false);
+          joinHasReturned.wait(false);
           pushOne();
         }
         catch(const std::logic_error&)
@@ -494,8 +494,8 @@ namespace sequoia::testing
 
     firstPushesAccepted.wait();
     pool.join();
-    joinReturned = true;
-    joinReturned.notify_all();
+    joinHasReturned = true;
+    joinHasReturned.notify_all();
 
     const auto acceptedTotal{sum_results(std::move(acceptedCounts))};
 
