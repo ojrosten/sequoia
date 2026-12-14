@@ -24,7 +24,7 @@ namespace sequoia::testing
     {
       std::chrono::milliseconds m_Wait{};
     public:
-      wait(const std::chrono::milliseconds millisecs) : m_Wait{millisecs} {}
+      explicit wait(const std::chrono::milliseconds millisecs) : m_Wait{millisecs} {}
 
       void operator()() const
       {
@@ -36,7 +36,7 @@ namespace sequoia::testing
     {
       wait m_Wait;
     public:
-      wait_and_return(const std::chrono::milliseconds millisecs) : m_Wait{millisecs} {}
+      explicit wait_and_return(const std::chrono::milliseconds millisecs) : m_Wait{millisecs} {}
 
       int operator()() const
       {
