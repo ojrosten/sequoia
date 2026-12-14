@@ -2996,7 +2996,10 @@ namespace sequoia::testing
           1uz);
 
     if(check("The joined remover refuses a removal", !refusalMessage.empty()))
-      check("The critical failure is the joined remover's refusal", summary.failure_messages().contains(refusalMessage));
+    {
+      check("The critical failure is the joined remover's refusal",
+            summary.failure_messages().contains(refusalMessage));
+    }
   }
 
   void test_runner_test::test_exit_statuses()
