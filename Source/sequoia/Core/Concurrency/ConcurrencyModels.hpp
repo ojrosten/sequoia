@@ -232,8 +232,10 @@ namespace sequoia::concurrency
     thread_pool& operator=(const thread_pool&) = delete;
     thread_pool& operator=(thread_pool&&)      = delete;
 
-    /** \throws std::logic_error if `join` has returned, and possibly if a
-                 call of `join` is in progress
+    /** A push concurrent with `join` either is accepted or throws; which of
+        the two is unspecified.
+
+        \throws std::logic_error if `join` has returned
      */
     template<std::invocable Fn>
       requires std::is_convertible_v<std::invoke_result_t<Fn>, R> && std::move_constructible<Fn>
@@ -267,8 +269,10 @@ namespace sequoia::concurrency
       return f;
     }
 
-    /** \throws std::logic_error if `join` has returned, and possibly if a
-                 call of `join` is in progress
+    /** A push concurrent with `join` either is accepted or throws; which of
+        the two is unspecified.
+
+        \throws std::logic_error if `join` has returned
      */
     template<class Fn, class... Args>
       requires    std::invocable<Fn, Args...>
