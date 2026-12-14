@@ -519,6 +519,9 @@ namespace sequoia::testing
   template<class ThreadPool>
   void threading_models_test::test_every_push_during_join_runs_or_throws(std::string_view poolKind)
   {
+    // No measurement chose the bound of 10000 pushes. A pusher that reaches
+    // it before `join` begins makes no push while the pool joins, so a change
+    // to the bound is judged by whether the pushes still overlap `join`.
     constexpr int numPushers{2}, maxPushesDuringJoin{10000}, numThreads{2};
 
     std::atomic<int> runCount{},
