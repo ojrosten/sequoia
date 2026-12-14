@@ -217,13 +217,7 @@ namespace sequoia::concurrency
     using return_type = R;
 
     explicit thread_pool(const std::size_t numThreads)
-      requires(Arrangement == task_queue_arrangement::shared)
-      : m_Threads{make_threads(numThreads)}
-    {}
-
-    explicit thread_pool(const std::size_t numThreads)
-      requires(Arrangement == task_queue_arrangement::one_per_thread)
-      : m_Queues(numThreads)
+      : m_Queues{make_queues(numThreads)}
       , m_Threads{make_threads(numThreads)}
     {}
 
@@ -300,12 +294,21 @@ namespace sequoia::concurrency
 
     constexpr static std::size_t num_sweeps_before_blocking{46};
 
-    queues_type m_Queues;
+    queues_type m_Queues{};
     std::atomic<std::size_t> m_QueueIndex{};
 
     // Declared after m_Queues, since each thread reads m_Queues from the
     // moment it starts
-    std::vector<std::thread> m_Threads;
+    std::vector<std::thread> m_Threads{};
+
+    [[nodiscard]]
+    static queues_type make_queues(const std::size_t numThreads)
+    {
+      if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
+        return queues_type(numThreads);
+      else
+        return queues_type{};
+    }
 
     [[nodiscard]]
     std::vector<std::thread> make_threads(const std::size_t numThreads)
