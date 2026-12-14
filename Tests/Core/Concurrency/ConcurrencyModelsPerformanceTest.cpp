@@ -221,13 +221,13 @@ namespace sequoia::testing
   void threading_models_performance_test::test_waiting_task(const std::chrono::milliseconds millisecs)
   {
     {
-      wait_task_with_baseline<thread_pool<void>>                   queuePerThreadTask{2u, millisecs, 2u};
+      wait_task_with_baseline<thread_pool<void>>                   perThreadQueueTask{2u, millisecs, 2u};
       wait_task_with_baseline<thread_pool_with_shared_queue<void>> sharedQueueTask{2u, millisecs, 2u};
       wait_task_with_baseline<serial<void>>                        nullThreadTask{2u, millisecs};
       wait_task_with_baseline<asynchronous<void>>                  asyncTask{2u, millisecs};
 
       check_relative_performance("Two Waiting tasks; pool_2M/null",
-                                 queuePerThreadTask.by_reference(), nullThreadTask.by_reference(),
+                                 perThreadQueueTask.by_reference(), nullThreadTask.by_reference(),
                                  {.prediction{.lower{1.8}, .upper{2.1}}});
       check_relative_performance("Two Waiting tasks; pool_2/null",
                                  sharedQueueTask.by_reference(), nullThreadTask.by_reference(),
@@ -238,12 +238,12 @@ namespace sequoia::testing
     }
 
     {
-      wait_task_with_baseline<thread_pool<void>>                   queuePerThreadTask{4u, millisecs, 2u};
+      wait_task_with_baseline<thread_pool<void>>                   perThreadQueueTask{4u, millisecs, 2u};
       wait_task_with_baseline<thread_pool_with_shared_queue<void>> sharedQueueTask{4u, millisecs, 2u};
       wait_task_with_baseline<serial<void>>                        nullThreadTask{4u, millisecs};
 
       check_relative_performance("Four Waiting tasks; pool_2M/null",
-                                 queuePerThreadTask.by_reference(), nullThreadTask.by_reference(),
+                                 perThreadQueueTask.by_reference(), nullThreadTask.by_reference(),
                                  {.prediction{.lower{1.8}, .upper{2.1}}});
       check_relative_performance("Four Waiting tasks; pool_2/null",
                                  sharedQueueTask.by_reference(), nullThreadTask.by_reference(),
@@ -251,12 +251,12 @@ namespace sequoia::testing
     }
 
     {
-      wait_task_with_baseline<thread_pool<void>>                   queuePerThreadTask{4u, millisecs, 4u};
+      wait_task_with_baseline<thread_pool<void>>                   perThreadQueueTask{4u, millisecs, 4u};
       wait_task_with_baseline<thread_pool_with_shared_queue<void>> sharedQueueTask{4u, millisecs, 4u};
       wait_task_with_baseline<serial<void>>                        nullThreadTask{4u, millisecs};
 
       check_relative_performance("Four Waiting tasks; pool_4M/null",
-                                 queuePerThreadTask.by_reference(), nullThreadTask.by_reference(),
+                                 perThreadQueueTask.by_reference(), nullThreadTask.by_reference(),
                                  {.prediction{.lower{3.5}, .upper{4.1}}});
       check_relative_performance("Four Waiting tasks; pool_4/null",
                                  sharedQueueTask.by_reference(), nullThreadTask.by_reference(),
@@ -267,13 +267,13 @@ namespace sequoia::testing
   void threading_models_performance_test::test_waiting_task_return(const std::chrono::milliseconds millisecs)
   {
     {
-      wait_and_return_task_with_baseline<thread_pool<int>>                   queuePerThreadTask{2u, millisecs, 2u};
+      wait_and_return_task_with_baseline<thread_pool<int>>                   perThreadQueueTask{2u, millisecs, 2u};
       wait_and_return_task_with_baseline<thread_pool_with_shared_queue<int>> sharedQueueTask{2u, millisecs, 2u};
       wait_and_return_task_with_baseline<serial<int>>                        nullThreadTask{2u, millisecs};
       wait_and_return_task_with_baseline<asynchronous<int>>                  asyncTask{2u, millisecs};
 
       check_relative_performance("Two Waiting tasks; pool_2M/null",
-                                 queuePerThreadTask.by_reference(), nullThreadTask.by_reference(),
+                                 perThreadQueueTask.by_reference(), nullThreadTask.by_reference(),
                                  {.prediction{.lower{1.8}, .upper{2.1}}});
       check_relative_performance("Two Waiting tasks; pool_2/null",
                                  sharedQueueTask.by_reference(), nullThreadTask.by_reference(),
