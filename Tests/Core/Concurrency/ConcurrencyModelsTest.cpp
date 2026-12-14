@@ -98,7 +98,7 @@ namespace sequoia::testing
       // The semaphores are static: a task_queue default-constructs its queue and gives no access to the queue
       inline static std::binary_semaphore st_StallBegun{0}, st_StallReleased{0};
 
-      std::queue<int_task> m_Q;
+      std::queue<int_task> m_Q{};
       bool m_HasStalled{};
     };
 
@@ -125,7 +125,7 @@ namespace sequoia::testing
 
       ~stalled_push() { stalling_queue::release_stall(); }
     private:
-      std::jthread m_Pusher;
+      std::jthread m_Pusher{};
     };
 
     /** \brief A queue which signals the first time it is found empty.
@@ -159,7 +159,7 @@ namespace sequoia::testing
       // The semaphore is static: a task_queue default-constructs its queue and gives no access to the queue
       inline static std::binary_semaphore st_FoundEmpty{0};
 
-      std::queue<int_task> m_Q;
+      std::queue<int_task> m_Q{};
       bool m_HasSignalled{};
     };
 
@@ -199,7 +199,7 @@ namespace sequoia::testing
       }
     private:
       wait_signalling_task_queue& m_Queue;
-      std::future<int_task> m_Pop;
+      std::future<int_task> m_Pop{};
     };
   }
 
