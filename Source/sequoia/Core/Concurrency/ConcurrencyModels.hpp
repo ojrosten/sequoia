@@ -251,13 +251,13 @@ namespace sequoia::concurrency
       {
         const auto qIndex{m_QueueIndex.fetch_add(1, std::memory_order_relaxed)};
         const auto N{m_Queues.size()};
-        const auto first{qIndex % N};
+        const auto assignedIndex{qIndex % N};
 
         // A try-push is its own test: another thread may take a queue's lock
         // between a separate test of the lock and the push
         auto pushedWithoutWaiting{
           [&](const std::size_t attempt) {
-            return m_Queues[(first + attempt) % N].push(std::move(task), std::try_to_lock);
+            return m_Queues[(assignedIndex + attempt) % N].push(std::move(task), std::try_to_lock);
           }
         };
 
@@ -265,7 +265,7 @@ namespace sequoia::concurrency
         if((qIndex >= N) && std::ranges::any_of(attempts, pushedWithoutWaiting))
           return f;
 
-        m_Queues[first].push(std::move(task));
+        m_Queues[assignedIndex].push(std::move(task));
       }
       else
       {
