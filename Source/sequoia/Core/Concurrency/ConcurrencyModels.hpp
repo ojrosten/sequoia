@@ -28,6 +28,7 @@
 #include <condition_variable>
 #include <future>
 #include <stdexcept>
+#include <type_traits>
 #include <vector>
 
 namespace sequoia::concurrency
@@ -147,23 +148,6 @@ namespace sequoia::concurrency
              shares, or a queue for each thread.
    */
   enum class task_queue_arrangement : bool { shared, one_per_thread };
-
-  namespace impl
-  {
-    template<class R, task_queue_arrangement Arrangement> struct queue_details
-    {
-      using Q_type     = task_queue<R>;
-      using task_type  = Q_type::task_type;
-      using queue_type = std::vector<Q_type>;
-    };
-
-    template<class R> struct queue_details<R, task_queue_arrangement::shared>
-    {
-      using Q_type     = task_queue<R>;
-      using task_type  = Q_type::task_type;
-      using queue_type = Q_type;
-    };
-  }
 
   //===================================Serial Execution Model===================================//
 
@@ -304,8 +288,10 @@ namespace sequoia::concurrency
       join_each(m_Threads);
     }
   private:
-    using task_type   = impl::queue_details<R, Arrangement>::task_type;
-    using Queues_type = impl::queue_details<R, Arrangement>::queue_type;
+    using task_type   = task_queue<R>::task_type;
+    using Queues_type = std::conditional_t<Arrangement == task_queue_arrangement::shared,
+                                           task_queue<R>,
+                                           std::vector<task_queue<R>>>;
 
     constexpr static std::size_t sweeps_before_blocking{46};
 
