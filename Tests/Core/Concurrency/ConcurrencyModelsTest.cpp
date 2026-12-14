@@ -243,8 +243,8 @@ namespace sequoia::testing
     test_a_task_joins_another_pool_but_not_its_own<thread_pool<int, one_per_thread>>("a queue for each thread");
     test_a_task_joins_another_pool_but_not_its_own<thread_pool<int, shared>>("a shared queue");
 
-    test_destruction_waits_for_every_task<thread_pool<int, one_per_thread>>("a queue for each thread");
-    test_destruction_waits_for_every_task<thread_pool<int, shared>>("a shared queue");
+    test_the_destructor_waits_for_every_task<thread_pool<int, one_per_thread>>("a queue for each thread");
+    test_the_destructor_waits_for_every_task<thread_pool<int, shared>>("a shared queue");
 
     test_exceptions<thread_pool<void, one_per_thread>>("a 2-thread pool with a queue for each thread", 2u);
     test_exceptions<thread_pool<void, shared>>("a 2-thread pool with a shared queue", 2u);
@@ -556,8 +556,8 @@ namespace sequoia::testing
     // The task returns the number of pushers refused by then.
     auto refusalsBeforeJoinReturns{
       pool.push(
-        [&refusalCount, refused = everyPusherRefused.get_future(), deadline]() {
-          std::ignore = refused.wait_for(deadline);
+        [&refusalCount, everyPusherRefusedFuture = everyPusherRefused.get_future(), deadline]() {
+          std::ignore = everyPusherRefusedFuture.wait_for(deadline);
           return refusalCount.load();
         }
       )
@@ -717,25 +717,25 @@ namespace sequoia::testing
     constexpr std::chrono::seconds deadline{5};
 
     ThreadPool pool{2u}, otherPool{2u};
-    auto joiningTask{pool.push([&pool](){ pool.join(); return 1; })};
+    auto ownJoinFuture{pool.push([&pool](){ pool.join(); return 1; })};
 
     check_exception_thrown<std::logic_error>(
       std::format("A task's call of join on its own pool with {} throws", poolKind),
-      [&joiningTask, deadline]() {
-        if(joiningTask.wait_for(deadline) == std::future_status::ready)
-          std::ignore = joiningTask.get();
+      [&ownJoinFuture, deadline]() {
+        if(ownJoinFuture.wait_for(deadline) == std::future_status::ready)
+          std::ignore = ownJoinFuture.get();
       });
 
-    auto otherJoiningTask{pool.push([&otherPool](){ otherPool.join(); return 1; })};
+    auto otherJoinFuture{pool.push([&otherPool](){ otherPool.join(); return 1; })};
 
     check(equality,
           std::format("A task's call of join on another pool with {} returns", poolKind),
-          otherJoiningTask.wait_for(deadline) == std::future_status::ready ? otherJoiningTask.get() : 0,
+          otherJoinFuture.wait_for(deadline) == std::future_status::ready ? otherJoinFuture.get() : 0,
           1);
   }
 
   template<class ThreadPool>
-  void threading_models_test::test_destruction_waits_for_every_task(std::string_view poolKind)
+  void threading_models_test::test_the_destructor_waits_for_every_task(std::string_view poolKind)
   {
     constexpr int numThreads{2}, numTasks{4};
 
