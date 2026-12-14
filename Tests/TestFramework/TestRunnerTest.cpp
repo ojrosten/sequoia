@@ -16,6 +16,7 @@
 #include "sequoia/PlatformSpecific/Preprocessor.hpp"
 #include "sequoia/Runtime/ShellCommands.hpp"
 
+#include <algorithm>
 #include <stdexcept>
 #include <tuple>
 
@@ -3098,9 +3099,13 @@ namespace sequoia::testing
     // Until a thread is joined, no other thread takes its id, so these ids
     // stay distinct while `threads` lives
     const auto threads{
-        std::views::iota(0, 8)
-      | std::views::transform([](int) { return std::jthread{[](){}}; })
-      | std::ranges::to<std::vector>()
+      [](){
+        // An algorithm, not a view, since a call that starts a thread does
+        // not model std::regular_invocable, as views::transform requires
+        std::vector<std::jthread> started(8);
+        std::ranges::generate(started, [](){ return std::jthread{[](){}}; });
+        return started;
+      }()
     };
 
     const auto threadIds{
