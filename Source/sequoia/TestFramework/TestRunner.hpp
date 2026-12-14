@@ -769,7 +769,9 @@ namespace sequoia::testing
       using items_map_type  = std::vector<std::pair<normal_path, bool>>;
       using suites_map_type = std::vector<std::pair<std::string, bool>>;
 
-      explicit test_filter(path_equivalence equivalent) : m_Equivalent{equivalent} {}
+      explicit test_filter(path_equivalence equivalent)
+        : m_Equivalent{equivalent}
+      {}
 
       void add_selected_suite(std::string name) { add(m_SelectedSuites, std::move(name)); }
 
