@@ -612,6 +612,7 @@ namespace sequoia::testing
           result.get(),
           1);
   }
+
   template<class ThreadPool>
   void threading_models_test::test_concurrent_joins_each_wait_for_every_task(std::string_view poolKind)
   {
@@ -653,7 +654,6 @@ namespace sequoia::testing
             numTasks);
     }
   }
-
 
   template<class ThreadModel, class... Args>
   void threading_models_test::test_exceptions(std::string_view modelKind, Args&&... args)
