@@ -294,7 +294,7 @@ namespace sequoia::testing
       [[nodiscard]]
       std::string_view name() const noexcept final
       {
-        return st_Name;
+        return name_of_test;
       }
 
       [[nodiscard]]
@@ -353,7 +353,7 @@ namespace sequoia::testing
         m_Test.reset_results();
       }
     private:
-      static constexpr std::string_view st_Name{test_name<Test>()};
+      static constexpr std::string_view name_of_test{test_name<Test>()};
 
       Test m_Test;
     };
