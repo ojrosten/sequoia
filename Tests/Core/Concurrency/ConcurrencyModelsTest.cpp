@@ -669,20 +669,9 @@ namespace sequoia::testing
   template<class ThreadModel, class... Args>
   void threading_models_test::test_execution(std::string_view message, Args&&... args)
   {
-    using R = ThreadModel::return_type;
     ThreadModel model{std::forward<Args>(args)...};
-
-    if constexpr(std::is_void_v<R>)
-    {
-      int x{};
-      auto fut{model.push([&x](){ return ++x; })};
-      check(equality, message, fut.get(), 1);
-    }
-    else
-    {
-      auto fut{model.push([](){ return 42; })};
-      check(equality, message, fut.get(), 42);
-    }
+    auto fut{model.push([](){ return 42; })};
+    check(equality, message, fut.get(), 42);
   }
 
   void threading_models_test::test_serial_exceptions()
