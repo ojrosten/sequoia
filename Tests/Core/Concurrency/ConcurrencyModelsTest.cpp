@@ -538,10 +538,12 @@ namespace sequoia::testing
   {
     constexpr int numPushers{2}, numThreads{2}, numPushesUnthrottled{1000};
 
-    // The deadline is far beyond the time that the pushers take to be refused
-    // once `join` begins, so that only a pool which accepts pushes throughout
-    // `join` reaches it. The deadline is shorter than other tests' deadlines,
-    // since a pool that never refuses reaches it on every run.
+    // The task's deadline, counted from when a thread of the pool takes the
+    // task, is far beyond the time that the test takes to start the pushers
+    // and the pool takes to refuse them once `join` begins, so that only a
+    // pool which accepts pushes throughout `join` reaches it. The deadline is
+    // shorter than other tests' deadlines, since a pool that never refuses
+    // reaches it on every run.
     constexpr std::chrono::seconds deadline{2};
 
     std::atomic<int> runCount{},
