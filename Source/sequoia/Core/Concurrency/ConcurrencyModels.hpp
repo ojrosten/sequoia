@@ -202,15 +202,8 @@ namespace sequoia::concurrency
       shares, or a queue for each thread. With a queue for each thread, a
       thread may take a task from another thread's queue (task stealing).
 
-      Several threads may call `push` concurrently, with one another and with
-      `join`. A thread of the pool runs each task that `push` accepts, without
-      waiting for a call of `join`. The task finishes before `join`, or the
-      destructor, returns. Once a call of `join` has returned, a later call
-      joins no thread. A constructor that throws leaves no thread running.
-
-      \throws std::invalid_argument if constructed with zero threads.
-      \throws std::system_error if constructed where a thread cannot be
-               started.
+      Several threads may call `push` and `join` concurrently. A thread of the
+      pool eagerly runs each task that `push` accepts.
    */
 
   template<class R, task_queue_arrangement Arrangement=task_queue_arrangement::one_per_thread>
@@ -219,6 +212,11 @@ namespace sequoia::concurrency
   public:
     using return_type = R;
 
+    /** If the constructor throws, no thread that it started is left running.
+
+        \throws std::invalid_argument if `numThreads` is zero
+        \throws std::system_error if a thread cannot be started
+     */
     explicit thread_pool(const std::size_t numThreads)
       : m_Queues{make_queues(numThreads)}
       , m_Threads{make_threads(m_Queues, numThreads)}
@@ -227,6 +225,9 @@ namespace sequoia::concurrency
     thread_pool(const thread_pool&)= delete;
     thread_pool(thread_pool&&)     = delete;
 
+    /** Waits, as `join` does, until every task that `push` accepted has
+        finished.
+     */
     ~thread_pool()
     {
       join();
@@ -289,8 +290,13 @@ namespace sequoia::concurrency
       return push([fn = std::move(fn), ...args = std::move(args)](){ return fn(args...); });
     }
 
+    /** Waits until every task that `push` accepted has finished.
+
+        A call after one that has returned has no effect.
+     */
     void join()
     {
+      std::scoped_lock<std::mutex> lock{m_JoinMutex};
       finish_queues(m_Queues);
       join_each(m_Threads);
     }
@@ -305,6 +311,7 @@ namespace sequoia::concurrency
     queues_type m_Queues{};
     std::atomic<std::size_t> m_QueueIndex{};
     std::vector<std::thread> m_Threads{};
+    std::mutex m_JoinMutex{};
 
     [[nodiscard]]
     static queues_type make_queues(const std::size_t numThreads)

@@ -227,6 +227,9 @@ namespace sequoia::testing
     test_a_second_join_returns<thread_pool<int>>("a queue for each thread");
     test_a_second_join_returns<thread_pool_with_shared_queue<int>>("a shared queue");
 
+    test_concurrent_joins_each_wait_for_every_task<thread_pool<int>>("a queue for each thread");
+    test_concurrent_joins_each_wait_for_every_task<thread_pool_with_shared_queue<int>>("a shared queue");
+
     test_exceptions<thread_pool<void>>("pool_2M", 2u);
     test_exceptions<thread_pool_with_shared_queue<void>>("pool_2", 2u);
     test_exceptions<asynchronous<void>>("async");
@@ -585,6 +588,48 @@ namespace sequoia::testing
           result.get(),
           1);
   }
+  template<class ThreadPool>
+  void threading_models_test::test_concurrent_joins_each_wait_for_every_task(std::string_view poolKind)
+  {
+    constexpr int numJoiners{2}, numThreads{2}, numTasks{numThreads};
+
+    std::atomic<int> runCount{};
+    std::latch joinersReady{numJoiners};
+    ThreadPool pool{numThreads};
+
+    // Every task waits until each joiner is about to call `join`, so that the
+    // calls of `join` overlap the tasks' runs and one another
+    std::ignore = call_repeatedly(
+      numTasks,
+      [&pool, &runCount, &joinersReady]() {
+        return pool.push([&runCount, &joinersReady](){ joinersReady.wait(); return ++runCount; });
+      }
+    );
+
+    auto joinThenCount{
+      [&pool, &runCount, &joinersReady]() {
+        joinersReady.count_down();
+        pool.join();
+        return runCount.load();
+      }
+    };
+
+    auto countsAfterJoin{call_concurrently(numJoiners, joinThenCount)};
+
+    // This check sees a join that returns before a task finishes, or that
+    // throws; a race between the calls of `join` is ThreadSanitizer's to see
+    for(auto& count : countsAfterJoin)
+    {
+      check(equality,
+            std::format("Each of {} concurrent joins of a {}-thread pool with {} returns once every task has run",
+                        numJoiners,
+                        numThreads,
+                        poolKind),
+            count.get(),
+            numTasks);
+    }
+  }
+
 
   template<class ThreadModel, class... Args>
   void threading_models_test::test_exceptions(std::string_view message, Args&&... args)

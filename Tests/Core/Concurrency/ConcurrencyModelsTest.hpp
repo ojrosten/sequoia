@@ -55,6 +55,9 @@ namespace sequoia::testing
     template<class ThreadPool>
     void test_a_second_join_returns(std::string_view poolKind);
 
+    template<class ThreadPool>
+    void test_concurrent_joins_each_wait_for_every_task(std::string_view poolKind);
+
     template<class ThreadModel, class... Args>
     void test_exceptions(std::string_view message, Args&&... args);
 
