@@ -272,10 +272,8 @@ namespace sequoia::concurrency
       return f;
     }
 
-    /** A push concurrent with `join` either is accepted or throws; which of
-        the two is unspecified.
-
-        \throws std::logic_error if `join` has returned
+    /** Pushes a task that calls `fn` with `args`, as the overload that takes
+        only `fn` pushes `fn`.
      */
     template<class Fn, class... Args>
       requires    std::invocable<Fn, Args...>
