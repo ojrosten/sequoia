@@ -206,6 +206,8 @@ namespace sequoia::concurrency
       joins no thread. A constructor that throws leaves no thread running.
 
       \throws std::invalid_argument if constructed with zero threads.
+      \throws std::system_error if constructed where a thread cannot be
+               started.
       \throws std::logic_error from `push` after `join` has returned, and
                possibly from a `push` concurrent with `join`.
    */
