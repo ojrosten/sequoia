@@ -17,6 +17,8 @@
            pushing tasks via the `push` method.
  */
 
+#include "sequoia/PlatformSpecific/Macros.hpp"
+
 #include <atomic>
 #include <concepts>
 #include <cstddef>
@@ -301,10 +303,20 @@ namespace sequoia::concurrency
                                            task_queue<R>,
                                            std::vector<task_queue<R>>>;
 
+    struct no_queue_index {};
+
+    using queue_index_type = std::conditional_t<Arrangement == task_queue_arrangement::shared,
+                                                no_queue_index,
+                                                std::atomic<std::size_t>>;
+
+    // The number of times a push tries each queue without waiting for its
+    // lock, before it waits for the lock of the queue that it was assigned.
+    // No measurement behind the value is recorded; the pools' performance
+    // test judges a change to it.
     constexpr static std::size_t num_sweeps_before_blocking{46};
 
     queues_type m_Queues{};
-    std::atomic<std::size_t> m_QueueIndex{};
+    SEQUOIA_NO_UNIQUE_ADDRESS queue_index_type m_QueueIndex{};
     std::vector<std::thread> m_Threads{};
     std::mutex m_JoinMutex{};
 
