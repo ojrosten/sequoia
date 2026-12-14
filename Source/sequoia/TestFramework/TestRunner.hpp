@@ -153,7 +153,8 @@ namespace sequoia::testing
 
       \throws std::logic_error if `materials` names no test
       \throws std::logic_error if the temporary root was moved and `remover`
-               has joined
+               has joined, leaving the fresh temporary root prepared and the
+               moved root at `materials.discarded_materials_root()`
       \throws std::filesystem::filesystem_error if the temporary root cannot be
                removed in place; if the leftover could not be removed either,
                a `std::runtime_error` naming both

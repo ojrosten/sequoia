@@ -948,8 +948,8 @@ namespace sequoia::testing
     fs::create_directories(temporaryRoot);
     copy_original_materials(materials);
 
-    // If copying throws, the discarded root stays until the test's next
-    // preparation removes it
+    // If copying throws, or the remover refuses the removal, the discarded
+    // root stays until the test's next preparation removes it
     if(moved)
       return remover.enqueue_removal(discardedRoot);
 
