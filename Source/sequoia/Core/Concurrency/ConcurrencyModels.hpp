@@ -38,9 +38,6 @@ namespace sequoia::concurrency
       This class supports both aggressive pushing and popping and also
       speculative versions which do not necessarily acquire the underlying
       mutex and may therefore fail.
-
-      \throws std::logic_error from a `push` which takes the mutex of a
-               finished queue.
    */
   template<class R, class Task=std::packaged_task<R()>, class Q=std::queue<Task>>
   class task_queue
@@ -67,11 +64,17 @@ namespace sequoia::concurrency
       m_CV.notify_all();
     }
 
+    /** \throws std::logic_error if `finish` has been called */
     void push(task_type&& task)
     {
       std::ignore = push_then_notify(std::unique_lock{m_Mutex}, std::move(task));
     }
 
+    /** \returns whether the push took the queue's lock without waiting, and so
+                 pushed `task`
+        \throws std::logic_error if `finish` has been called and the push took
+                 the queue's lock
+     */
     [[nodiscard]]
     bool push(task_type&& task, std::try_to_lock_t t)
     {
