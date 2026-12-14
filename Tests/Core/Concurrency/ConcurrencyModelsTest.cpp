@@ -240,6 +240,9 @@ namespace sequoia::testing
     test_concurrent_joins_each_wait_for_every_task<thread_pool<int, one_per_thread>>("a queue for each thread");
     test_concurrent_joins_each_wait_for_every_task<thread_pool<int, shared>>("a shared queue");
 
+    test_a_task_joins_another_pool_but_not_its_own<thread_pool<int, one_per_thread>>("a queue for each thread");
+    test_a_task_joins_another_pool_but_not_its_own<thread_pool<int, shared>>("a shared queue");
+
     test_exceptions<thread_pool<void, one_per_thread>>("a 2-thread pool with a queue for each thread", 2u);
     test_exceptions<thread_pool<void, shared>>("a 2-thread pool with a shared queue", 2u);
     test_exceptions<asynchronous<void>>("the asynchronous model");
@@ -667,6 +670,31 @@ namespace sequoia::testing
             count.get(),
             numTasks);
     }
+  }
+
+  template<class ThreadPool>
+  void threading_models_test::test_a_task_joins_another_pool_but_not_its_own(std::string_view poolKind)
+  {
+    // The deadline is far beyond a task's run, so that only a task left
+    // waiting in a call of `join` reaches it
+    constexpr std::chrono::seconds deadline{5};
+
+    ThreadPool pool{2u}, otherPool{2u};
+    auto joiningTask{pool.push([&pool](){ pool.join(); return 1; })};
+
+    check_exception_thrown<std::logic_error>(
+      std::format("A task's call of join on its own pool with {} throws", poolKind),
+      [&joiningTask, deadline]() {
+        if(joiningTask.wait_for(deadline) == std::future_status::ready)
+          std::ignore = joiningTask.get();
+      });
+
+    auto otherJoiningTask{pool.push([&otherPool](){ otherPool.join(); return 1; })};
+
+    check(equality,
+          std::format("A task's call of join on another pool with {} returns", poolKind),
+          otherJoiningTask.wait_for(deadline) == std::future_status::ready ? otherJoiningTask.get() : 0,
+          1);
   }
 
   template<class ThreadModel, class... Args>

@@ -305,9 +305,14 @@ namespace sequoia::concurrency
     /** Waits until every task that `push` accepted has finished.
 
         A call after one that has returned has no effect.
+
+        \throws std::logic_error if called by a task that the pool runs
      */
     void join()
     {
+      if(st_QueuesOfThisThread == &m_Queues)
+        throw std::logic_error{"A task of a thread pool cannot join the pool"};
+
       std::scoped_lock<std::mutex> lock{m_JoinMutex};
       finish_queues(m_Queues);
       join_each(m_Threads);
@@ -329,6 +334,9 @@ namespace sequoia::concurrency
     // No measurement behind the value is recorded, and no check measures its
     // effect; timing pushes from several threads would judge a change to it.
     constexpr static std::size_t num_sweeps_before_blocking{46};
+
+    // On a thread of a pool, that pool's queues; on any other thread, null
+    inline static thread_local const queues_type* st_QueuesOfThisThread{};
 
     queues_type m_Queues{};
     SEQUOIA_NO_UNIQUE_ADDRESS push_count_type m_PushCount{};
@@ -376,6 +384,8 @@ namespace sequoia::concurrency
 
     static void run_tasks(queues_type& queues, const std::size_t queueIndex)
     {
+      st_QueuesOfThisThread = &queues;
+
       for(auto task{next_task(queues, queueIndex)}; task.valid(); task = next_task(queues, queueIndex))
       {
         task();
