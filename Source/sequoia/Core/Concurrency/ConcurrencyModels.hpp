@@ -104,9 +104,9 @@ namespace sequoia::concurrency
       return get();
     }
   private:
-    Q m_Q;
-    std::mutex m_Mutex;
-    std::condition_variable m_CV;
+    Q m_Q{};
+    std::mutex m_Mutex{};
+    std::condition_variable m_CV{};
     bool m_Finished{};
 
     [[nodiscard]]
