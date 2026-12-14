@@ -143,11 +143,6 @@ namespace sequoia::concurrency
     }
   };
 
-  /** \brief The arrangement of the task queues of a
-             \ref sequoia::concurrency::thread_pool "thread_pool".
-   */
-  enum class task_queue_arrangement : bool { shared, one_per_thread };
-
   //===================================Serial Execution Model===================================//
 
   /** \brief Tasks may be `push`ed, upon which they are immediately invoked */
@@ -193,6 +188,11 @@ namespace sequoia::concurrency
   };
 
   //=======================================Thread Pool========================================//
+
+  /** \brief The arrangement of the task queues of a
+             \ref sequoia::concurrency::thread_pool "thread_pool".
+   */
+  enum class task_queue_arrangement : bool { shared, one_per_thread };
 
   /** \brief A pool of threads that runs the tasks pushed to it.
 
