@@ -17,8 +17,6 @@
            pushing tasks via the `push` method.
  */
 
-#include "sequoia/Core/Meta/TypeTraits.hpp"
-
 #include <atomic>
 #include <concepts>
 #include <cstddef>
