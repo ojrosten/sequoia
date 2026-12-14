@@ -192,6 +192,9 @@ namespace sequoia::testing
     test_a_push_after_join_throws<thread_pool<int>>("a queue for each thread");
     test_a_push_after_join_throws<thread_pool_with_shared_queue<int>>("a shared queue");
 
+    test_a_second_join_returns<thread_pool<int>>("a queue for each thread");
+    test_a_second_join_returns<thread_pool_with_shared_queue<int>>("a shared queue");
+
     test_exceptions<thread_pool<void>>("pool_2M", 2u);
     test_exceptions<thread_pool_with_shared_queue<void>>("pool_2", 2u);
     test_exceptions<asynchronous<void>>("async");
@@ -473,6 +476,21 @@ namespace sequoia::testing
 
     check_exception_thrown<std::logic_error>(std::format("A push after join to a pool with {} throws", poolKind),
                                              [&pool](){ return pool.push([](){ return 1; }); });
+  }
+
+  template<class ThreadPool>
+  void threading_models_test::test_a_second_join_returns(std::string_view poolKind)
+  {
+    ThreadPool pool{2u};
+    auto result{pool.push([](){ return 1; })};
+    pool.join();
+    pool.join();
+
+    check(equality,
+          std::format("A second join of a pool with {} returns, and the task pushed before the first has run",
+                      poolKind),
+          result.get(),
+          1);
   }
 
   template<class ThreadModel, class... Args>

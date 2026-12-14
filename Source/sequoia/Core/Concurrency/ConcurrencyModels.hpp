@@ -219,7 +219,8 @@ namespace sequoia::concurrency
 
       Several threads may call `push` concurrently, with one another and with
       `join`. Every task that `push` accepts runs before `join`, or the
-      destructor, returns. A constructor that throws leaves no thread running.
+      destructor, returns. A call of `join` after the first returns without
+      waiting. A constructor that throws leaves no thread running.
 
       \throws std::invalid_argument if constructed with zero threads.
       \throws std::logic_error from `push` after `join` has returned, and
@@ -251,7 +252,7 @@ namespace sequoia::concurrency
 
     ~thread_pool()
     {
-      if(!joined) join_all();
+      join();
     }
 
     thread_pool& operator=(const thread_pool&) = delete;
@@ -302,8 +303,23 @@ namespace sequoia::concurrency
 
     void join()
     {
-      join_all();
-      joined = true;
+      if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
+      {
+        for(auto& q : m_Queues)
+        {
+          q.finish();
+        }
+      }
+      else
+      {
+        m_Queues.finish();
+      }
+
+      for(auto& t : m_Threads)
+      {
+        if(t.joinable())
+          t.join();
+      }
     }
   private:
     using task_type   = impl::queue_details<R, Arrangement>::task_type;
@@ -311,7 +327,6 @@ namespace sequoia::concurrency
 
     Queues_type m_Queues;
     std::vector<std::thread> m_Threads;
-    bool joined{};
 
     std::atomic<std::size_t> m_QueueIndex{};
 
@@ -374,20 +389,10 @@ namespace sequoia::concurrency
           // and destroying m_Threads would then terminate the program. No
           // test reaches this handler, since none can make a thread's start
           // fail.
-          join_all();
+          join();
           throw;
         }
       }
-    }
-
-    void join_all()
-    {
-      if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
-        for(auto& q : m_Queues) q.finish();
-      else
-        m_Queues.finish();
-
-      for(auto& t : m_Threads) t.join();
     }
   };
 
