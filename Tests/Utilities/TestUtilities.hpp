@@ -110,7 +110,7 @@ namespace sequoia::testing
       , m_OpenFile{open_file_in(m_Dir)}
       , m_Permissions{std::filesystem::status(m_Dir).permissions()}
     {
-      std::filesystem::permissions(m_Dir, st_WritePermissions, std::filesystem::perm_options::remove);
+      std::filesystem::permissions(m_Dir, write_permissions, std::filesystem::perm_options::remove);
     }
 
     unremovable_directory(const unremovable_directory&) = delete;
@@ -126,7 +126,7 @@ namespace sequoia::testing
     [[nodiscard]]
     const std::filesystem::path& path() const noexcept { return m_Dir; }
   private:
-    constexpr static auto st_WritePermissions{
+    constexpr static auto write_permissions{
       std::filesystem::perms::owner_write | std::filesystem::perms::group_write | std::filesystem::perms::others_write
     };
 
