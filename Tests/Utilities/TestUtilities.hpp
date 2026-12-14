@@ -145,7 +145,9 @@ namespace sequoia::testing
   class no_default_constructor
   {
   public:
-    constexpr explicit no_default_constructor(int i) : m_i{i} {}
+    constexpr explicit no_default_constructor(int i)
+      : m_i{i}
+    {}
 
     [[nodiscard]]
     constexpr int get() const noexcept { return m_i; }
