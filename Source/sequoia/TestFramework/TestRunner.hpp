@@ -114,8 +114,7 @@ namespace sequoia::testing
       which it cannot remove.
 
       `join` returns once the thread has finished with every discarded root
-      enqueued before the call. The destructor joins likewise if `join` has not
-      been called.
+      enqueued before the call. The destructor joins likewise.
 
       \throws std::logic_error from `enqueue_removal` after `join`.
    */

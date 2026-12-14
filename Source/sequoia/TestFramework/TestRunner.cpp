@@ -192,8 +192,8 @@ namespace sequoia::testing
       std::size_t num{8};
     };
 
-    /** \brief Pushes a task applying `fn` to each weight, and returns the
-               tasks' futures.
+    /** \brief Pushes, for each weight, a task applying `fn` to it, and
+               returns the tasks' futures.
      */
     template<class Weight, class UnaryFn>
     [[nodiscard]]

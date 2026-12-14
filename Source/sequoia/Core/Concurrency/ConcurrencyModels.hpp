@@ -219,8 +219,8 @@ namespace sequoia::concurrency
 
       Several threads may call `push` concurrently, with one another and with
       `join`. Every task that `push` accepts runs before `join`, or the
-      destructor, returns. A call of `join` after the first returns without
-      waiting. A constructor that throws leaves no thread running.
+      destructor, returns. Once a call of `join` has returned, a later call
+      joins no thread. A constructor that throws leaves no thread running.
 
       \throws std::invalid_argument if constructed with zero threads.
       \throws std::logic_error from `push` after `join` has returned, and
@@ -373,10 +373,10 @@ namespace sequoia::concurrency
         }
         catch(...)
         {
-          // A thread that cannot start leaves those already started joinable,
-          // and destroying `threads` would then terminate the program. No
-          // test reaches this handler, since none can make a thread's start
-          // fail.
+          // The threads already started wait in `pop` until their queues
+          // finish, and destroying `threads` while they are joinable would
+          // terminate the program. No test reaches this handler, since none
+          // can make a thread's start fail.
           finish_queues();
           join_each(threads);
           throw;
