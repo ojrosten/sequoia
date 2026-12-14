@@ -153,8 +153,6 @@ namespace sequoia::concurrency
       using Q_type     = task_queue<R>;
       using task_type  = Q_type::task_type;
       using queue_type = std::vector<Q_type>;
-
-      std::size_t push_cycles{};
     };
 
     template<class R> struct queue_details<R, task_queue_arrangement::shared>
@@ -228,7 +226,7 @@ namespace sequoia::concurrency
    */
 
   template<class R, task_queue_arrangement Arrangement=task_queue_arrangement::one_per_thread>
-  class thread_pool : private impl::queue_details<R, Arrangement>
+  class thread_pool
   {
   public:
     using return_type = R;
@@ -239,10 +237,9 @@ namespace sequoia::concurrency
       make_pool(numThreads);
     }
 
-    explicit thread_pool(const std::size_t numThreads, const std::size_t pushCycles = 46)
+    explicit thread_pool(const std::size_t numThreads)
       requires(Arrangement == task_queue_arrangement::one_per_thread)
-      : impl::queue_details<R, Arrangement>{pushCycles}
-      , m_Queues(numThreads)
+      : m_Queues(numThreads)
     {
       make_pool(numThreads);
     }
@@ -273,7 +270,7 @@ namespace sequoia::concurrency
 
         if(qIndex >= N)
         {
-          for(std::size_t i{}; i < N * this->push_cycles; ++i)
+          for(std::size_t i{}; i < N * push_cycles; ++i)
           {
             if(m_Queues[(qIndex + i) % N].push(std::move(task), std::try_to_lock))
               return f;
@@ -324,6 +321,8 @@ namespace sequoia::concurrency
   private:
     using task_type   = impl::queue_details<R, Arrangement>::task_type;
     using Queues_type = impl::queue_details<R, Arrangement>::queue_type;
+
+    constexpr static std::size_t push_cycles{46};
 
     Queues_type m_Queues;
     std::vector<std::thread> m_Threads;
