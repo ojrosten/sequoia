@@ -239,19 +239,19 @@ namespace sequoia::testing
     test_concurrent_joins_each_wait_for_every_task<thread_pool<int, one_per_thread>>("a queue for each thread");
     test_concurrent_joins_each_wait_for_every_task<thread_pool<int, shared>>("a shared queue");
 
-    test_exceptions<thread_pool<void, one_per_thread>>("pool_2M", 2u);
-    test_exceptions<thread_pool<void, shared>>("pool_2", 2u);
-    test_exceptions<asynchronous<void>>("async");
+    test_exceptions<thread_pool<void, one_per_thread>>("a 2-thread pool with a queue for each thread", 2u);
+    test_exceptions<thread_pool<void, shared>>("a 2-thread pool with a shared queue", 2u);
+    test_exceptions<asynchronous<void>>("the asynchronous model");
 
-    test_exceptions<thread_pool<int, one_per_thread>>("pool_2M", 2u);
-    test_exceptions<thread_pool<int, shared>>("pool_2", 2u);
-    test_exceptions<asynchronous<int>>("async");
+    test_exceptions<thread_pool<int, one_per_thread>>("a 2-thread pool with a queue for each thread", 2u);
+    test_exceptions<thread_pool<int, shared>>("a 2-thread pool with a shared queue", 2u);
+    test_exceptions<asynchronous<int>>("the asynchronous model");
 
-    test_execution<thread_pool<int, one_per_thread>>("pool_1M", 1u);
-    test_execution<thread_pool<int, shared>>("pool_1", 1u);
-    test_execution<thread_pool<int, one_per_thread>>("pool_2M", 2u);
-    test_execution<thread_pool<int, shared>>("pool_2", 2u);
-    test_execution<asynchronous<int>>("async");
+    test_execution<thread_pool<int, one_per_thread>>("a 1-thread pool with a queue for each thread", 1u);
+    test_execution<thread_pool<int, shared>>("a 1-thread pool with a shared queue", 1u);
+    test_execution<thread_pool<int, one_per_thread>>("a 2-thread pool with a queue for each thread", 2u);
+    test_execution<thread_pool<int, shared>>("a 2-thread pool with a shared queue", 2u);
+    test_execution<asynchronous<int>>("the asynchronous model");
 
     test_serial_exceptions();
     test_serial_execution();
@@ -656,22 +656,29 @@ namespace sequoia::testing
 
 
   template<class ThreadModel, class... Args>
-  void threading_models_test::test_exceptions(std::string_view message, Args&&... args)
+  void threading_models_test::test_exceptions(std::string_view modelKind, Args&&... args)
   {
     ThreadModel model{std::forward<Args>(args)...};
     using R = ThreadModel::return_type;
 
     auto fut{model.push([]() -> R { throw std::runtime_error{"Error!"}; })};
 
-    check_exception_thrown<std::runtime_error>(message, [&fut]() { return fut.get(); });
+    check_exception_thrown<std::runtime_error>(
+      std::format("The future of a task with {} rethrows the task's exception, where {} runs the task",
+                  std::is_void_v<R> ? "no result" : "a result",
+                  modelKind),
+      [&fut]() { return fut.get(); });
   }
 
   template<class ThreadModel, class... Args>
-  void threading_models_test::test_execution(std::string_view message, Args&&... args)
+  void threading_models_test::test_execution(std::string_view modelKind, Args&&... args)
   {
     ThreadModel model{std::forward<Args>(args)...};
     auto fut{model.push([](){ return 42; })};
-    check(equality, message, fut.get(), 42);
+    check(equality,
+          std::format("The future of a task yields the task's result, where {} runs the task", modelKind),
+          fut.get(),
+          42);
   }
 
   void threading_models_test::test_serial_exceptions()

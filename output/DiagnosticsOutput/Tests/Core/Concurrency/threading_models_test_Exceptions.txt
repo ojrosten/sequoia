@@ -52,8 +52,8 @@ A task cannot be pushed to a finished task_queue
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 666
-pool_2M
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 667
+The future of a task with no result rethrows the task's exception, where a 2-thread pool with a queue for each thread runs the task
 
 Expected Exception Type:
 [std::runtime_error]
@@ -61,8 +61,8 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 666
-pool_2
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 667
+The future of a task with no result rethrows the task's exception, where a 2-thread pool with a shared queue runs the task
 
 Expected Exception Type:
 [std::runtime_error]
@@ -70,8 +70,8 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 666
-async
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 667
+The future of a task with no result rethrows the task's exception, where the asynchronous model runs the task
 
 Expected Exception Type:
 [std::runtime_error]
@@ -79,8 +79,8 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 666
-pool_2M
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 667
+The future of a task with a result rethrows the task's exception, where a 2-thread pool with a queue for each thread runs the task
 
 Expected Exception Type:
 [std::runtime_error]
@@ -88,8 +88,8 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 666
-pool_2
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 667
+The future of a task with a result rethrows the task's exception, where a 2-thread pool with a shared queue runs the task
 
 Expected Exception Type:
 [std::runtime_error]
@@ -97,8 +97,8 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 666
-async
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 667
+The future of a task with a result rethrows the task's exception, where the asynchronous model runs the task
 
 Expected Exception Type:
 [std::runtime_error]
@@ -106,7 +106,7 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 679
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 686
 
 Expected Exception Type:
 [std::runtime_error]
@@ -114,7 +114,7 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 680
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 687
 
 Expected Exception Type:
 [std::runtime_error]

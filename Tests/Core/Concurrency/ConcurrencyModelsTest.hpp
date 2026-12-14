@@ -59,10 +59,10 @@ namespace sequoia::testing
     void test_concurrent_joins_each_wait_for_every_task(std::string_view poolKind);
 
     template<class ThreadModel, class... Args>
-    void test_exceptions(std::string_view message, Args&&... args);
+    void test_exceptions(std::string_view modelKind, Args&&... args);
 
     template<class ThreadModel, class... Args>
-    void test_execution(std::string_view message, Args&&... args);
+    void test_execution(std::string_view modelKind, Args&&... args);
 
     void test_serial_exceptions();
     void test_serial_execution();
