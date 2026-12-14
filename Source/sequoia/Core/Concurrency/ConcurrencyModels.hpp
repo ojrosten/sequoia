@@ -254,7 +254,7 @@ namespace sequoia::concurrency
       if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
       {
         const auto N{m_Queues.size()};
-        const auto assignedIndex{m_QueueIndex.fetch_add(1, std::memory_order_relaxed) % N};
+        const auto assignedIndex{m_PushCount.fetch_add(1, std::memory_order_relaxed) % N};
 
         for(const auto attempt : std::views::iota(std::size_t{}, N * num_sweeps_before_blocking))
         {
@@ -304,11 +304,11 @@ namespace sequoia::concurrency
                                            task_queue<R>,
                                            std::vector<task_queue<R>>>;
 
-    struct no_queue_index {};
+    struct no_push_count {};
 
-    using queue_index_type = std::conditional_t<Arrangement == task_queue_arrangement::shared,
-                                                no_queue_index,
-                                                std::atomic<std::size_t>>;
+    using push_count_type = std::conditional_t<Arrangement == task_queue_arrangement::shared,
+                                               no_push_count,
+                                               std::atomic<std::size_t>>;
 
     // The number of times a push tries each queue without waiting for its
     // lock, before it waits for the lock of the queue that it was assigned.
@@ -317,7 +317,7 @@ namespace sequoia::concurrency
     constexpr static std::size_t num_sweeps_before_blocking{46};
 
     queues_type m_Queues{};
-    SEQUOIA_NO_UNIQUE_ADDRESS queue_index_type m_QueueIndex{};
+    SEQUOIA_NO_UNIQUE_ADDRESS push_count_type m_PushCount{};
     std::vector<std::thread> m_Threads{};
     std::mutex m_JoinMutex{};
 
