@@ -2,14 +2,14 @@
 Running tests, synchronously...
 
 Tests:
-[Execution Time: 1.7ms]
-[Runner Overhead: 913us]
+[Execution Time: 1.05ms]
+[Runner Overhead: 1.28ms]
     TestFramework:
-    [Execution Time: 887us]
-    [Runner Overhead: 547us]
+    [Execution Time: 523us]
+    [Runner Overhead: 819us]
         bar_free_test:
-        [Execution Time: 887us]
-        [Runner Overhead: 547us]
+        [Execution Time: 523us]
+        [Runner Overhead: 819us]
             Standard Top Level Checks:                 2;  Failures:  0  [Deep checks: 1]
 
 ******  Critical Failures:  1  ******
@@ -29,8 +29,8 @@ Tests:
             =======================================
 
     foo_test:
-    [Execution Time: 817us]
-    [Runner Overhead: 366us]
+    [Execution Time: 523us]
+    [Runner Overhead: 458us]
         Standard Top Level Checks:                 2;  Failures:  0  [Deep checks: 0]
 
 ******  Critical Failures:  1  ******
@@ -51,10 +51,10 @@ Tests:
 
 
 -----------Grand Totals-----------
-[Total Run Time: 3.77ms]
-[Execution Time: 1.7ms]
-[Runner Overhead: 913us]
-[Scheduling Overhead: 16.5us]
+[Total Run Time: 2.2ms]
+[Execution Time: 1.05ms]
+[Runner Overhead: 1.28ms]
+[Scheduling Overhead: 19.7us]
 	Standard Top Level Checks:                 4;  Failures:  0  [Deep checks: 1]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     0;  Failures:  0

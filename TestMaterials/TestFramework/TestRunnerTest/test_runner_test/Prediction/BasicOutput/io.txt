@@ -40,10 +40,10 @@ failing_test:
 
 
 -----------Grand Totals-----------
-[Total Run Time: 5.47ms]
-[Execution Time: 137us]
-[Runner Overhead: 1.03ms]
-[Scheduling Overhead: 339us]
+[Total Run Time: 487us]
+[Execution Time: 103us]
+[Runner Overhead: 975us]
+[Scheduling Overhead: 89.8us]
 	Standard Top Level Checks:                 1;  Failures:  1  [Deep checks: 1]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     1;  Failures:  1

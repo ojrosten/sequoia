@@ -10,7 +10,7 @@ unwritable_output_free_test:
 
 
 	Error -- Output Writing Exception:
-	Unable to write to file /Users/oliver/sequoia-worktrees/thread-pool-refuses-no-threads/output/TestsTemporaryData/TestFramework/TestRunnerTest/test_runner_test/Auxiliary/FakeProject/output/DiagnosticsOutput/Tests/Output/unwritable_output_free_test_Exceptions.txt
+	Unable to write to file /Users/oliver/sequoia-uncalled-function-tests/output/TestsTemporaryData/TestFramework/TestRunnerTest/test_runner_test/Auxiliary/FakeProject/output/DiagnosticsOutput/Tests/Output/unwritable_output_free_test_Exceptions.txt
 
 
 	Exception thrown after check completed
@@ -25,10 +25,10 @@ unwritable_output_free_test:
 
 
 -----------Grand Totals-----------
-[Total Run Time: 2.89ms]
-[Execution Time: 62.4us]
-[Runner Overhead: 646us]
-[Scheduling Overhead: 641us]
+[Total Run Time: 1.44ms]
+[Execution Time: 36.8us]
+[Runner Overhead: 679us]
+[Scheduling Overhead: 126us]
 	Standard Top Level Checks:                 3;  Failures:  0  [Deep checks: 2]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     0;  Failures:  0

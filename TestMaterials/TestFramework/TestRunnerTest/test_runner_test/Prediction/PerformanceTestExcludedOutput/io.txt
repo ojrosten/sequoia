@@ -18,10 +18,10 @@ passing_test:
 	Standard Top Level Checks:                 1;  Failures:  0  [Deep checks: 1]
 
 -----------Grand Totals-----------
-[Total Run Time: 3.03ms]
-[Execution Time: 119us]
-[Runner Overhead: 1.11ms]
-[Scheduling Overhead: 355us]
+[Total Run Time: 724us]
+[Execution Time: 163us]
+[Runner Overhead: 590us]
+[Scheduling Overhead: 78.2us]
 	Standard Top Level Checks:                 2;  Failures:  1  [Deep checks: 2]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     0;  Failures:  0

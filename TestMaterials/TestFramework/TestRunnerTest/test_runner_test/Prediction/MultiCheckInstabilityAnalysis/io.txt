@@ -2,15 +2,15 @@
 Running tests, synchronously...
 
 multi_periodic_free_test:
-[Execution Time: 96.8us]
-[Runner Overhead: 1.15ms]
+[Execution Time: 115us]
+[Runner Overhead: 599us]
 	Standard Top Level Checks:                 2;  Failures:  0  [Deep checks: 2]
 
 -----------Grand Totals-----------
-[Total Run Time: 3.38ms]
-[Execution Time: 96.8us]
-[Runner Overhead: 1.15ms]
-[Scheduling Overhead: 10.5us]
+[Total Run Time: 287us]
+[Execution Time: 115us]
+[Runner Overhead: 599us]
+[Scheduling Overhead: 12.1us]
 	Standard Top Level Checks:                 2;  Failures:  0  [Deep checks: 2]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     0;  Failures:  0
@@ -21,8 +21,8 @@ multi_periodic_free_test:
 Running tests, synchronously...
 
 multi_periodic_free_test:
-[Execution Time: 107us]
-[Runner Overhead: 937us]
+[Execution Time: 60.8us]
+[Runner Overhead: 475us]
 	Standard Top Level Checks:                 2;  Failures:  1  [Deep checks: 2]
 
 	Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 246
@@ -37,10 +37,10 @@ multi_periodic_free_test:
 
 
 -----------Grand Totals-----------
-[Total Run Time: 3.28ms]
-[Execution Time: 107us]
-[Runner Overhead: 937us]
-[Scheduling Overhead: 18.6us]
+[Total Run Time: 230us]
+[Execution Time: 60.8us]
+[Runner Overhead: 475us]
+[Scheduling Overhead: 4.21us]
 	Standard Top Level Checks:                 2;  Failures:  1  [Deep checks: 2]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     0;  Failures:  0
@@ -51,8 +51,8 @@ multi_periodic_free_test:
 Running tests, synchronously...
 
 multi_periodic_free_test:
-[Execution Time: 80us]
-[Runner Overhead: 560us]
+[Execution Time: 53.8us]
+[Runner Overhead: 441us]
 	Standard Top Level Checks:                 2;  Failures:  1  [Deep checks: 2]
 
 	Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 247
@@ -67,10 +67,10 @@ multi_periodic_free_test:
 
 
 -----------Grand Totals-----------
-[Total Run Time: 1.67ms]
-[Execution Time: 80us]
-[Runner Overhead: 560us]
-[Scheduling Overhead: 5.58us]
+[Total Run Time: 210us]
+[Execution Time: 53.8us]
+[Runner Overhead: 441us]
+[Scheduling Overhead: 3.96us]
 	Standard Top Level Checks:                 2;  Failures:  1  [Deep checks: 2]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     0;  Failures:  0
@@ -81,8 +81,8 @@ multi_periodic_free_test:
 Running tests, synchronously...
 
 multi_periodic_free_test:
-[Execution Time: 75.4us]
-[Runner Overhead: 562us]
+[Execution Time: 58us]
+[Runner Overhead: 436us]
 	Standard Top Level Checks:                 2;  Failures:  1  [Deep checks: 2]
 
 	Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 246
@@ -97,10 +97,10 @@ multi_periodic_free_test:
 
 
 -----------Grand Totals-----------
-[Total Run Time: 3.06ms]
-[Execution Time: 75.4us]
-[Runner Overhead: 562us]
-[Scheduling Overhead: 5.42us]
+[Total Run Time: 217us]
+[Execution Time: 58us]
+[Runner Overhead: 436us]
+[Scheduling Overhead: 3.17us]
 	Standard Top Level Checks:                 2;  Failures:  1  [Deep checks: 2]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     0;  Failures:  0
@@ -111,15 +111,15 @@ multi_periodic_free_test:
 Running tests, synchronously...
 
 multi_periodic_free_test:
-[Execution Time: 139us]
-[Runner Overhead: 701us]
+[Execution Time: 42.7us]
+[Runner Overhead: 457us]
 	Standard Top Level Checks:                 2;  Failures:  0  [Deep checks: 2]
 
 -----------Grand Totals-----------
-[Total Run Time: 2.36ms]
-[Execution Time: 139us]
-[Runner Overhead: 701us]
-[Scheduling Overhead: 7.12us]
+[Total Run Time: 192us]
+[Execution Time: 42.7us]
+[Runner Overhead: 457us]
+[Scheduling Overhead: 2.83us]
 	Standard Top Level Checks:                 2;  Failures:  0  [Deep checks: 2]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     0;  Failures:  0
@@ -130,8 +130,8 @@ multi_periodic_free_test:
 Running tests, synchronously...
 
 multi_periodic_free_test:
-[Execution Time: 215us]
-[Runner Overhead: 1.04ms]
+[Execution Time: 57.7us]
+[Runner Overhead: 545us]
 	Standard Top Level Checks:                 2;  Failures:  2  [Deep checks: 2]
 
 	Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 246
@@ -156,10 +156,10 @@ multi_periodic_free_test:
 
 
 -----------Grand Totals-----------
-[Total Run Time: 2.71ms]
-[Execution Time: 215us]
-[Runner Overhead: 1.04ms]
-[Scheduling Overhead: 9us]
+[Total Run Time: 211us]
+[Execution Time: 57.7us]
+[Runner Overhead: 545us]
+[Scheduling Overhead: 3.71us]
 	Standard Top Level Checks:                 2;  Failures:  2  [Deep checks: 2]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     0;  Failures:  0

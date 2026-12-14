@@ -2,8 +2,8 @@
 Running tests, synchronously...
 
 consistently_failing_free_test:
-[Execution Time: 65.3us]
-[Runner Overhead: 759us]
+[Execution Time: 183us]
+[Runner Overhead: 809us]
 	Standard Top Level Checks:                 1;  Failures:  1  [Deep checks: 1]
 
 	Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 283
@@ -18,10 +18,10 @@ consistently_failing_free_test:
 
 
 -----------Grand Totals-----------
-[Total Run Time: 3.12ms]
-[Execution Time: 65.3us]
-[Runner Overhead: 759us]
-[Scheduling Overhead: 7.88us]
+[Total Run Time: 384us]
+[Execution Time: 183us]
+[Runner Overhead: 809us]
+[Scheduling Overhead: 7.83us]
 	Standard Top Level Checks:                 1;  Failures:  1  [Deep checks: 1]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     0;  Failures:  0
@@ -32,8 +32,8 @@ consistently_failing_free_test:
 Running tests, synchronously...
 
 consistently_failing_free_test:
-[Execution Time: 65us]
-[Runner Overhead: 785us]
+[Execution Time: 67.1us]
+[Runner Overhead: 754us]
 	Standard Top Level Checks:                 1;  Failures:  1  [Deep checks: 1]
 
 	Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 283
@@ -48,10 +48,10 @@ consistently_failing_free_test:
 
 
 -----------Grand Totals-----------
-[Total Run Time: 1.72ms]
-[Execution Time: 65us]
-[Runner Overhead: 785us]
-[Scheduling Overhead: 14.1us]
+[Total Run Time: 249us]
+[Execution Time: 67.1us]
+[Runner Overhead: 754us]
+[Scheduling Overhead: 4.33us]
 	Standard Top Level Checks:                 1;  Failures:  1  [Deep checks: 1]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     0;  Failures:  0

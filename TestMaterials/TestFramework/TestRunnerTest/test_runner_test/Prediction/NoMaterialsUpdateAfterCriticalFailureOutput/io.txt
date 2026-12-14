@@ -32,10 +32,10 @@ throwing_stale_predictions_free_test:
 
 
 -----------Grand Totals-----------
-[Total Run Time: 1.83ms]
-[Execution Time: 209us]
-[Runner Overhead: 442us]
-[Scheduling Overhead: 3.5us]
+[Total Run Time: 463us]
+[Execution Time: 222us]
+[Runner Overhead: 572us]
+[Scheduling Overhead: 3.67us]
 	Standard Top Level Checks:                 2;  Failures:  1  [Deep checks: 1]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     0;  Failures:  0

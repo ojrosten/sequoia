@@ -2,8 +2,8 @@
 Running tests, synchronously...
 
 consistently_failing_free_test:
-[Execution Time: 65.5us]
-[Runner Overhead: 793us]
+[Execution Time: 174us]
+[Runner Overhead: 700us]
 	Standard Top Level Checks:                 1;  Failures:  1  [Deep checks: 1]
 
 	Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 283
@@ -17,23 +17,23 @@ consistently_failing_free_test:
 	=======================================
 
 consistently_passing_free_test:
-[Execution Time: 34.7us]
-[Runner Overhead: 1.02ms]
+[Execution Time: 134us]
+[Runner Overhead: 581us]
 	Standard Top Level Checks:                 1;  Failures:  0  [Deep checks: 1]
 flipper_free_test:
-[Execution Time: 89.2us]
-[Runner Overhead: 1.63ms]
+[Execution Time: 97.8us]
+[Runner Overhead: 558us]
 	Standard Top Level Checks:                 1;  Failures:  0  [Deep checks: 1]
 multi_periodic_free_test:
-[Execution Time: 75.1us]
-[Runner Overhead: 886us]
+[Execution Time: 114us]
+[Runner Overhead: 668us]
 	Standard Top Level Checks:                 2;  Failures:  0  [Deep checks: 2]
 
 -----------Grand Totals-----------
-[Total Run Time: 7.89ms]
-[Execution Time: 264us]
-[Runner Overhead: 4.33ms]
-[Scheduling Overhead: 54.6us]
+[Total Run Time: 1.04ms]
+[Execution Time: 520us]
+[Runner Overhead: 2.51ms]
+[Scheduling Overhead: 12.6us]
 	Standard Top Level Checks:                 5;  Failures:  1  [Deep checks: 5]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     0;  Failures:  0
@@ -44,8 +44,8 @@ multi_periodic_free_test:
 Running tests, synchronously...
 
 consistently_failing_free_test:
-[Execution Time: 129us]
-[Runner Overhead: 1.4ms]
+[Execution Time: 68.3us]
+[Runner Overhead: 490us]
 	Standard Top Level Checks:                 1;  Failures:  1  [Deep checks: 1]
 
 	Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 283
@@ -59,12 +59,12 @@ consistently_failing_free_test:
 	=======================================
 
 consistently_passing_free_test:
-[Execution Time: 42.2us]
-[Runner Overhead: 392us]
+[Execution Time: 38.5us]
+[Runner Overhead: 709us]
 	Standard Top Level Checks:                 1;  Failures:  0  [Deep checks: 1]
 flipper_free_test:
-[Execution Time: 54us]
-[Runner Overhead: 679us]
+[Execution Time: 51.2us]
+[Runner Overhead: 542us]
 	Standard Top Level Checks:                 1;  Failures:  1  [Deep checks: 1]
 
 	Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 203
@@ -78,8 +78,8 @@ flipper_free_test:
 	=======================================
 
 multi_periodic_free_test:
-[Execution Time: 60.8us]
-[Runner Overhead: 391us]
+[Execution Time: 57.3us]
+[Runner Overhead: 557us]
 	Standard Top Level Checks:                 2;  Failures:  1  [Deep checks: 2]
 
 	Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 246
@@ -94,10 +94,10 @@ multi_periodic_free_test:
 
 
 -----------Grand Totals-----------
-[Total Run Time: 7.19ms]
-[Execution Time: 286us]
-[Runner Overhead: 2.86ms]
-[Scheduling Overhead: 21.7us]
+[Total Run Time: 626us]
+[Execution Time: 215us]
+[Runner Overhead: 2.3ms]
+[Scheduling Overhead: 7.21us]
 	Standard Top Level Checks:                 5;  Failures:  3  [Deep checks: 5]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     0;  Failures:  0
@@ -108,8 +108,8 @@ multi_periodic_free_test:
 Running tests, synchronously...
 
 consistently_failing_free_test:
-[Execution Time: 123us]
-[Runner Overhead: 1.76ms]
+[Execution Time: 53.8us]
+[Runner Overhead: 560us]
 	Standard Top Level Checks:                 1;  Failures:  1  [Deep checks: 1]
 
 	Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 283
@@ -123,16 +123,16 @@ consistently_failing_free_test:
 	=======================================
 
 consistently_passing_free_test:
-[Execution Time: 50us]
-[Runner Overhead: 976us]
+[Execution Time: 31.9us]
+[Runner Overhead: 818us]
 	Standard Top Level Checks:                 1;  Failures:  0  [Deep checks: 1]
 flipper_free_test:
-[Execution Time: 35.3us]
-[Runner Overhead: 382us]
+[Execution Time: 35.6us]
+[Runner Overhead: 535us]
 	Standard Top Level Checks:                 1;  Failures:  0  [Deep checks: 1]
 multi_periodic_free_test:
-[Execution Time: 117us]
-[Runner Overhead: 903us]
+[Execution Time: 55.2us]
+[Runner Overhead: 592us]
 	Standard Top Level Checks:                 2;  Failures:  1  [Deep checks: 2]
 
 	Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 247
@@ -147,10 +147,10 @@ multi_periodic_free_test:
 
 
 -----------Grand Totals-----------
-[Total Run Time: 6.64ms]
-[Execution Time: 326us]
-[Runner Overhead: 4.02ms]
-[Scheduling Overhead: 28.9us]
+[Total Run Time: 550us]
+[Execution Time: 177us]
+[Runner Overhead: 2.5ms]
+[Scheduling Overhead: 6.54us]
 	Standard Top Level Checks:                 5;  Failures:  2  [Deep checks: 5]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     0;  Failures:  0
@@ -161,8 +161,8 @@ multi_periodic_free_test:
 Running tests, synchronously...
 
 consistently_failing_free_test:
-[Execution Time: 58.1us]
-[Runner Overhead: 521us]
+[Execution Time: 49.9us]
+[Runner Overhead: 528us]
 	Standard Top Level Checks:                 1;  Failures:  1  [Deep checks: 1]
 
 	Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 283
@@ -176,12 +176,12 @@ consistently_failing_free_test:
 	=======================================
 
 consistently_passing_free_test:
-[Execution Time: 26.4us]
-[Runner Overhead: 603us]
+[Execution Time: 33.7us]
+[Runner Overhead: 493us]
 	Standard Top Level Checks:                 1;  Failures:  0  [Deep checks: 1]
 flipper_free_test:
-[Execution Time: 59.8us]
-[Runner Overhead: 545us]
+[Execution Time: 48.6us]
+[Runner Overhead: 536us]
 	Standard Top Level Checks:                 1;  Failures:  1  [Deep checks: 1]
 
 	Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 203
@@ -195,8 +195,8 @@ flipper_free_test:
 	=======================================
 
 multi_periodic_free_test:
-[Execution Time: 69.7us]
-[Runner Overhead: 431us]
+[Execution Time: 56.5us]
+[Runner Overhead: 532us]
 	Standard Top Level Checks:                 2;  Failures:  1  [Deep checks: 2]
 
 	Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 246
@@ -211,10 +211,10 @@ multi_periodic_free_test:
 
 
 -----------Grand Totals-----------
-[Total Run Time: 5.01ms]
-[Execution Time: 214us]
-[Runner Overhead: 2.1ms]
-[Scheduling Overhead: 14.5us]
+[Total Run Time: 573us]
+[Execution Time: 189us]
+[Runner Overhead: 2.09ms]
+[Scheduling Overhead: 7.63us]
 	Standard Top Level Checks:                 5;  Failures:  3  [Deep checks: 5]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     0;  Failures:  0
@@ -225,8 +225,8 @@ multi_periodic_free_test:
 Running tests, synchronously...
 
 consistently_failing_free_test:
-[Execution Time: 55.8us]
-[Runner Overhead: 538us]
+[Execution Time: 51.1us]
+[Runner Overhead: 491us]
 	Standard Top Level Checks:                 1;  Failures:  1  [Deep checks: 1]
 
 	Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 283
@@ -240,23 +240,23 @@ consistently_failing_free_test:
 	=======================================
 
 consistently_passing_free_test:
-[Execution Time: 28.6us]
-[Runner Overhead: 619us]
+[Execution Time: 33.2us]
+[Runner Overhead: 489us]
 	Standard Top Level Checks:                 1;  Failures:  0  [Deep checks: 1]
 flipper_free_test:
-[Execution Time: 24us]
-[Runner Overhead: 402us]
+[Execution Time: 32.6us]
+[Runner Overhead: 503us]
 	Standard Top Level Checks:                 1;  Failures:  0  [Deep checks: 1]
 multi_periodic_free_test:
-[Execution Time: 46.1us]
-[Runner Overhead: 428us]
+[Execution Time: 42us]
+[Runner Overhead: 474us]
 	Standard Top Level Checks:                 2;  Failures:  0  [Deep checks: 2]
 
 -----------Grand Totals-----------
-[Total Run Time: 3.97ms]
-[Execution Time: 155us]
-[Runner Overhead: 1.99ms]
-[Scheduling Overhead: 22.4us]
+[Total Run Time: 506us]
+[Execution Time: 159us]
+[Runner Overhead: 1.96ms]
+[Scheduling Overhead: 8.12us]
 	Standard Top Level Checks:                 5;  Failures:  1  [Deep checks: 5]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     0;  Failures:  0
@@ -267,8 +267,8 @@ multi_periodic_free_test:
 Running tests, synchronously...
 
 consistently_failing_free_test:
-[Execution Time: 47us]
-[Runner Overhead: 555us]
+[Execution Time: 55.8us]
+[Runner Overhead: 554us]
 	Standard Top Level Checks:                 1;  Failures:  1  [Deep checks: 1]
 
 	Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 283
@@ -282,12 +282,12 @@ consistently_failing_free_test:
 	=======================================
 
 consistently_passing_free_test:
-[Execution Time: 35.7us]
-[Runner Overhead: 842us]
+[Execution Time: 32.5us]
+[Runner Overhead: 508us]
 	Standard Top Level Checks:                 1;  Failures:  0  [Deep checks: 1]
 flipper_free_test:
-[Execution Time: 51.6us]
-[Runner Overhead: 486us]
+[Execution Time: 55.2us]
+[Runner Overhead: 748us]
 	Standard Top Level Checks:                 1;  Failures:  1  [Deep checks: 1]
 
 	Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 203
@@ -301,8 +301,8 @@ flipper_free_test:
 	=======================================
 
 multi_periodic_free_test:
-[Execution Time: 97us]
-[Runner Overhead: 705us]
+[Execution Time: 96.4us]
+[Runner Overhead: 544us]
 	Standard Top Level Checks:                 2;  Failures:  2  [Deep checks: 2]
 
 	Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 246
@@ -327,10 +327,10 @@ multi_periodic_free_test:
 
 
 -----------Grand Totals-----------
-[Total Run Time: 4.48ms]
-[Execution Time: 231us]
-[Runner Overhead: 2.59ms]
-[Scheduling Overhead: 17.8us]
+[Total Run Time: 593us]
+[Execution Time: 240us]
+[Runner Overhead: 2.35ms]
+[Scheduling Overhead: 6.42us]
 	Standard Top Level Checks:                 5;  Failures:  4  [Deep checks: 5]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     0;  Failures:  0

@@ -2,14 +2,14 @@
 Running tests, synchronously...
 
 Tests:
-[Execution Time: 158us]
-[Runner Overhead: 1.28ms]
+[Execution Time: 187us]
+[Runner Overhead: 2.01ms]
     Failing:
-    [Execution Time: 158us]
-    [Runner Overhead: 1.28ms]
+    [Execution Time: 187us]
+    [Runner Overhead: 2.01ms]
         failing_fn_test:
-        [Execution Time: 65.4us]
-        [Runner Overhead: 461us]
+        [Execution Time: 60.4us]
+        [Runner Overhead: 725us]
             False Positive Checks:                     1;  Failures:  1
 
             Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 179
@@ -23,8 +23,8 @@ Tests:
             =======================================
 
         failing_fp_test:
-        [Execution Time: 44.4us]
-        [Runner Overhead: 415us]
+        [Execution Time: 58.2us]
+        [Runner Overhead: 696us]
             False Negative Checks:                     1;  Failures:  1
 
             False Negative Failure:
@@ -36,8 +36,8 @@ Tests:
             =======================================
 
         failing_test:
-        [Execution Time: 48.5us]
-        [Runner Overhead: 402us]
+        [Execution Time: 68.8us]
+        [Runner Overhead: 586us]
             Standard Top Level Checks:                 1;  Failures:  1  [Deep checks: 1]
 
             Tests/Tests/TestFramework/TestRunnerTest.cpp, Line 105
@@ -52,10 +52,10 @@ Tests:
 
 
 -----------Grand Totals-----------
-[Total Run Time: 4.84ms]
-[Execution Time: 158us]
-[Runner Overhead: 1.28ms]
-[Scheduling Overhead: 15.3us]
+[Total Run Time: 1.41ms]
+[Execution Time: 187us]
+[Runner Overhead: 2.01ms]
+[Scheduling Overhead: 12us]
 	Standard Top Level Checks:                 1;  Failures:  1  [Deep checks: 1]
 	Standard Performance Checks:               0;  Failures:  0
 	False Positive Checks:                     1;  Failures:  1
