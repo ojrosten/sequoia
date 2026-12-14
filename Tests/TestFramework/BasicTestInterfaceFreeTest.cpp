@@ -269,7 +269,9 @@ namespace sequoia::testing
 
       const auto& root{materials.original_test_root()};
       for(const auto variant : {"Platypus", "PLATYPUS", "platyPUS", "PlatyPus", "pLATYPUS"})
+      {
         fs::create_directories(root / variant);
+      }
 
       const bool caseSensitive{!fs::equivalent(root / "PLATYPUS", root / "Platypus")};
 

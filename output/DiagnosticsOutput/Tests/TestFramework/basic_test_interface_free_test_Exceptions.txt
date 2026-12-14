@@ -187,7 +187,7 @@ The materials discriminator "platypus" must not differ only in case from Platypu
 
 =======================================
 
-Tests/TestFramework/BasicTestInterfaceFreeTest.cpp, Line 294
+Tests/TestFramework/BasicTestInterfaceFreeTest.cpp, Line 296
 Materials beside the discriminated directories
 
 Expected Exception Type:
@@ -196,7 +196,7 @@ The materials in output/TestsTemporaryData/TestFramework/BasicTestInterfaceFreeT
 
 =======================================
 
-Tests/TestFramework/BasicTestInterfaceFreeTest.cpp, Line 327
+Tests/TestFramework/BasicTestInterfaceFreeTest.cpp, Line 329
 The joined remover refuses the moved temporary root's removal
 
 Expected Exception Type:
@@ -205,7 +205,7 @@ A task cannot be pushed to a finished task_queue
 
 =======================================
 
-Tests/TestFramework/BasicTestInterfaceFreeTest.cpp, Line 346
+Tests/TestFramework/BasicTestInterfaceFreeTest.cpp, Line 348
 After removing the leftover, the joined remover refuses the moved temporary root's removal
 
 Expected Exception Type:
@@ -214,7 +214,7 @@ A task cannot be pushed to a finished task_queue
 
 =======================================
 
-Tests/TestFramework/BasicTestInterfaceFreeTest.cpp, Line 379
+Tests/TestFramework/BasicTestInterfaceFreeTest.cpp, Line 381
 A removal in place which fails after the leftover's names both roots
 
 Expected Exception Type:
