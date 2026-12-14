@@ -17,7 +17,6 @@
            pushing tasks via the `push` method.
  */
 
-#include <algorithm>
 #include <atomic>
 #include <concepts>
 #include <cstddef>
@@ -254,15 +253,11 @@ namespace sequoia::concurrency
         const auto N{m_Queues.size()};
         const auto assignedIndex{m_QueueIndex.fetch_add(1, std::memory_order_relaxed) % N};
 
-        auto pushed{
-          [&](const std::size_t attempt) {
-            return m_Queues[(assignedIndex + attempt) % N].push(std::move(task), std::try_to_lock);
-          }
-        };
-
-        const auto attempts{std::views::iota(std::size_t{}, N * num_sweeps_before_blocking)};
-        if(std::ranges::any_of(attempts, pushed))
-          return f;
+        for(const auto attempt : std::views::iota(std::size_t{}, N * num_sweeps_before_blocking))
+        {
+          if(m_Queues[(assignedIndex + attempt) % N].push(std::move(task), std::try_to_lock))
+            return f;
+        }
 
         m_Queues[assignedIndex].push(std::move(task));
       }
