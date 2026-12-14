@@ -201,11 +201,11 @@ namespace sequoia::testing
                                                  std::span<Weight> weights,
                                                  UnaryFn fn)
     {
-      auto enqueueTask{[&pool, fn](Weight& wt){ return pool.push([&wt, fn](){ return fn(wt); }); }};
+      auto pushTask{[&pool, fn](Weight& wt){ return pool.push([&wt, fn](){ return fn(wt); }); }};
 
       // An algorithm, not a view, since each push has effects
       std::vector<std::future<void>> futures(weights.size());
-      std::ranges::transform(weights, futures.begin(), enqueueTask);
+      std::ranges::transform(weights, futures.begin(), pushTask);
       return futures;
     }
 

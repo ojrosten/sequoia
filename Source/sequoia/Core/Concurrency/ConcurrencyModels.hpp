@@ -254,7 +254,7 @@ namespace sequoia::concurrency
 
         if(qIndex >= N)
         {
-          for(std::size_t i{}; i < N * sweeps_before_blocking; ++i)
+          for(std::size_t i{}; i < N * num_sweeps_before_blocking; ++i)
           {
             if(m_Queues[(qIndex + i) % N].push(std::move(task), std::try_to_lock))
               return f;
@@ -293,7 +293,7 @@ namespace sequoia::concurrency
                                            task_queue<R>,
                                            std::vector<task_queue<R>>>;
 
-    constexpr static std::size_t sweeps_before_blocking{46};
+    constexpr static std::size_t num_sweeps_before_blocking{46};
 
     Queues_type m_Queues;
     std::atomic<std::size_t> m_QueueIndex{};
