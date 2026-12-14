@@ -536,23 +536,39 @@ namespace sequoia::testing
   template<class ThreadPool>
   void threading_models_test::test_every_push_during_join_runs_or_throws(std::string_view poolKind)
   {
-    // No measurement chose the bound of 10000 pushes. A pusher that reaches
-    // it before `join` begins makes no push while the pool joins, so a change
-    // to the bound is judged by whether the pushes still overlap `join`.
-    constexpr int numPushers{2}, maxPushesDuringJoin{10000}, numThreads{2};
+    constexpr int numPushers{2}, numThreads{2}, numPushesUnthrottled{1000};
+
+    // The deadline is far beyond the time that the pushers take to be refused
+    // once `join` begins, so that only a pool which accepts pushes throughout
+    // `join` reaches it. The deadline is shorter than other tests' deadlines,
+    // since a pool that never refuses reaches it on every run.
+    constexpr std::chrono::seconds deadline{2};
 
     std::atomic<int> runCount{},
                      refusalCount{};
     std::atomic<bool> joinHasReturned{};
+    std::promise<void> everyPusherRefused{};
     ThreadPool pool{numThreads};
     std::latch firstPushesAccepted{numPushers};
 
-    // A pusher stops at its bound, or once `join` has returned, so that `join`
-    // returns even for a pool which never refuses, since its threads drain
-    // the queues while pushes continue. The pusher then pushes once more
-    // after `join` has returned. Every correct pool refuses that push.
+    // A task pushed first holds one of the pool's threads until every pusher
+    // has been refused or the deadline has passed; `join` waits for the task.
+    // The task returns the number of pushers refused by then.
+    auto refusalsBeforeJoinReturns{
+      pool.push(
+        [&refusalCount, refused = everyPusherRefused.get_future(), deadline]() {
+          std::ignore = refused.wait_for(deadline);
+          return refusalCount.load();
+        }
+      )
+    };
+
+    // A pusher stops once refused; it also stops once `join` has returned,
+    // which for a pool that never refuses is once the task's deadline has
+    // passed. A pusher stopped by the return of `join` then pushes once more,
+    // and every correct pool refuses that push.
     auto pushUntilRefused{
-      [&pool, &runCount, &refusalCount, &joinHasReturned, &firstPushesAccepted]() {
+      [&pool, &runCount, &refusalCount, &everyPusherRefused, &joinHasReturned, &firstPushesAccepted]() {
         int accepted{};
         auto pushOne{
           [&pool, &runCount, &firstPushesAccepted, &accepted]() {
@@ -564,15 +580,24 @@ namespace sequoia::testing
 
         try
         {
-          while((accepted < maxPushesDuringJoin) && !joinHasReturned.load())
+          while(!joinHasReturned.load())
+          {
             pushOne();
 
-          joinHasReturned.wait(false);
+            // A pool that never refuses would otherwise queue tasks without
+            // bound until the deadline. No measurement chose the number of
+            // pushes made before the throttle; the memory that such a pool
+            // takes would judge a change to it.
+            if(accepted > numPushesUnthrottled)
+              std::this_thread::sleep_for(std::chrono::milliseconds{1});
+          }
+
           pushOne();
         }
         catch(const std::logic_error&)
         {
-          ++refusalCount;
+          if(++refusalCount == numPushers)
+            everyPusherRefused.set_value();
         }
 
         return accepted;
@@ -584,7 +609,6 @@ namespace sequoia::testing
     firstPushesAccepted.wait();
     pool.join();
     joinHasReturned = true;
-    joinHasReturned.notify_all();
 
     const auto acceptedTotal{sum_results(std::move(acceptedCounts))};
 
@@ -595,6 +619,16 @@ namespace sequoia::testing
                       numThreads,
                       poolKind),
           refusalCount.load(),
+          numPushers);
+
+    check(equality,
+          std::format("While {} threads push to a {}-thread pool with {} and it joins, each is refused before "
+                      "join returns, so the pushes overlap join; this pins the pool's refusal of every push once "
+                      "join begins, which the contract leaves open",
+                      numPushers,
+                      numThreads,
+                      poolKind),
+          refusalsBeforeJoinReturns.get(),
           numPushers);
 
     // This check sees an accepted task that never runs, where a run's timing
