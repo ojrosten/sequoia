@@ -348,7 +348,8 @@ namespace sequoia::testing
         "After removing the leftover, the joined remover refuses the moved temporary root's removal",
         [&materials, &remover]() { return prepare_materials(materials, remover); });
       check("A leftover discarded root is removed", !fs::exists(materials.discarded_materials_root() / "Leftover.txt"));
-      check("The temporary root is then moved", fs::exists(materials.discarded_materials_root() / "Previous.txt"));
+      check("The temporary root is moved in the leftover's place",
+            fs::exists(materials.discarded_materials_root() / "Previous.txt"));
     }
 
     {
@@ -368,7 +369,8 @@ namespace sequoia::testing
             leftoverFailure.transform([](const removal_failure& failure){ return failure.dir; }),
             std::optional{materials.discarded_materials_root()});
 
-      check("The temporary root is then removed in place", fs::is_empty(materials.temporary_materials_root()));
+      check("Where the leftover cannot be removed, the temporary root is removed in place",
+            fs::is_empty(materials.temporary_materials_root()));
     }
 
     {
