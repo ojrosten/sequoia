@@ -8,12 +8,13 @@
 #pragma once
 
 /** \file
-    \brief Classes with a queue-like behaviour to which tasks can be pushed and results recovered, possibly
-           following concurrent execution
+    \brief Classes with a queue-like behaviour to which tasks can be pushed and
+           results recovered, possibly following concurrent execution
 
-           The three concurrency models sequoia::concurrency::serial, sequoia::concurrency::asynchronous
-           and sequoia::concurrency::thread_pool have a common interface for pushing tasks via the `push`
-           method.
+           The three concurrency models sequoia::concurrency::serial,
+           sequoia::concurrency::asynchronous and
+           sequoia::concurrency::thread_pool have a common interface for
+           pushing tasks via the `push` method.
  */
 
 #include "sequoia/Core/Meta/TypeTraits.hpp"
@@ -34,11 +35,12 @@ namespace sequoia::concurrency
 
   /** \brief a task queue designed for use by multiple threads.
 
-      This class supports both aggressive pushing and popping and also speculative versions which
-      do not necessarily acquire the underlying mutex and may therefore fail.
+      This class supports both aggressive pushing and popping and also
+      speculative versions which do not necessarily acquire the underlying
+      mutex and may therefore fail.
 
-      \throws std::logic_error from a `push` which takes the mutex of a finished
-               queue.
+      \throws std::logic_error from a `push` which takes the mutex of a
+               finished queue.
    */
   template<class R, class Task=std::packaged_task<R()>, class Q=std::queue<Task>>
   class task_queue

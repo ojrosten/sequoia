@@ -39,7 +39,9 @@ namespace sequoia::testing
       return std::ranges::fold_left(futures, 0, [](int sum, std::future<int>& f){ return sum + f.get(); });
     }
 
-    /** \brief Calls `fn` `n` times, in turn, and returns the results in order. */
+    /** \brief Calls `fn` `n` times, in turn, and returns the results in
+               order.
+     */
     template<std::invocable Fn>
     [[nodiscard]]
     std::vector<std::invoke_result_t<Fn>> call_repeatedly(const std::size_t n, Fn fn)
