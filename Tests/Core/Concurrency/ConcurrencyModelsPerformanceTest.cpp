@@ -22,27 +22,33 @@ namespace sequoia::testing
   {
     class wait
     {
-      std::chrono::milliseconds m_Wait{};
     public:
-      explicit wait(const std::chrono::milliseconds millisecs) : m_Wait{millisecs} {}
+      explicit wait(const std::chrono::milliseconds millisecs)
+        : m_Wait{millisecs}
+      {}
 
       void operator()() const
       {
         precise_sleep_for(m_Wait);
       }
+    private:
+      std::chrono::milliseconds m_Wait{};
     };
 
     class wait_and_return
     {
-      wait m_Wait;
     public:
-      explicit wait_and_return(const std::chrono::milliseconds millisecs) : m_Wait{millisecs} {}
+      explicit wait_and_return(const std::chrono::milliseconds millisecs)
+        : m_Wait{millisecs}
+      {}
 
       int operator()() const
       {
         m_Wait();
         return 42;
       }
+    private:
+      wait m_Wait;
     };
 
     template<std::invocable Task, class ThreadModel>
