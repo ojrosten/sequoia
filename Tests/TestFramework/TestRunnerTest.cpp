@@ -3105,9 +3105,9 @@ namespace sequoia::testing
       [](){
         // An algorithm, not a view, since a call that starts a thread does
         // not model std::regular_invocable, as views::transform requires
-        std::vector<std::jthread> started(8);
-        std::ranges::generate(started, [](){ return std::jthread{[](){}}; });
-        return started;
+        std::vector<std::jthread> jthreads(8);
+        std::ranges::generate(jthreads, [](){ return std::jthread{[](){}}; });
+        return jthreads;
       }()
     };
 
