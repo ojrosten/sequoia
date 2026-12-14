@@ -204,8 +204,9 @@ namespace sequoia::concurrency
       shares, or a queue for each thread. With a queue for each thread, a
       thread may take a task from another thread's queue (task stealing).
 
-      Several threads may call `push` and `join` concurrently. A thread of the
-      pool eagerly runs each task that `push` accepts.
+      Several threads may call `push` and `join` concurrently. A task that
+      `push` accepts runs with no call of `join`, but may wait for the tasks
+      queued ahead of it in its queue.
    */
 
   template<class R, task_queue_arrangement Arrangement=task_queue_arrangement::one_per_thread>
