@@ -404,8 +404,4 @@ namespace sequoia::concurrency
       }
     }
   };
-
-  /** \brief A \ref thread_pool whose threads share one queue. */
-  template<class R>
-  using thread_pool_with_shared_queue = thread_pool<R, task_queue_arrangement::shared>;
 }

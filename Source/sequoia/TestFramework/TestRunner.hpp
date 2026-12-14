@@ -127,7 +127,7 @@ namespace sequoia::testing
 
     void join();
   private:
-    concurrency::thread_pool_with_shared_queue<std::optional<removal_failure>> m_Pool{1};
+    concurrency::thread_pool<std::optional<removal_failure>, concurrency::task_queue_arrangement::shared> m_Pool{1};
   };
 
   /** \brief Replaces a test's temporary materials root with a fresh copy of
