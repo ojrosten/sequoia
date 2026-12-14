@@ -63,6 +63,9 @@ namespace sequoia::testing
     template<class ThreadPool>
     void test_a_task_joins_another_pool_but_not_its_own(std::string_view poolKind);
 
+    template<class ThreadPool>
+    void test_destruction_waits_for_every_task(std::string_view poolKind);
+
     template<class ThreadModel, class... Args>
     void test_exceptions(std::string_view modelKind, Args&&... args);
 

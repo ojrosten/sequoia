@@ -243,6 +243,9 @@ namespace sequoia::testing
     test_a_task_joins_another_pool_but_not_its_own<thread_pool<int, one_per_thread>>("a queue for each thread");
     test_a_task_joins_another_pool_but_not_its_own<thread_pool<int, shared>>("a shared queue");
 
+    test_destruction_waits_for_every_task<thread_pool<int, one_per_thread>>("a queue for each thread");
+    test_destruction_waits_for_every_task<thread_pool<int, shared>>("a shared queue");
+
     test_exceptions<thread_pool<void, one_per_thread>>("a 2-thread pool with a queue for each thread", 2u);
     test_exceptions<thread_pool<void, shared>>("a 2-thread pool with a shared queue", 2u);
     test_exceptions<asynchronous<void>>("the asynchronous model");
@@ -695,6 +698,39 @@ namespace sequoia::testing
           std::format("A task's call of join on another pool with {} returns", poolKind),
           otherJoiningTask.wait_for(deadline) == std::future_status::ready ? otherJoiningTask.get() : 0,
           1);
+  }
+
+  template<class ThreadPool>
+  void threading_models_test::test_destruction_waits_for_every_task(std::string_view poolKind)
+  {
+    constexpr int numThreads{2}, numTasks{4};
+
+    std::atomic<int> runCount{};
+
+    {
+      std::latch tasksMayRun{1};
+      ThreadPool pool{numThreads};
+
+      std::ignore = call_repeatedly(
+        numTasks,
+        [&pool, &runCount, &tasksMayRun]() {
+          return pool.push([&runCount, &tasksMayRun](){ tasksMayRun.wait(); return ++runCount; });
+        }
+      );
+
+      // No task can run before the pool's scope is about to end, so that the
+      // destructor begins while tasks are queued or running, unless every
+      // task finishes first
+      tasksMayRun.count_down();
+    }
+
+    check(equality,
+          std::format("Each of {} tasks pushed to a {}-thread pool with {} has run once the pool is destroyed",
+                      numTasks,
+                      numThreads,
+                      poolKind),
+          runCount.load(),
+          numTasks);
   }
 
   template<class ThreadModel, class... Args>
