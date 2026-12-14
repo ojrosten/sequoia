@@ -158,16 +158,20 @@ namespace sequoia::testing
       \throws std::filesystem::filesystem_error if the temporary root cannot be
                removed in place; if the leftover could not be removed either,
                a `std::runtime_error` naming both
-      \throws std::runtime_error if the original root holds anything but `WorkingCopy`, `Prediction`
-               and `Auxiliary`, besides a `.keep` or `.DS_Store`, naming what else it holds
-      \throws std::runtime_error if the test declares a materials discriminator, and one of these holds:
+      \throws std::runtime_error if the original root holds anything but
+               `WorkingCopy`, `Prediction` and `Auxiliary`, besides a `.keep`
+               or `.DS_Store`, naming what else it holds
+      \throws std::runtime_error if the test declares a materials
+               discriminator, and one of these holds:
                -# The discriminator is not one portable directory name;
-               -# The discriminator names a kind of material, ignoring case;
-               -# The discriminator differs only in case from the name of an entry in the test's own
-                  directory;
-               -# The test's own directory holds a directory named for a kind of material, ignoring case;
-               -# The test's own directory holds an entry which is not a directory, other than a `.keep`
-                  or a `.DS_Store`.
+               -# The discriminator names a kind of material, ignoring
+                  case;
+               -# The discriminator differs only in case from the name of
+                  an entry in the test's own directory;
+               -# The test's own directory holds a directory named for a
+                  kind of material, ignoring case;
+               -# The test's own directory holds an entry which is not a
+                  directory, other than a `.keep` or a `.DS_Store`.
    */
   [[nodiscard]]
   discarded_materials_remover::future_type prepare_materials(const individual_materials_paths& materials,
