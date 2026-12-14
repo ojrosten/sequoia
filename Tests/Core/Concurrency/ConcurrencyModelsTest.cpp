@@ -724,7 +724,8 @@ namespace sequoia::testing
       [&ownJoinFuture, deadline]() {
         if(ownJoinFuture.wait_for(deadline) == std::future_status::ready)
           std::ignore = ownJoinFuture.get();
-      });
+      }
+    );
 
     auto otherJoinFuture{pool.push([&otherPool](){ otherPool.join(); return 1; })};
 
