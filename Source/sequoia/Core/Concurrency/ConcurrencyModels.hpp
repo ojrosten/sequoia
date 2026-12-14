@@ -17,10 +17,12 @@
            pushing tasks via the `push` method.
  */
 
+#include <algorithm>
 #include <atomic>
 #include <concepts>
 #include <cstddef>
 #include <queue>
+#include <ranges>
 #include <thread>
 #include <tuple>
 #include <mutex>
@@ -249,17 +251,21 @@ namespace sequoia::concurrency
       {
         const auto qIndex{m_QueueIndex.fetch_add(1, std::memory_order_relaxed)};
         const auto N{m_Queues.size()};
+        const auto first{qIndex % N};
 
-        if(qIndex >= N)
-        {
-          for(std::size_t i{}; i < N * num_sweeps_before_blocking; ++i)
-          {
-            if(m_Queues[(qIndex + i) % N].push(std::move(task), std::try_to_lock))
-              return f;
+        // A try-push is its own test: another thread may take a queue's lock
+        // between a separate test of the lock and the push
+        auto pushedWithoutWaiting{
+          [&](const std::size_t attempt) {
+            return m_Queues[(first + attempt) % N].push(std::move(task), std::try_to_lock);
           }
-        }
+        };
 
-        m_Queues[qIndex % N].push(std::move(task));
+        const auto attempts{std::views::iota(std::size_t{}, N * num_sweeps_before_blocking)};
+        if((qIndex >= N) && std::ranges::any_of(attempts, pushedWithoutWaiting))
+          return f;
+
+        m_Queues[first].push(std::move(task));
       }
       else
       {
