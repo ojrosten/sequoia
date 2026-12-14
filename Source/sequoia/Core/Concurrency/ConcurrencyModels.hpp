@@ -249,9 +249,8 @@ namespace sequoia::concurrency
 
       if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
       {
-        const auto qIndex{m_QueueIndex.fetch_add(1, std::memory_order_relaxed)};
         const auto N{m_Queues.size()};
-        const auto assignedIndex{qIndex % N};
+        const auto assignedIndex{m_QueueIndex.fetch_add(1, std::memory_order_relaxed) % N};
 
         // A try-push is its own test: another thread may take a queue's lock
         // between a separate test of the lock and the push
@@ -262,7 +261,7 @@ namespace sequoia::concurrency
         };
 
         const auto attempts{std::views::iota(std::size_t{}, N * num_sweeps_before_blocking)};
-        if((qIndex >= N) && std::ranges::any_of(attempts, pushedWithoutWaiting))
+        if(std::ranges::any_of(attempts, pushedWithoutWaiting))
           return f;
 
         m_Queues[assignedIndex].push(std::move(task));
