@@ -10,6 +10,8 @@
 
 #include <algorithm>
 #include <atomic>
+#include <concepts>
+#include <cstddef>
 #include <format>
 #include <future>
 #include <latch>
@@ -35,6 +37,17 @@ namespace sequoia::testing
     int sum_results(std::vector<std::future<int>> futures)
     {
       return std::ranges::fold_left(futures, 0, [](int sum, std::future<int>& f){ return sum + f.get(); });
+    }
+
+    /** \brief Calls `fn` `n` times, in turn, and returns the results in order. */
+    template<std::invocable Fn>
+    [[nodiscard]]
+    std::vector<std::invoke_result_t<Fn>> call_repeatedly(const std::size_t n, Fn fn)
+    {
+      // An algorithm, not a view, since each call may have effects
+      std::vector<std::invoke_result_t<Fn>> results(n);
+      std::ranges::generate(results, fn);
+      return results;
     }
 
     /** \brief A queue whose first push stalls until `release_stall` is called.
@@ -401,18 +414,14 @@ namespace sequoia::testing
 
     auto pushAndSum{
       [&pool, &startingGate](){
-        std::vector<std::future<int>> futures(pushesPerPusher);
+        auto pushTask{[&pool](){ return pool.push([](){ return 1; }); }};
         startingGate.arrive_and_wait();
-
-        // An algorithm, not a view, since each push has effects
-        std::ranges::generate(futures, [&pool](){ return pool.push([](){ return 1; }); });
-        return sum_results(std::move(futures));
+        return sum_results(call_repeatedly(pushesPerPusher, pushTask));
       }
     };
 
-    // An algorithm, not a view, since each launch starts a thread
-    std::vector<std::future<int>> pusherSums(numPushers);
-    std::ranges::generate(pusherSums, [&pushAndSum](){ return std::async(std::launch::async, pushAndSum); });
+    auto launchPusher{[&pushAndSum](){ return std::async(std::launch::async, pushAndSum); }};
+    auto pusherSums{call_repeatedly(numPushers, launchPusher)};
 
     // A data race between pushes loses no task, so only ThreadSanitizer sees
     // it. This check sees a task that a push loses.
@@ -459,9 +468,7 @@ namespace sequoia::testing
 
     auto launchPusher{[&pushUntilRefused](){ return std::async(std::launch::async, pushUntilRefused); }};
 
-    // An algorithm, not a view, since each launch starts a thread
-    std::vector<std::future<int>> acceptedCounts(numPushers);
-    std::ranges::generate(acceptedCounts, launchPusher);
+    auto acceptedCounts{call_repeatedly(numPushers, launchPusher)};
 
     firstPushesAccepted.wait();
     pool.join();

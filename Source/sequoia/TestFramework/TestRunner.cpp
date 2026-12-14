@@ -42,9 +42,11 @@
 #include <format>
 #include <fstream>
 #include <functional>
+#include <future>
 #include <mutex>
 #include <utility>
 #include <variant>
+#include <vector>
 
 namespace sequoia::testing
 {
@@ -190,19 +192,35 @@ namespace sequoia::testing
       std::size_t num{8};
     };
 
+    /** \brief Pushes a task applying `fn` to each weight, and returns the
+               tasks' futures in the order of the weights.
+     */
+    template<class Weight, class UnaryFn>
+    [[nodiscard]]
+    std::vector<std::future<void>> push_each(concurrency::thread_pool<void>& pool,
+                                             std::span<Weight> weights,
+                                             UnaryFn fn)
+    {
+      auto enqueueTask{[&pool, fn](Weight& wt){ return pool.push([&wt, fn](){ return fn(wt); }); }};
+
+      // An algorithm, not a view, since each push has effects
+      std::vector<std::future<void>> futures(weights.size());
+      std::ranges::transform(weights, futures.begin(), enqueueTask);
+      return futures;
+    }
+
     template<class Weight, class UnaryFn>
     void accelerate(thread_pool_policy p, std::span<Weight> weights, UnaryFn fn)
     {
       if(const auto num{weights.size()}; num > 1)
       {
         concurrency::thread_pool<void> pool{std::ranges::min(num, p.num)};
-        auto enqueueTask{[&pool, fn](auto& wt){ return pool.push([&wt, fn](){ return fn(wt); }); }};
+        auto futures{push_each(pool, weights, fn)};
 
-        // An algorithm, not a view, since each push has effects
-        std::vector<std::future<void>> futures(num);
-        std::ranges::transform(weights, futures.begin(), enqueueTask);
-
-        for(auto& f : futures) f.get();
+        for(auto& f : futures)
+        {
+          f.get();
+        }
       }
       else if(num > 0)
       {
