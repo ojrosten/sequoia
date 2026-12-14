@@ -310,8 +310,8 @@ namespace sequoia::concurrency
 
     // The number of times a push tries each queue without waiting for its
     // lock, before it waits for the lock of the queue that it was assigned.
-    // No measurement behind the value is recorded; the pools' performance
-    // test judges a change to it.
+    // No measurement behind the value is recorded, and no check measures its
+    // effect; timing pushes from several threads would judge a change to it.
     constexpr static std::size_t num_sweeps_before_blocking{46};
 
     queues_type m_Queues{};
