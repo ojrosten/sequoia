@@ -58,6 +58,7 @@ namespace sequoia::concurrency
     task_queue& operator=(const task_queue&) = delete;
     task_queue& operator=(task_queue&&)      = delete;
 
+    /** Wakes each blocking `pop` that waits for a task. */
     void finish()
     {
       {
@@ -85,6 +86,12 @@ namespace sequoia::concurrency
       return push_then_notify(std::unique_lock{m_Mutex, t}, std::move(task));
     }
 
+    /** Removes and returns the task at the front of the queue, without
+        waiting for the queue's lock.
+
+        \returns an empty task if the pop cannot take the lock at once, or if
+                 the queue holds no task
+     */
     [[nodiscard]]
     task_type pop(std::try_to_lock_t t)
     {
@@ -96,6 +103,14 @@ namespace sequoia::concurrency
       return Task{};
     }
 
+    /** Removes and returns the task at the front of the queue.
+
+        While the queue holds no task and `finish` has not been called, waits
+        for a push.
+
+        \returns an empty task if `finish` has been called and the queue holds
+                 no task
+     */
     [[nodiscard]]
     task_type pop()
     {

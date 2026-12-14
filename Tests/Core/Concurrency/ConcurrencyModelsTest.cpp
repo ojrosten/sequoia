@@ -213,6 +213,7 @@ namespace sequoia::testing
   {
     test_explicit_construction_from_a_thread_count();
     test_task_queue();
+    test_a_finished_queue_yields_its_tasks_then_empty_tasks();
     test_try_lock_successes();
     test_try_lock_failures();
     test_pushes_wake_a_waiting_pop();
@@ -315,6 +316,16 @@ namespace sequoia::testing
 
       q.finish();
     }
+  }
+
+  void threading_models_test::test_a_finished_queue_yields_its_tasks_then_empty_tasks()
+  {
+    task_queue<int> q{};
+    q.push(int_task{[](){ return 1; }});
+    q.finish();
+
+    check("A pop from a finished queue yields a task queued before finish was called", q.pop().valid());
+    check("A pop from a finished queue that holds no task yields an empty task", !q.pop().valid());
   }
 
   void threading_models_test::test_try_lock_successes()

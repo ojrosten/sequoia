@@ -30,6 +30,8 @@ namespace sequoia::testing
 
     void test_task_queue();
 
+    void test_a_finished_queue_yields_its_tasks_then_empty_tasks();
+
     void test_try_lock_successes();
 
     void test_try_lock_failures();
