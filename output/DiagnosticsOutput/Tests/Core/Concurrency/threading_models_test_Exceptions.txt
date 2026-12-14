@@ -1,4 +1,4 @@
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 412
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 430
 A push to a finished queue throws
 
 Expected Exception Type:
@@ -7,7 +7,7 @@ A task cannot be pushed to a finished task_queue
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 418
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 436
 A try-push to a finished queue throws once it takes the mutex
 
 Expected Exception Type:
@@ -16,7 +16,7 @@ A task cannot be pushed to a finished task_queue
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 426
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 444
 A thread pool with a queue for each thread refuses zero threads
 
 Expected Exception Type:
@@ -25,7 +25,7 @@ A thread pool requires at least one thread
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 429
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 447
 A thread pool with a shared queue refuses zero threads
 
 Expected Exception Type:
@@ -34,7 +34,7 @@ A thread pool requires at least one thread
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 579
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 597
 A push after join to a pool with a queue for each thread throws
 
 Expected Exception Type:
@@ -43,7 +43,7 @@ A task cannot be pushed to a finished task_queue
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 579
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 597
 A push after join to a pool with a shared queue throws
 
 Expected Exception Type:
@@ -52,7 +52,7 @@ A task cannot be pushed to a finished task_queue
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 648
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 666
 pool_2M
 
 Expected Exception Type:
@@ -61,7 +61,7 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 648
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 666
 pool_2
 
 Expected Exception Type:
@@ -70,7 +70,7 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 648
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 666
 async
 
 Expected Exception Type:
@@ -79,7 +79,7 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 648
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 666
 pool_2M
 
 Expected Exception Type:
@@ -88,7 +88,7 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 648
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 666
 pool_2
 
 Expected Exception Type:
@@ -97,7 +97,7 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 648
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 666
 async
 
 Expected Exception Type:
@@ -106,7 +106,7 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 672
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 690
 
 Expected Exception Type:
 [std::runtime_error]
@@ -114,7 +114,7 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 673
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 691
 
 Expected Exception Type:
 [std::runtime_error]

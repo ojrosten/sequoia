@@ -188,8 +188,15 @@ namespace sequoia::testing
 
       ~waiting_pop() { m_Queue.finish(); }
 
+      /** \brief Returns the task that the pop yields.
+
+          Returns an empty task if the pop has not returned within `deadline`.
+       */
       [[nodiscard]]
-      int_task wait_for_task() { return m_Pop.get(); }
+      int_task wait_for_task(const std::chrono::seconds deadline)
+      {
+        return m_Pop.wait_for(deadline) == std::future_status::ready ? m_Pop.get() : int_task{};
+      }
     private:
       wait_signalling_task_queue& m_Queue;
       std::future<int_task> m_Pop;
@@ -376,7 +383,10 @@ namespace sequoia::testing
 
   void threading_models_test::test_pushes_wake_a_waiting_pop()
   {
-    // A push which does not wake the waiting pop leaves wait_for_task blocked, so the test hangs rather than fails
+    // The deadline is far beyond the time that a push takes to wake the pop,
+    // so that only a pop left waiting reaches it
+    constexpr std::chrono::seconds deadline{5};
+
     {
       wait_signalling_task_queue q{};
       waiting_pop waitingPop{q};
@@ -385,8 +395,12 @@ namespace sequoia::testing
       auto pushedFuture{pushedTask.get_future()};
       q.push(std::move(pushedTask));
 
-      waitingPop.wait_for_task()();
-      check(equality, "The waiting pop yields the pushed task", pushedFuture.get(), 1);
+      auto poppedTask{waitingPop.wait_for_task(deadline)};
+      if(check("The push wakes the waiting pop", poppedTask.valid()))
+      {
+        poppedTask();
+        check(equality, "The waiting pop yields the pushed task", pushedFuture.get(), 1);
+      }
     }
 
     {
@@ -399,8 +413,12 @@ namespace sequoia::testing
       // The try-push fails until the pop waits, and may also fail spuriously
       while(!q.push(std::move(tryPushedTask), std::try_to_lock)) {}
 
-      waitingPop.wait_for_task()();
-      check(equality, "The waiting pop yields the try-pushed task", tryPushedFuture.get(), 2);
+      auto poppedTask{waitingPop.wait_for_task(deadline)};
+      if(check("The try-push wakes the waiting pop", poppedTask.valid()))
+      {
+        poppedTask();
+        check(equality, "The waiting pop yields the try-pushed task", tryPushedFuture.get(), 2);
+      }
     }
   }
 
