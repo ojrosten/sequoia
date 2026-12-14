@@ -338,11 +338,11 @@ namespace sequoia::concurrency
       std::vector<std::thread> threads{};
       threads.reserve(numThreads);
 
-      for(const auto q : std::views::iota(std::size_t{}, numThreads))
+      for(const auto queueIndex : std::views::iota(std::size_t{}, numThreads))
       {
         try
         {
-          threads.emplace_back([&queues, q]() { run_tasks(queues, q); });
+          threads.emplace_back([&queues, queueIndex]() { run_tasks(queues, queueIndex); });
         }
         catch(...)
         {
@@ -359,27 +359,27 @@ namespace sequoia::concurrency
       return threads;
     }
 
-    static void run_tasks(queues_type& queues, const std::size_t q)
+    static void run_tasks(queues_type& queues, const std::size_t queueIndex)
     {
-      for(auto task{next_task(queues, q)}; task.valid(); task = next_task(queues, q))
+      for(auto task{next_task(queues, queueIndex)}; task.valid(); task = next_task(queues, queueIndex))
       {
         task();
       }
     }
 
     [[nodiscard]]
-    static task_type next_task(queues_type& queues, const std::size_t q)
+    static task_type next_task(queues_type& queues, const std::size_t queueIndex)
     {
       if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
       {
         const auto N{queues.size()};
         for(const auto attempt : std::views::iota(std::size_t{}, N))
         {
-          if(auto task{queues[(q + attempt) % N].pop(std::try_to_lock)}; task.valid())
+          if(auto task{queues[(queueIndex + attempt) % N].pop(std::try_to_lock)}; task.valid())
             return task;
         }
 
-        return queues[q].pop();
+        return queues[queueIndex].pop();
       }
       else
       {
@@ -391,9 +391,9 @@ namespace sequoia::concurrency
     {
       if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
       {
-        for(auto& q : queues)
+        for(auto& queue : queues)
         {
-          q.finish();
+          queue.finish();
         }
       }
       else
