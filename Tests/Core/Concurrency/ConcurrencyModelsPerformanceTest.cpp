@@ -89,8 +89,8 @@ namespace sequoia::testing
       }
     private:
       std::size_t m_NumTasks{};
-      Task m_Task;
-      ThreadModel m_Model;
+      Task m_Task{};
+      ThreadModel m_Model{};
 
       [[nodiscard]]
       std::vector<std::future<return_type>> push_tasks()
@@ -121,7 +121,7 @@ namespace sequoia::testing
       }
     private:
       std::size_t m_NumTasks{};
-      Task m_Task;
+      Task m_Task{};
     };
 
     template<std::invocable Task, class R>
@@ -144,7 +144,7 @@ namespace sequoia::testing
       }
     private:
       std::size_t m_NumTasks{};
-      Task m_Task;
+      Task m_Task{};
     };
 
     /** A waiting_task whose tasks sleep, paired with a baseline.
