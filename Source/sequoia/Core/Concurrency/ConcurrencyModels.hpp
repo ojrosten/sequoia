@@ -33,11 +33,11 @@
 namespace sequoia::concurrency
 {
 
-  /** \brief A task queue designed for use by multiple threads.
+  /** \brief A queue of tasks that several threads may use at once.
 
-      This class supports both aggressive pushing and popping and also
-      speculative versions which do not necessarily acquire the underlying
-      mutex and may therefore fail.
+      A `push` or a `pop` given `std::try_to_lock` never waits for the queue's
+      lock: where it cannot take the lock at once, the push pushes nothing and
+      the pop yields an empty task.
    */
   template<class R, class Task=std::packaged_task<R()>, class Q=std::queue<Task>>
   class task_queue
