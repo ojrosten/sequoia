@@ -26,7 +26,7 @@ namespace sequoia::testing
     void run_tests();
   private:
 
-    void test_a_thread_count_converts_to_no_pool();
+    void test_explicit_construction_from_a_thread_count();
 
     void test_task_queue();
 
