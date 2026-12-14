@@ -303,9 +303,6 @@ namespace sequoia::concurrency
 
     queues_type m_Queues{};
     std::atomic<std::size_t> m_QueueIndex{};
-
-    // Declared after m_Queues, since each thread reads m_Queues from the
-    // moment it starts
     std::vector<std::thread> m_Threads{};
 
     [[nodiscard]]
@@ -326,51 +323,11 @@ namespace sequoia::concurrency
       std::vector<std::thread> threads{};
       threads.reserve(numThreads);
 
-      for(std::size_t q{}; q<numThreads; ++q)
+      for(const auto q : std::views::iota(std::size_t{}, numThreads))
       {
-        auto loop{[=,this]() {
-            if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
-            {
-              task_type task{m_Queues[q].pop()};
-              if(task.valid())
-                task();
-              else
-                return;
-            }
-
-            while(true)
-            {
-              task_type task{};
-
-              if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
-              {
-                const auto N{m_Queues.size()};
-                for(std::size_t i{}; i<N; ++i)
-                {
-                  task = m_Queues[(q+i) % N].pop(std::try_to_lock);
-                  if(task.valid()) break;
-                }
-
-                if(!task.valid())
-                  task = m_Queues[q].pop();
-              }
-              else
-              {
-                task = m_Queues.pop();
-              }
-
-              if(task.valid())
-                task();
-              else
-                break;
-
-            }
-          }
-        };
-
         try
         {
-          threads.emplace_back(loop);
+          threads.emplace_back([this, q]() { run_tasks(q); });
         }
         catch(...)
         {
@@ -385,6 +342,34 @@ namespace sequoia::concurrency
       }
 
       return threads;
+    }
+
+    void run_tasks(const std::size_t q)
+    {
+      for(auto task{next_task(q)}; task.valid(); task = next_task(q))
+      {
+        task();
+      }
+    }
+
+    [[nodiscard]]
+    task_type next_task(const std::size_t q)
+    {
+      if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
+      {
+        const auto N{m_Queues.size()};
+        for(const auto attempt : std::views::iota(std::size_t{}, N))
+        {
+          if(auto task{m_Queues[(q + attempt) % N].pop(std::try_to_lock)}; task.valid())
+            return task;
+        }
+
+        return m_Queues[q].pop();
+      }
+      else
+      {
+        return m_Queues.pop();
+      }
     }
 
     void finish_queues()
