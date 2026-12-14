@@ -197,9 +197,9 @@ namespace sequoia::testing
      */
     template<class Weight, class UnaryFn>
     [[nodiscard]]
-    std::vector<std::future<void>> push_for_each(concurrency::thread_pool<void>& pool,
-                                                 std::span<Weight> weights,
-                                                 UnaryFn fn)
+    std::vector<std::future<void>> push_one_task_per_weight(concurrency::thread_pool<void>& pool,
+                                                            std::span<Weight> weights,
+                                                            UnaryFn fn)
     {
       auto pushTask{[&pool, fn](Weight& wt){ return pool.push([&wt, fn](){ return fn(wt); }); }};
 
@@ -215,7 +215,7 @@ namespace sequoia::testing
       if(const auto num{weights.size()}; num > 1)
       {
         concurrency::thread_pool<void> pool{std::ranges::min(num, p.num)};
-        auto futures{push_for_each(pool, weights, fn)};
+        auto futures{push_one_task_per_weight(pool, weights, fn)};
 
         for(auto& f : futures)
         {
