@@ -40,14 +40,27 @@ namespace sequoia::testing
     }
 
     /** \brief Calls `fn` `n` times, and returns the results. */
-    template<std::invocable Fn>
+    template<class Fn>
     [[nodiscard]]
-    std::vector<std::invoke_result_t<Fn>> call_repeatedly(const std::size_t n, Fn fn)
+    std::vector<std::invoke_result_t<Fn&>> call_repeatedly(const std::size_t n, Fn fn)
+      requires std::invocable<Fn&>
     {
       // An algorithm, not a view, since each call may have effects
-      std::vector<std::invoke_result_t<Fn>> results(n);
+      std::vector<std::invoke_result_t<Fn&>> results(n);
       std::ranges::generate(results, fn);
       return results;
+    }
+
+    /** \brief Calls `fn` on each of `n` new threads, and returns the calls'
+               futures.
+     */
+    template<class Fn>
+    [[nodiscard]]
+    std::vector<std::future<std::invoke_result_t<Fn>>> call_concurrently(const std::size_t n, Fn fn)
+      requires    std::invocable<Fn>
+               && std::copy_constructible<Fn>
+    {
+      return call_repeatedly(n, [&fn](){ return std::async(std::launch::async, fn); });
     }
 
     /** \brief A queue whose first push stalls until `release_stall` is called.
@@ -420,8 +433,7 @@ namespace sequoia::testing
       }
     };
 
-    auto launchPusher{[&pushAndSum](){ return std::async(std::launch::async, pushAndSum); }};
-    auto pusherSums{call_repeatedly(numPushers, launchPusher)};
+    auto pusherSums{call_concurrently(numPushers, pushAndSum)};
 
     // This check sees a task that a push loses; a race between pushes that
     // loses no task is ThreadSanitizer's to see
@@ -478,9 +490,7 @@ namespace sequoia::testing
       }
     };
 
-    auto launchPusher{[&pushUntilRefused](){ return std::async(std::launch::async, pushUntilRefused); }};
-
-    auto acceptedCounts{call_repeatedly(numPushers, launchPusher)};
+    auto acceptedCounts{call_concurrently(numPushers, pushUntilRefused)};
 
     firstPushesAccepted.wait();
     pool.join();
