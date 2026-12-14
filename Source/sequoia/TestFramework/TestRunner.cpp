@@ -193,7 +193,7 @@ namespace sequoia::testing
     };
 
     /** \brief Pushes a task applying `fn` to each weight, and returns the
-               tasks' futures in the order of the weights.
+               tasks' futures.
      */
     template<class Weight, class UnaryFn>
     [[nodiscard]]
