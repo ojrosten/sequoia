@@ -143,8 +143,8 @@ namespace sequoia::concurrency
     }
   };
 
-  /** \brief The task queues of a `thread_pool`: one queue which every thread
-             shares, or a queue for each thread.
+  /** \brief The arrangement of the task queues of a
+             \ref sequoia::concurrency::thread_pool "thread_pool".
    */
   enum class task_queue_arrangement : bool { shared, one_per_thread };
 
@@ -398,7 +398,7 @@ namespace sequoia::concurrency
     }
   };
 
-  /** \brief A `thread_pool` whose threads share one queue. */
+  /** \brief A \ref thread_pool whose threads share one queue. */
   template<class R>
   using thread_pool_with_shared_queue = thread_pool<R, task_queue_arrangement::shared>;
 }
