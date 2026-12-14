@@ -127,6 +127,9 @@ namespace sequoia::testing
 
     void join();
   private:
+    // The pool's one thread takes its tasks from a shared queue. With a queue
+    // for each thread, a push that found the thread holding its queue's lock
+    // would retry the lock many times before waiting for it.
     concurrency::thread_pool<std::optional<removal_failure>, concurrency::task_queue_arrangement::shared> m_Pool{1};
   };
 
