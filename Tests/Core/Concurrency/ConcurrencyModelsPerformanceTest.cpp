@@ -9,7 +9,10 @@
 #include "sequoia/Core/Concurrency/ConcurrencyModels.hpp"
 #include "sequoia/PlatformSpecific/Helpers.hpp"
 
+#include <algorithm>
 #include <functional>
+#include <iterator>
+#include <ranges>
 
 namespace sequoia::testing
 {
@@ -58,31 +61,23 @@ namespace sequoia::testing
       void operator()()
         requires std::is_void_v<return_type>
       {
-        std::vector<std::future<void>> futures{};
-        futures.reserve(m_NumTasks);
-
-        for(std::size_t i{}; i < m_NumTasks; ++i)
+        for(auto& f : push_tasks())
         {
-          futures.emplace_back(m_Model.push(m_Task));
+          f.get();
         }
-
-        for(auto& f : futures) f.get();
       }
 
       std::vector<return_type> operator()()
         requires (!std::is_void_v<return_type>)
       {
-        std::vector<std::future<return_type>> futures{};
-        futures.reserve(m_NumTasks);
+        auto futures{push_tasks()};
+        auto resultOf{[](std::future<return_type>& f){ return f.get(); }};
 
-        for(std::size_t i{}; i < m_NumTasks; ++i)
-        {
-          futures.emplace_back(m_Model.push(m_Task));
-        }
-
+        // An algorithm, not a view, since std::future::get consumes the
+        // future's state
         std::vector<return_type> results{};
         results.reserve(m_NumTasks);
-        for(auto& f : futures) results.emplace_back(f.get());
+        std::ranges::transform(futures, std::back_inserter(results), resultOf);
 
         return results;
       }
@@ -90,6 +85,15 @@ namespace sequoia::testing
       std::size_t m_NumTasks{};
       Task m_Task;
       ThreadModel m_Model;
+
+      [[nodiscard]]
+      std::vector<std::future<return_type>> push_tasks()
+      {
+        // An algorithm, not a view, since each push has effects
+        std::vector<std::future<return_type>> futures(m_NumTasks);
+        std::ranges::generate(futures, [this](){ return m_Model.push(m_Task); });
+        return futures;
+      }
     };
 
     template<std::invocable Task>
@@ -104,7 +108,7 @@ namespace sequoia::testing
       void operator()() const
       {
         serial<void> model{};
-        for(std::size_t i{}; i < m_NumTasks; ++i)
+        for([[maybe_unused]] const auto i : std::views::iota(0uz, m_NumTasks))
         {
           model.push(m_Task);
         }
@@ -126,13 +130,10 @@ namespace sequoia::testing
       std::vector<R> operator()() const
       {
         serial<R> model{};
-        std::vector<R> results{};
-        results.reserve(m_NumTasks);
-        for(std::size_t i{}; i < m_NumTasks; ++i)
-        {
-          results.emplace_back(model.push(m_Task));
-        }
 
+        // An algorithm, not a view, since each push has effects
+        std::vector<R> results(m_NumTasks);
+        std::ranges::generate(results, [&model, this](){ return model.push(m_Task); });
         return results;
       }
     private:
