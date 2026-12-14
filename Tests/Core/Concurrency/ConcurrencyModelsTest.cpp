@@ -485,9 +485,9 @@ namespace sequoia::testing
 
     // The test pushes each task only once the task before it has finished, so
     // that every other thread of the pool waits for a task; with a queue for
-    // each thread, the pushes go to each queue in turn. The deadline is far
-    // beyond a task's run, so that only a task left unrun reaches it; the
-    // pool's destructor then runs that task, and the test ends.
+    // each thread, the pushes are assigned each queue in turn. The deadline
+    // is far beyond a task's run, so that only a task left unrun reaches it;
+    // the pool's destructor then runs that task, and the test ends.
     constexpr std::chrono::seconds deadline{5};
 
     std::atomic<int> runCount{};
@@ -625,8 +625,8 @@ namespace sequoia::testing
     std::latch joinersReady{numJoiners};
     ThreadPool pool{numThreads};
 
-    // Every task waits until each joiner is about to call `join`, so that the
-    // calls of `join` overlap the tasks' runs and one another
+    // Every task waits until each joiner is about to call `join`, so that no
+    // call of `join` returns before each joiner is about to make its call
     std::ignore = call_repeatedly(
       numTasks,
       [&pool, &runCount, &joinersReady]() {
