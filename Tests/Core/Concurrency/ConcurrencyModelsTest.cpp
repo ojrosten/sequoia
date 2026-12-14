@@ -460,8 +460,8 @@ namespace sequoia::testing
 
     // A pusher stops at its bound, or once `join` has returned, so that `join`
     // returns even for a pool which never refuses, since its threads drain
-    // the queues while pushes continue. The pusher then pushes once more,
-    // after `join` has returned, which every correct pool refuses.
+    // the queues while pushes continue. The pusher then pushes once more
+    // after `join` has returned. Every correct pool refuses that push.
     auto pushUntilRefused{
       [&pool, &runCount, &refusalCount, &joinHasReturned, &firstPushesAccepted]() {
         int accepted{};
