@@ -294,13 +294,13 @@ namespace sequoia::concurrency
     }
   private:
     using task_type   = task_queue<R>::task_type;
-    using Queues_type = std::conditional_t<Arrangement == task_queue_arrangement::shared,
+    using queues_type = std::conditional_t<Arrangement == task_queue_arrangement::shared,
                                            task_queue<R>,
                                            std::vector<task_queue<R>>>;
 
     constexpr static std::size_t num_sweeps_before_blocking{46};
 
-    Queues_type m_Queues;
+    queues_type m_Queues;
     std::atomic<std::size_t> m_QueueIndex{};
 
     // Declared after m_Queues, since each thread reads m_Queues from the
