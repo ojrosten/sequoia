@@ -438,28 +438,36 @@ namespace sequoia::testing
   template<class ThreadPool>
   void threading_models_test::test_every_push_during_join_runs_or_throws(std::string_view poolKind)
   {
-    constexpr int numPushers{2}, maxPushesPerPusher{100000}, numThreads{2};
+    constexpr int numPushers{2}, maxPushesDuringJoin{10000}, numThreads{2};
 
     std::atomic<int> runCount{},
                      refusalCount{};
+    std::atomic<bool> joinReturned{};
     ThreadPool pool{numThreads};
     std::latch firstPushesAccepted{numPushers};
 
-    // Each pusher stops at its bound, so that a pool which never refuses fails
-    // the refusal check below, rather than hanging. The bound is far above
-    // what a pusher has pushed by the time `join` finishes the queues, which
-    // was under 5000 for two pushers together, with four runs at once.
+    // A pusher stops at its bound, or once `join` has returned, so that `join`
+    // returns even for a pool which never refuses, since its threads drain
+    // the queues while pushes continue. The pusher then pushes once more,
+    // after `join` has returned, which every correct pool refuses.
     auto pushUntilRefused{
-      [&pool, &runCount, &refusalCount, &firstPushesAccepted]() {
+      [&pool, &runCount, &refusalCount, &joinReturned, &firstPushesAccepted]() {
         int accepted{};
-        try
-        {
-          while(accepted < maxPushesPerPusher)
-          {
+        auto pushOne{
+          [&pool, &runCount, &firstPushesAccepted, &accepted]() {
             std::ignore = pool.push([&runCount](){ return ++runCount; });
             if(++accepted == 1)
               firstPushesAccepted.count_down();
           }
+        };
+
+        try
+        {
+          while((accepted < maxPushesDuringJoin) && !joinReturned.load())
+            pushOne();
+
+          joinReturned.wait(false);
+          pushOne();
         }
         catch(const std::logic_error&)
         {
@@ -476,14 +484,17 @@ namespace sequoia::testing
 
     firstPushesAccepted.wait();
     pool.join();
+    joinReturned = true;
+    joinReturned.notify_all();
+
+    const auto acceptedTotal{sum_results(std::move(acceptedCounts))};
 
     check(equality,
           std::format("While {} threads push to a {}-thread pool with {} and it joins, "
-                      "each is refused within {} pushes",
+                      "each is refused, by the push after the join at the latest",
                       numPushers,
                       numThreads,
-                      poolKind,
-                      maxPushesPerPusher),
+                      poolKind),
           refusalCount.load(),
           numPushers);
 
@@ -494,7 +505,7 @@ namespace sequoia::testing
                       numPushers,
                       numThreads,
                       poolKind),
-          sum_results(std::move(acceptedCounts)),
+          acceptedTotal,
           runCount.load());
   }
 
