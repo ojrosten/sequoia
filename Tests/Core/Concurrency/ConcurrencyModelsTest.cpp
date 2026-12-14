@@ -423,8 +423,8 @@ namespace sequoia::testing
     auto launchPusher{[&pushAndSum](){ return std::async(std::launch::async, pushAndSum); }};
     auto pusherSums{call_repeatedly(numPushers, launchPusher)};
 
-    // A data race between pushes loses no task, so only ThreadSanitizer sees
-    // it. This check sees a task that a push loses.
+    // This check sees a task that a push loses; a race between pushes that
+    // loses no task is ThreadSanitizer's to see
     check(equality,
           std::format("Each of {} threads pushes {} tasks at once to a {}-thread pool with {}, and every task runs",
                       numPushers,
@@ -438,28 +438,32 @@ namespace sequoia::testing
   template<class ThreadPool>
   void threading_models_test::test_every_push_during_join_runs_or_throws(std::string_view poolKind)
   {
-    constexpr int numPushers{2}, maxPushesPerPusher{10000}, numThreads{2};
+    constexpr int numPushers{2}, maxPushesPerPusher{100000}, numThreads{2};
 
-    std::atomic<int> runs{};
+    std::atomic<int> runCount{},
+                     refusalCount{};
     ThreadPool pool{numThreads};
     std::latch firstPushesAccepted{numPushers};
 
-    // Each pusher stops at its bound, so a pool which never refuses fails the
-    // check below, rather than hanging
+    // Each pusher stops at its bound, so that a pool which never refuses fails
+    // the refusal check below, rather than hanging. The bound is far above
+    // what a pusher has pushed by the time `join` finishes the queues, which
+    // was under 5000 for two pushers together, with four runs at once.
     auto pushUntilRefused{
-      [&pool, &runs, &firstPushesAccepted]() {
+      [&pool, &runCount, &refusalCount, &firstPushesAccepted]() {
         int accepted{};
         try
         {
           while(accepted < maxPushesPerPusher)
           {
-            std::ignore = pool.push([&runs](){ return ++runs; });
+            std::ignore = pool.push([&runCount](){ return ++runCount; });
             if(++accepted == 1)
               firstPushesAccepted.count_down();
           }
         }
         catch(const std::logic_error&)
         {
+          ++refusalCount;
         }
 
         return accepted;
@@ -473,16 +477,25 @@ namespace sequoia::testing
     firstPushesAccepted.wait();
     pool.join();
 
-    // This check sees an accepted task that never runs. A check for a finished
-    // queue made outside the mutex loses a task only rarely, but
-    // ThreadSanitizer reports its race.
+    check(equality,
+          std::format("While {} threads push to a {}-thread pool with {} and it joins, "
+                      "each is refused within {} pushes",
+                      numPushers,
+                      numThreads,
+                      poolKind,
+                      maxPushesPerPusher),
+          refusalCount.load(),
+          numPushers);
+
+    // This check sees an accepted task that never runs, where a run's timing
+    // loses one; a race between a push and `join` is ThreadSanitizer's to see
     check(equality,
           std::format("While {} threads push to a {}-thread pool with {} and it joins, every push it accepts runs",
                       numPushers,
                       numThreads,
                       poolKind),
           sum_results(std::move(acceptedCounts)),
-          runs.load());
+          runCount.load());
   }
 
   template<class ThreadPool>
