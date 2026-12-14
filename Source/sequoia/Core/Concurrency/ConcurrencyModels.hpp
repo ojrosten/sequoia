@@ -220,7 +220,7 @@ namespace sequoia::concurrency
 
     explicit thread_pool(const std::size_t numThreads)
       : m_Queues{make_queues(numThreads)}
-      , m_Threads{make_threads(numThreads)}
+      , m_Threads{make_threads(m_Queues, numThreads)}
     {}
 
     thread_pool(const thread_pool&)= delete;
@@ -290,7 +290,7 @@ namespace sequoia::concurrency
 
     void join()
     {
-      finish_queues();
+      finish_queues(m_Queues);
       join_each(m_Threads);
     }
   private:
@@ -315,7 +315,7 @@ namespace sequoia::concurrency
     }
 
     [[nodiscard]]
-    std::vector<std::thread> make_threads(const std::size_t numThreads)
+    static std::vector<std::thread> make_threads(queues_type& queues, const std::size_t numThreads)
     {
       if(!numThreads)
         throw std::invalid_argument{"A thread pool requires at least one thread"};
@@ -327,7 +327,7 @@ namespace sequoia::concurrency
       {
         try
         {
-          threads.emplace_back([this, q]() { run_tasks(q); });
+          threads.emplace_back([&queues, q]() { run_tasks(queues, q); });
         }
         catch(...)
         {
@@ -335,7 +335,7 @@ namespace sequoia::concurrency
           // finish, and destroying `threads` while they are joinable would
           // terminate the program. No test reaches this handler, since none
           // can make a thread's start fail.
-          finish_queues();
+          finish_queues(queues);
           join_each(threads);
           throw;
         }
@@ -344,46 +344,46 @@ namespace sequoia::concurrency
       return threads;
     }
 
-    void run_tasks(const std::size_t q)
+    static void run_tasks(queues_type& queues, const std::size_t q)
     {
-      for(auto task{next_task(q)}; task.valid(); task = next_task(q))
+      for(auto task{next_task(queues, q)}; task.valid(); task = next_task(queues, q))
       {
         task();
       }
     }
 
     [[nodiscard]]
-    task_type next_task(const std::size_t q)
+    static task_type next_task(queues_type& queues, const std::size_t q)
     {
       if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
       {
-        const auto N{m_Queues.size()};
+        const auto N{queues.size()};
         for(const auto attempt : std::views::iota(std::size_t{}, N))
         {
-          if(auto task{m_Queues[(q + attempt) % N].pop(std::try_to_lock)}; task.valid())
+          if(auto task{queues[(q + attempt) % N].pop(std::try_to_lock)}; task.valid())
             return task;
         }
 
-        return m_Queues[q].pop();
+        return queues[q].pop();
       }
       else
       {
-        return m_Queues.pop();
+        return queues.pop();
       }
     }
 
-    void finish_queues()
+    static void finish_queues(queues_type& queues)
     {
       if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
       {
-        for(auto& q : m_Queues)
+        for(auto& q : queues)
         {
           q.finish();
         }
       }
       else
       {
-        m_Queues.finish();
+        queues.finish();
       }
     }
 
