@@ -33,7 +33,7 @@
 namespace sequoia::concurrency
 {
 
-  /** \brief a task queue designed for use by multiple threads.
+  /** \brief A task queue designed for use by multiple threads.
 
       This class supports both aggressive pushing and popping and also
       speculative versions which do not necessarily acquire the underlying
