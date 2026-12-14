@@ -22,6 +22,7 @@
 #include <cstddef>
 #include <queue>
 #include <thread>
+#include <tuple>
 #include <mutex>
 #include <condition_variable>
 #include <future>
@@ -68,31 +69,13 @@ namespace sequoia::concurrency
 
     void push(task_type&& task)
     {
-      {
-        std::scoped_lock<std::mutex> lock{m_Mutex};
-        throw_if_finished();
-        m_Q.push(std::move(task));
-      }
-
-      m_CV.notify_one();
+      std::ignore = push_then_notify(std::unique_lock{m_Mutex}, std::move(task));
     }
 
     [[nodiscard]]
     bool push(task_type&& task, std::try_to_lock_t t)
     {
-      if(std::unique_lock<std::mutex> lock{m_Mutex, t}; lock)
-      {
-        throw_if_finished();
-        m_Q.push(std::move(task));
-      }
-      else
-      {
-        return false;
-      }
-
-      m_CV.notify_one();
-
-      return true;
+      return push_then_notify(std::unique_lock{m_Mutex, t}, std::move(task));
     }
 
     [[nodiscard]]
@@ -120,12 +103,27 @@ namespace sequoia::concurrency
     std::condition_variable m_CV;
     bool m_Finished{};
 
-    // Call only with the mutex held, so that `finish` cannot come between
-    // this check and the push
-    void throw_if_finished() const
+    [[nodiscard]]
+    bool push_then_notify(std::unique_lock<std::mutex> lock, task_type&& task)
     {
+      if(!push_if_locked(std::move(lock), std::move(task)))
+        return false;
+
+      m_CV.notify_one();
+      return true;
+    }
+
+    [[nodiscard]]
+    bool push_if_locked(std::unique_lock<std::mutex> lock, task_type&& task)
+    {
+      if(!lock)
+        return false;
+
       if(m_Finished)
         throw std::logic_error{"A task cannot be pushed to a finished task_queue"};
+
+      m_Q.push(std::move(task));
+      return true;
     }
 
     [[nodiscard]]
