@@ -266,7 +266,7 @@ namespace sequoia::concurrency
       if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
       {
         const auto qIndex{m_QueueIndex.fetch_add(1, std::memory_order_relaxed)};
-        const auto N{m_Threads.size()};
+        const auto N{m_Queues.size()};
 
         if(qIndex >= N)
         {
@@ -354,7 +354,7 @@ namespace sequoia::concurrency
 
               if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
               {
-                const auto N{m_Threads.size()};
+                const auto N{m_Queues.size()};
                 for(std::size_t i{}; i<N; ++i)
                 {
                   task = m_Queues[(q+i) % N].pop(std::try_to_lock);
