@@ -537,10 +537,11 @@ namespace sequoia::testing
     constexpr std::size_t numThreads{2}, numPushes{100};
 
     // The test pushes each task only once the task before it has finished, so
-    // that every other thread of the pool waits for a task; with a queue for
-    // each thread, the pushes are assigned each queue in turn. The wait for a
-    // task left unrun reaches the deadline; the pool's destructor then runs
-    // that task, and the test ends.
+    // that every other thread of the pool waits for a task. With a queue for
+    // each thread, the pool assigns the pushes to each queue in turn, a choice
+    // that its contract leaves open, and so the pushes reach every queue. The
+    // wait for a task left unrun reaches the deadline; the pool's destructor
+    // then runs that task, and the test ends.
 
     std::atomic<std::size_t> runCount{};
     ThreadPool pool{numThreads};
