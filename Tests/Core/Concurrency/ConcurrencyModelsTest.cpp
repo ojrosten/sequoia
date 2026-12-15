@@ -91,6 +91,15 @@ namespace sequoia::testing
       return true;
     }
 
+    /** \brief Waits until the counter of `latch` reaches zero or `deadline`
+               has passed; returns whether the counter reached zero.
+     */
+    [[nodiscard]]
+    bool try_wait_for(const std::latch& latch, const std::chrono::seconds deadline)
+    {
+      return repeat_until_success([&latch](){ return latch.try_wait(); }, deadline);
+    }
+
     /** \brief Calls `attempt` until either a call returns `false` or `n` calls
                have been made.
      */
@@ -105,17 +114,21 @@ namespace sequoia::testing
       }
     }
 
-    /** \brief Calls `fn` until a stop is requested of `stopToken`, and sleeps
-               for at least a millisecond after each call beyond the first
-               `numUnthrottledCalls`.
+    /** \brief Calls `fn` until either a stop is requested of `stopToken` or
+               `deadline` has passed, and sleeps for at least a millisecond
+               after each call beyond the first `numUnthrottledCalls`.
      */
     template<class Fn>
-    void call_until_stop_requested(Fn fn, const std::stop_token stopToken, const std::size_t numUnthrottledCalls)
+    void call_until_stop_requested(Fn fn,
+                                   const std::stop_token stopToken,
+                                   const std::size_t numUnthrottledCalls,
+                                   const std::chrono::seconds deadline)
       requires std::invocable<Fn&>
     {
+      const auto end{std::chrono::steady_clock::now() + deadline};
       for(auto callIndex : std::views::iota(0uz))
       {
-        if(stopToken.stop_requested())
+        if(stopToken.stop_requested() || (std::chrono::steady_clock::now() >= end))
           return;
 
         fn();
@@ -550,7 +563,8 @@ namespace sequoia::testing
     auto pushAndSum{
       [&pool, &startingGate](){
         auto pushTask{[&pool](){ return pool.push([](){ return 1uz; }); }};
-        startingGate.arrive_and_wait();
+        startingGate.count_down();
+        std::ignore = try_wait_for(startingGate, hang_deadline);
         return sum_results(call_repeatedly(pushesPerPusher, pushTask));
       }
     };
@@ -662,7 +676,7 @@ namespace sequoia::testing
 
           // A pool that never refuses would otherwise queue tasks as fast as
           // the pushers make them, until the task's deadline passes
-          call_until_stop_requested(pushOne, pushingStopSource.get_token(), numPushesUnthrottled);
+          call_until_stop_requested(pushOne, pushingStopSource.get_token(), numPushesUnthrottled, hang_deadline);
 
           pushOne();
         }
@@ -680,7 +694,7 @@ namespace sequoia::testing
 
     // Each pusher has made its first push before `join` begins, so that the
     // pushes overlap `join`
-    firstPushesMade.wait();
+    std::ignore = try_wait_for(firstPushesMade, hang_deadline);
     pool.join();
     pushingStopSource.request_stop();
 
@@ -758,13 +772,12 @@ namespace sequoia::testing
     // Every task waits until each joiner is about to call `join`, so that no
     // call of `join` returns before each joiner is about to make its call.
     // The wait has a deadline, since where a push throws no joiner starts.
-    auto joinersAreReady{[&joinersReady](){ return joinersReady.try_wait(); }};
     std::ignore = call_repeatedly(
       numTasks,
-      [&pool, &runCount, &joinersAreReady]() {
+      [&pool, &runCount, &joinersReady]() {
         return pool.push(
-          [&runCount, &joinersAreReady]() {
-            std::ignore = repeat_until_success(joinersAreReady, hang_deadline);
+          [&runCount, &joinersReady]() {
+            std::ignore = try_wait_for(joinersReady, hang_deadline);
             return ++runCount;
           }
         );
@@ -837,7 +850,12 @@ namespace sequoia::testing
       std::ignore = call_repeatedly(
         numTasks,
         [&pool, &runCount, &tasksMayRun]() {
-          return pool.push([&runCount, &tasksMayRun](){ tasksMayRun.wait(); return ++runCount; });
+          return pool.push(
+            [&runCount, &tasksMayRun]() {
+              std::ignore = try_wait_for(tasksMayRun, hang_deadline);
+              return ++runCount;
+            }
+          );
         }
       );
     }
