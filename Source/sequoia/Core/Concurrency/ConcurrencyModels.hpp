@@ -285,9 +285,8 @@ namespace sequoia::concurrency
         const auto pushIndex{m_PushCount.fetch_add(1, std::memory_order_relaxed)};
         const auto assignedIndex{pushIndex % N};
 
-        // The first N pushes each wait for the lock of their own queue: each
-        // thread's first pop is from its own queue, so each of the first N
-        // tasks has a thread of its own
+        // Each of the first N pushes waits for the lock of its assigned queue,
+        // so that the first N pushes go to N different queues
         if(pushIndex >= N)
         {
           for(const auto attempt : std::views::iota(std::size_t{}, N))
@@ -401,6 +400,8 @@ namespace sequoia::concurrency
     {
       st_QueuesOfThisThread = &queues;
 
+      // A thread's first task is from its own queue, to which `push` sends one
+      // of the first N tasks
       if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
       {
         if(auto task{queues[queueIndex].pop()}; task.valid())

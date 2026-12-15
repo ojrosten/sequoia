@@ -547,7 +547,7 @@ namespace sequoia::testing
   {
     test_every_task_pushed_from_several_threads_runs<ThreadPool>(poolKind);
     test_each_task_runs_without_join<ThreadPool>(poolKind);
-    test_a_new_pools_first_tasks_each_have_a_thread<ThreadPool>(poolKind);
+    test_a_new_pools_first_tasks_each_have_a_thread_of_their_own<ThreadPool>(poolKind);
     test_every_push_during_join_runs_or_throws<ThreadPool>(poolKind);
     test_a_push_after_join_throws<ThreadPool>(poolKind);
     test_a_second_join_returns<ThreadPool>(poolKind);
@@ -635,19 +635,22 @@ namespace sequoia::testing
   }
 
   /** A pin: the pool's contract lets a task wait for the tasks queued ahead of
-      it, but the test runner's speed-up relies on each of a new pool's first
-      tasks having a thread of its own.
+      it. The test runner's pool has a queue for each thread, and the runner's
+      speed-up relies on each of the first tasks pushed to a new pool, one for
+      each thread, having a thread of its own.
    */
   template<class ThreadPool>
-  void threading_models_test::test_a_new_pools_first_tasks_each_have_a_thread(std::string_view poolKind)
+  void threading_models_test::test_a_new_pools_first_tasks_each_have_a_thread_of_their_own(std::string_view poolKind)
   {
     constexpr std::size_t numThreads{8};
 
-    ThreadPool pool{numThreads};
+    // The pool's tasks use the latch, so the latch outlives the pool
     std::latch everyTaskRunning{numThreads};
+    ThreadPool pool{numThreads};
 
-    // Each task waits for every task to be running, so a task that waits in a
-    // queue behind another keeps the latch from reaching zero by the deadline
+    // Each task waits for every task to be running, so a task that waits for a
+    // thread busy with another task keeps the latch from reaching zero by the
+    // deadline
     auto pushTask{
       [&pool, &everyTaskRunning](){
         return pool.push([&everyTaskRunning](){

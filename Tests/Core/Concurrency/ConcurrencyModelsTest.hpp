@@ -56,7 +56,7 @@ namespace sequoia::testing
     void test_each_task_runs_without_join(std::string_view poolKind);
 
     template<class ThreadPool>
-    void test_a_new_pools_first_tasks_each_have_a_thread(std::string_view poolKind);
+    void test_a_new_pools_first_tasks_each_have_a_thread_of_their_own(std::string_view poolKind);
 
     template<class ThreadPool>
     void test_every_push_during_join_runs_or_throws(std::string_view poolKind);
