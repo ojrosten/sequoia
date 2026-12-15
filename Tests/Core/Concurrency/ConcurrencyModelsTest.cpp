@@ -220,56 +220,10 @@ namespace sequoia::testing
   void threading_models_test::run_tests()
   {
     test_explicit_construction_from_a_thread_count();
-    test_task_queue();
-    test_a_finished_queue_yields_its_tasks_then_empty_tasks();
-    test_try_lock_successes();
-    test_try_lock_failures();
-    test_pushes_wake_a_waiting_pop();
-    test_pushes_to_a_finished_queue_throw();
-    test_thread_pools_refuse_zero_threads();
-
-    using enum task_queue_arrangement;
-
-    test_every_task_pushed_from_several_threads_runs<thread_pool<int, one_per_thread>>("a queue for each thread");
-    test_every_task_pushed_from_several_threads_runs<thread_pool<int, shared>>("a shared queue");
-
-    test_each_task_runs_without_join<thread_pool<int, one_per_thread>>("a queue for each thread");
-    test_each_task_runs_without_join<thread_pool<int, shared>>("a shared queue");
-
-    test_every_push_during_join_runs_or_throws<thread_pool<int, one_per_thread>>("a queue for each thread");
-    test_every_push_during_join_runs_or_throws<thread_pool<int, shared>>("a shared queue");
-
-    test_a_push_after_join_throws<thread_pool<int, one_per_thread>>("a queue for each thread");
-    test_a_push_after_join_throws<thread_pool<int, shared>>("a shared queue");
-
-    test_a_second_join_returns<thread_pool<int, one_per_thread>>("a queue for each thread");
-    test_a_second_join_returns<thread_pool<int, shared>>("a shared queue");
-
-    test_concurrent_joins_each_wait_for_every_task<thread_pool<int, one_per_thread>>("a queue for each thread");
-    test_concurrent_joins_each_wait_for_every_task<thread_pool<int, shared>>("a shared queue");
-
-    test_a_task_joins_another_pool_but_not_its_own<thread_pool<int, one_per_thread>>("a queue for each thread");
-    test_a_task_joins_another_pool_but_not_its_own<thread_pool<int, shared>>("a shared queue");
-
-    test_the_destructor_waits_for_every_task<thread_pool<int, one_per_thread>>("a queue for each thread");
-    test_the_destructor_waits_for_every_task<thread_pool<int, shared>>("a shared queue");
-
-    test_exceptions<thread_pool<void, one_per_thread>>("a 2-thread pool with a queue for each thread", 2u);
-    test_exceptions<thread_pool<void, shared>>("a 2-thread pool with a shared queue", 2u);
-    test_exceptions<asynchronous<void>>("the asynchronous model");
-
-    test_exceptions<thread_pool<int, one_per_thread>>("a 2-thread pool with a queue for each thread", 2u);
-    test_exceptions<thread_pool<int, shared>>("a 2-thread pool with a shared queue", 2u);
-    test_exceptions<asynchronous<int>>("the asynchronous model");
-
-    test_execution<thread_pool<int, one_per_thread>>("a 1-thread pool with a queue for each thread", 1u);
-    test_execution<thread_pool<int, shared>>("a 1-thread pool with a shared queue", 1u);
-    test_execution<thread_pool<int, one_per_thread>>("a 2-thread pool with a queue for each thread", 2u);
-    test_execution<thread_pool<int, shared>>("a 2-thread pool with a shared queue", 2u);
-    test_execution<asynchronous<int>>("the asynchronous model");
-
-    test_serial_exceptions();
-    test_serial_execution();
+    test_task_queues();
+    test_thread_pools();
+    test_exceptions_of_every_model();
+    test_execution_of_every_model();
   }
 
   void threading_models_test::test_explicit_construction_from_a_thread_count()
@@ -280,6 +234,16 @@ namespace sequoia::testing
     STATIC_CHECK(!std::is_convertible_v<std::size_t, thread_pool<int, one_per_thread>>);
     STATIC_CHECK( std::is_constructible_v<thread_pool<int, shared>,         std::size_t>);
     STATIC_CHECK(!std::is_convertible_v<std::size_t, thread_pool<int, shared>>);
+  }
+
+  void threading_models_test::test_task_queues()
+  {
+    test_task_queue();
+    test_a_finished_queue_yields_its_tasks_then_empty_tasks();
+    test_try_lock_successes();
+    test_try_lock_failures();
+    test_pushes_wake_a_waiting_pop();
+    test_pushes_to_a_finished_queue_throw();
   }
 
   void threading_models_test::test_task_queue()
@@ -461,6 +425,28 @@ namespace sequoia::testing
     auto tryPushUntilLocked{[&q](){ while(!q.push(int_task{[](){ return 2; }}, std::try_to_lock)) {} }};
     check_exception_thrown<std::logic_error>("A try-push to a finished queue throws once it takes the mutex",
                                              tryPushUntilLocked);
+  }
+
+  void threading_models_test::test_thread_pools()
+  {
+    using enum task_queue_arrangement;
+
+    test_thread_pools_refuse_zero_threads();
+    test_pool_kind<thread_pool<int, one_per_thread>>("a queue for each thread");
+    test_pool_kind<thread_pool<int, shared>>("a shared queue");
+  }
+
+  template<class ThreadPool>
+  void threading_models_test::test_pool_kind(std::string_view poolKind)
+  {
+    test_every_task_pushed_from_several_threads_runs<ThreadPool>(poolKind);
+    test_each_task_runs_without_join<ThreadPool>(poolKind);
+    test_every_push_during_join_runs_or_throws<ThreadPool>(poolKind);
+    test_a_push_after_join_throws<ThreadPool>(poolKind);
+    test_a_second_join_returns<ThreadPool>(poolKind);
+    test_concurrent_joins_each_wait_for_every_task<ThreadPool>(poolKind);
+    test_a_task_joins_another_pool_but_not_its_own<ThreadPool>(poolKind);
+    test_the_destructor_waits_for_every_task<ThreadPool>(poolKind);
   }
 
   void threading_models_test::test_thread_pools_refuse_zero_threads()
@@ -779,6 +765,21 @@ namespace sequoia::testing
           numTasks);
   }
 
+  void threading_models_test::test_exceptions_of_every_model()
+  {
+    using enum task_queue_arrangement;
+
+    test_exceptions<thread_pool<void, one_per_thread>>("a 2-thread pool with a queue for each thread", 2u);
+    test_exceptions<thread_pool<void, shared>>("a 2-thread pool with a shared queue", 2u);
+    test_exceptions<asynchronous<void>>("the asynchronous model");
+
+    test_exceptions<thread_pool<int, one_per_thread>>("a 2-thread pool with a queue for each thread", 2u);
+    test_exceptions<thread_pool<int, shared>>("a 2-thread pool with a shared queue", 2u);
+    test_exceptions<asynchronous<int>>("the asynchronous model");
+
+    test_serial_exceptions();
+  }
+
   template<class ThreadModel, class... Args>
   void threading_models_test::test_exceptions(std::string_view modelKind, Args&&... args)
   {
@@ -792,6 +793,19 @@ namespace sequoia::testing
                   std::is_void_v<R> ? "no result" : "a result",
                   modelKind),
       [&fut]() { return fut.get(); });
+  }
+
+  void threading_models_test::test_execution_of_every_model()
+  {
+    using enum task_queue_arrangement;
+
+    test_execution<thread_pool<int, one_per_thread>>("a 1-thread pool with a queue for each thread", 1u);
+    test_execution<thread_pool<int, shared>>("a 1-thread pool with a shared queue", 1u);
+    test_execution<thread_pool<int, one_per_thread>>("a 2-thread pool with a queue for each thread", 2u);
+    test_execution<thread_pool<int, shared>>("a 2-thread pool with a shared queue", 2u);
+    test_execution<asynchronous<int>>("the asynchronous model");
+
+    test_serial_execution();
   }
 
   template<class ThreadModel, class... Args>

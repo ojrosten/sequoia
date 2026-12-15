@@ -28,6 +28,8 @@ namespace sequoia::testing
 
     void test_explicit_construction_from_a_thread_count();
 
+    void test_task_queues();
+
     void test_task_queue();
 
     void test_a_finished_queue_yields_its_tasks_then_empty_tasks();
@@ -39,6 +41,11 @@ namespace sequoia::testing
     void test_pushes_wake_a_waiting_pop();
 
     void test_pushes_to_a_finished_queue_throw();
+
+    void test_thread_pools();
+
+    template<class ThreadPool>
+    void test_pool_kind(std::string_view poolKind);
 
     void test_thread_pools_refuse_zero_threads();
 
@@ -66,8 +73,12 @@ namespace sequoia::testing
     template<class ThreadPool>
     void test_the_destructor_waits_for_every_task(std::string_view poolKind);
 
+    void test_exceptions_of_every_model();
+
     template<class ThreadModel, class... Args>
     void test_exceptions(std::string_view modelKind, Args&&... args);
+
+    void test_execution_of_every_model();
 
     template<class ThreadModel, class... Args>
     void test_execution(std::string_view modelKind, Args&&... args);
