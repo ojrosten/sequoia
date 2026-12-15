@@ -104,8 +104,6 @@ namespace sequoia::testing
       bool m_HasStalled{};
     };
 
-    // A task_queue holds its mutex while pushing onto its underlying queue. So
-    // the first push onto a stalling_task_queue stalls with the mutex held.
     using stalling_task_queue = task_queue<int, int_task, stalling_queue>;
 
     /** \brief An RAII wrapper to push a task onto a `stalling_task_queue` from
@@ -169,18 +167,16 @@ namespace sequoia::testing
       bool m_HasSignalled{};
     };
 
-    // A blocking pop from a task_queue holds the mutex from finding the queue
-    // empty until the pop waits. So once a blocking pop from a
-    // wait_signalling_task_queue has signalled, a push can take the mutex
-    // only after the pop has begun waiting.
     using wait_signalling_task_queue = task_queue<int, int_task, wait_signalling_queue>;
 
     /** \brief An RAII wrapper to pop a task from a
                `wait_signalling_task_queue` on another thread.
 
-        The constructor returns once the pop has found the queue empty. The
-        destructor finishes the queue, so that a pop still waiting returns,
-        then waits for the pop to return.
+        The constructor returns once the pop has found the queue empty. The pop
+        holds the queue's mutex from then until it waits for a push, so a push
+        made after the constructor returns takes the mutex only once the pop
+        waits. The destructor finishes the queue, so that a pop still waiting
+        returns, then waits for the pop to return.
      */
     class waiting_pop
     {
