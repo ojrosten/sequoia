@@ -821,8 +821,13 @@ namespace sequoia::testing
 
   void threading_models_test::test_serial_exceptions()
   {
-    check_exception_thrown<std::runtime_error>("", [](){ serial<void>{}.push([]() { throw std::runtime_error{"Error!"}; }); });
-    check_exception_thrown<std::runtime_error>("", [](){ return serial<int>{}.push([]() -> int { throw std::runtime_error{"Error!"}; }); });
+    check_exception_thrown<std::runtime_error>(
+      "",
+      [](){ serial<void>{}.push([]() { throw std::runtime_error{"Error!"}; }); });
+
+    check_exception_thrown<std::runtime_error>(
+      "",
+      [](){ return serial<int>{}.push([]() -> int { throw std::runtime_error{"Error!"}; }); });
   }
 
   void threading_models_test::test_serial_execution()
