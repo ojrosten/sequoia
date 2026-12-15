@@ -753,11 +753,18 @@ namespace sequoia::testing
     ThreadPool pool{numThreads};
 
     // Every task waits until each joiner is about to call `join`, so that no
-    // call of `join` returns before each joiner is about to make its call
+    // call of `join` returns before each joiner is about to make its call.
+    // The wait has a deadline, since where a push throws no joiner starts.
+    auto joinersAreReady{[&joinersReady](){ return joinersReady.try_wait(); }};
     std::ignore = call_repeatedly(
       numTasks,
-      [&pool, &runCount, &joinersReady]() {
-        return pool.push([&runCount, &joinersReady](){ joinersReady.wait(); return ++runCount; });
+      [&pool, &runCount, &joinersAreReady]() {
+        return pool.push(
+          [&runCount, &joinersAreReady]() {
+            std::ignore = repeat_until_success(joinersAreReady, hang_deadline);
+            return ++runCount;
+          }
+        );
       }
     );
 
@@ -818,17 +825,18 @@ namespace sequoia::testing
       std::latch tasksMayRun{1};
       ThreadPool pool{numThreads};
 
+      // No task can run before the pool's scope is about to end, so that the
+      // destructor begins while tasks are queued or running, unless every
+      // task finishes first. The guard, declared after the pool, counts the
+      // latch down before the destructor begins, even where a push throws.
+      const scoped_count_down tasksRunAtScopeEnd{tasksMayRun};
+
       std::ignore = call_repeatedly(
         numTasks,
         [&pool, &runCount, &tasksMayRun]() {
           return pool.push([&runCount, &tasksMayRun](){ tasksMayRun.wait(); return ++runCount; });
         }
       );
-
-      // No task can run before the pool's scope is about to end, so that the
-      // destructor begins while tasks are queued or running, unless every
-      // task finishes first
-      tasksMayRun.count_down();
     }
 
     check(equality,
