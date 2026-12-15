@@ -117,6 +117,7 @@ namespace sequoia::testing
     class stalled_push
     {
     public:
+      /** \pre No task has been pushed onto `q`. */
       stalled_push(stalling_task_queue& q, int_task task)
         : m_Pusher{[&q, task{std::move(task)}]() mutable { q.push(std::move(task)); }}
       {
@@ -169,21 +170,20 @@ namespace sequoia::testing
 
     using wait_signalling_task_queue = task_queue<int, int_task, wait_signalling_queue>;
 
-    /** \brief An RAII wrapper to pop a task from a
-               `wait_signalling_task_queue` on another thread.
+    /** \brief An RAII wrapper that owns a `wait_signalling_task_queue` and
+               pops a task from it on another thread, by the blocking `pop`.
 
         The constructor returns once the pop has found the queue empty. The pop
-        holds the queue's mutex from then until it waits for a push, so a push
-        made after the constructor returns takes the mutex only once the pop
-        waits. The destructor finishes the queue, so that a pop still waiting
+        releases the queue's mutex only while it waits for a task, so a push
+        made after the constructor returns takes the mutex only once the pop is
+        waiting. The destructor finishes the queue, so that a pop still waiting
         returns, then waits for the pop to return.
      */
     class waiting_pop
     {
     public:
-      explicit waiting_pop(wait_signalling_task_queue& q)
-        : m_Queue{q}
-        , m_Pop{std::async(std::launch::async, [&q](){ return q.pop(); })}
+      waiting_pop()
+        : m_Pop{std::async(std::launch::async, [this](){ return m_Queue.pop(); })}
       {
         wait_signalling_queue::await_found_empty();
       }
@@ -192,6 +192,9 @@ namespace sequoia::testing
       waiting_pop& operator=(const waiting_pop&) = delete;
 
       ~waiting_pop() { m_Queue.finish(); }
+
+      [[nodiscard]]
+      wait_signalling_task_queue& queue() noexcept { return m_Queue; }
 
       /** \brief Returns the task that the pop yields.
 
@@ -203,7 +206,7 @@ namespace sequoia::testing
         return m_Pop.wait_for(deadline) == std::future_status::ready ? m_Pop.get() : int_task{};
       }
     private:
-      wait_signalling_task_queue& m_Queue;
+      wait_signalling_task_queue m_Queue{};
       std::future<int_task> m_Pop{};
     };
   }
@@ -413,12 +416,11 @@ namespace sequoia::testing
     constexpr std::chrono::seconds deadline{5};
 
     {
-      wait_signalling_task_queue q{};
-      waiting_pop waitingPop{q};
+      waiting_pop waitingPop{};
 
       int_task pushedTask{[](){ return 1; }};
       auto pushedFuture{pushedTask.get_future()};
-      q.push(std::move(pushedTask));
+      waitingPop.queue().push(std::move(pushedTask));
 
       auto poppedTask{waitingPop.wait_for_task(deadline)};
       if(check("The push wakes the waiting pop", poppedTask.valid()))
@@ -429,14 +431,13 @@ namespace sequoia::testing
     }
 
     {
-      wait_signalling_task_queue q{};
-      waiting_pop waitingPop{q};
+      waiting_pop waitingPop{};
 
       int_task tryPushedTask{[](){ return 2; }};
       auto tryPushedFuture{tryPushedTask.get_future()};
 
       // The try-push fails until the pop waits, and may also fail spuriously
-      while(!q.push(std::move(tryPushedTask), std::try_to_lock)) {}
+      while(!waitingPop.queue().push(std::move(tryPushedTask), std::try_to_lock)) {}
 
       auto poppedTask{waitingPop.wait_for_task(deadline)};
       if(check("The try-push wakes the waiting pop", poppedTask.valid()))
