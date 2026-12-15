@@ -15,10 +15,12 @@
 #include <chrono>
 #include <concepts>
 #include <cstddef>
+#include <format>
 #include <functional>
 #include <future>
 #include <ranges>
 #include <stdexcept>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -118,28 +120,6 @@ namespace sequoia::testing
       }
     };
 
-    template<std::invocable Task>
-    class waiting_task<Task, serial<void>>
-    {
-    public:
-      waiting_task(const std::size_t nTasks, Task t)
-        : m_NumTasks{nTasks}
-        , m_Task{std::move(t)}
-      {}
-
-      void operator()() const
-      {
-        serial<void> model{};
-        for([[maybe_unused]] const auto i : std::views::iota(0uz, m_NumTasks))
-        {
-          model.push(m_Task);
-        }
-      }
-    private:
-      std::size_t m_NumTasks{};
-      Task m_Task{};
-    };
-
     template<std::invocable Task, class R>
     class waiting_task<Task, serial<R>>
     {
@@ -149,7 +129,18 @@ namespace sequoia::testing
         , m_Task{std::move(t)}
       {}
 
+      void operator()() const
+        requires std::is_void_v<R>
+      {
+        serial<R> model{};
+        for([[maybe_unused]] const auto i : std::views::iota(0uz, m_NumTasks))
+        {
+          model.push(m_Task);
+        }
+      }
+
       std::vector<R> operator()() const
+        requires (!std::is_void_v<R>)
       {
         serial<R> model{};
 
@@ -191,12 +182,6 @@ namespace sequoia::testing
                         m_Baseline;
     };
 
-    template<class ThreadModel>
-    using wait_task_with_baseline = waiting_task_with_baseline<wait, ThreadModel>;
-
-    template<class ThreadModel>
-    using wait_and_return_task_with_baseline = waiting_task_with_baseline<wait_and_return, ThreadModel>;
-
     /** The checks predict these speed-ups where two threads run the waiting
         tasks, and where four do. The comment above test_waiting_task gives
         the reasons for their bounds.
@@ -213,8 +198,9 @@ namespace sequoia::testing
 
   void threading_models_performance_test::run_tests()
   {
-    test_waiting_task(std::chrono::milliseconds{15});
-    test_waiting_task_return(std::chrono::milliseconds{15});
+    constexpr std::chrono::milliseconds sleepDuration{15};
+    test_waiting_task<wait>(sleepDuration, "waiting tasks");
+    test_waiting_task<wait_and_return>(sleepDuration, "waiting tasks returning a value");
   }
 
   /* Each check subtracts each baseline's duration from its task's, and judges
@@ -247,83 +233,65 @@ namespace sequoia::testing
      This is a holding position. Bounds which have to be widened whenever the
      hardware changes are measuring the machine as much as the code.
   */
-  void threading_models_performance_test::test_waiting_task(const std::chrono::milliseconds millisecs)
+  template<class Task>
+  void threading_models_performance_test::test_waiting_task(const std::chrono::milliseconds millisecs,
+                                                            const std::string_view tasksDescription)
   {
     using enum task_queue_arrangement;
+    using return_type                    = std::invoke_result_t<const Task&>;
+    using per_thread_queue_with_baseline = waiting_task_with_baseline<Task, thread_pool<return_type, one_per_thread>>;
+    using shared_queue_with_baseline     = waiting_task_with_baseline<Task, thread_pool<return_type, shared>>;
+    using serial_with_baseline           = waiting_task_with_baseline<Task, serial<return_type>>;
+    using asynchronous_with_baseline     = waiting_task_with_baseline<Task, asynchronous<return_type>>;
 
-    {
-      wait_task_with_baseline<thread_pool<void, one_per_thread>> perThreadQueueTask{2u, millisecs, 2u};
-      wait_task_with_baseline<thread_pool<void, shared>>         sharedQueueTask{2u, millisecs, 2u};
-      wait_task_with_baseline<serial<void>>                      nullThreadTask{2u, millisecs};
-      wait_task_with_baseline<asynchronous<void>>                asyncTask{2u, millisecs};
+    auto checkSpeedupOverSerial{
+      [this, tasksDescription](auto& modelTask,
+                               serial_with_baseline& serialTask,
+                               const std::size_t numTasks,
+                               std::string_view model,
+                               const relative_performance_parameters& speedup) {
+        check_relative_performance(
+          std::format("{} {} on {}, against the serial model", numTasks, tasksDescription, model),
+          modelTask.by_reference(),
+          serialTask.by_reference(),
+          speedup
+        );
+      }
+    };
 
-      check_relative_performance("Two waiting tasks on a 2-thread pool with a queue for each thread, "
-                                 "against the serial model",
-                                 perThreadQueueTask.by_reference(), nullThreadTask.by_reference(),
-                                 two_thread_speedup);
-      check_relative_performance("Two waiting tasks on a 2-thread pool with a shared queue, "
-                                 "against the serial model",
-                                 sharedQueueTask.by_reference(), nullThreadTask.by_reference(),
-                                 two_thread_speedup);
-      check_relative_performance("Two waiting tasks on the asynchronous model, "
-                                 "against the serial model",
-                                 asyncTask.by_reference(), nullThreadTask.by_reference(),
-                                 two_thread_speedup);
-    }
+    auto checkPools{
+      [&checkSpeedupOverSerial, millisecs](const std::size_t numTasks,
+                                           const std::size_t numThreads,
+                                           const relative_performance_parameters& speedup) {
+        per_thread_queue_with_baseline perThreadQueueTask{numTasks, millisecs, numThreads};
+        shared_queue_with_baseline     sharedQueueTask   {numTasks, millisecs, numThreads};
+        serial_with_baseline           serialTask        {numTasks, millisecs};
 
-    {
-      wait_task_with_baseline<thread_pool<void, one_per_thread>> perThreadQueueTask{4u, millisecs, 2u};
-      wait_task_with_baseline<thread_pool<void, shared>>         sharedQueueTask{4u, millisecs, 2u};
-      wait_task_with_baseline<serial<void>>                      nullThreadTask{4u, millisecs};
+        checkSpeedupOverSerial(perThreadQueueTask,
+                               serialTask,
+                               numTasks,
+                               std::format("a {}-thread pool with a queue for each thread", numThreads),
+                               speedup);
+        checkSpeedupOverSerial(sharedQueueTask,
+                               serialTask,
+                               numTasks,
+                               std::format("a {}-thread pool with a shared queue", numThreads),
+                               speedup);
+      }
+    };
 
-      check_relative_performance("Four waiting tasks on a 2-thread pool with a queue for each thread, "
-                                 "against the serial model",
-                                 perThreadQueueTask.by_reference(), nullThreadTask.by_reference(),
-                                 two_thread_speedup);
-      check_relative_performance("Four waiting tasks on a 2-thread pool with a shared queue, "
-                                 "against the serial model",
-                                 sharedQueueTask.by_reference(), nullThreadTask.by_reference(),
-                                 two_thread_speedup);
-    }
+    checkPools(2, 2, two_thread_speedup);
+    checkPools(4, 2, two_thread_speedup);
+    checkPools(4, 4, four_thread_speedup);
 
-    {
-      wait_task_with_baseline<thread_pool<void, one_per_thread>> perThreadQueueTask{4u, millisecs, 4u};
-      wait_task_with_baseline<thread_pool<void, shared>>         sharedQueueTask{4u, millisecs, 4u};
-      wait_task_with_baseline<serial<void>>                      nullThreadTask{4u, millisecs};
+    constexpr std::size_t numAsynchronousTasks{2};
+    asynchronous_with_baseline asynchronousTask{numAsynchronousTasks, millisecs};
+    serial_with_baseline       serialTask      {numAsynchronousTasks, millisecs};
 
-      check_relative_performance("Four waiting tasks on a 4-thread pool with a queue for each thread, "
-                                 "against the serial model",
-                                 perThreadQueueTask.by_reference(), nullThreadTask.by_reference(),
-                                 four_thread_speedup);
-      check_relative_performance("Four waiting tasks on a 4-thread pool with a shared queue, "
-                                 "against the serial model",
-                                 sharedQueueTask.by_reference(), nullThreadTask.by_reference(),
-                                 four_thread_speedup);
-    }
-  }
-
-  void threading_models_performance_test::test_waiting_task_return(const std::chrono::milliseconds millisecs)
-  {
-    using enum task_queue_arrangement;
-
-    {
-      wait_and_return_task_with_baseline<thread_pool<int, one_per_thread>> perThreadQueueTask{2u, millisecs, 2u};
-      wait_and_return_task_with_baseline<thread_pool<int, shared>>         sharedQueueTask{2u, millisecs, 2u};
-      wait_and_return_task_with_baseline<serial<int>>                      nullThreadTask{2u, millisecs};
-      wait_and_return_task_with_baseline<asynchronous<int>>                asyncTask{2u, millisecs};
-
-      check_relative_performance("Two waiting tasks returning a value on a 2-thread pool with a queue for each thread, "
-                                 "against the serial model",
-                                 perThreadQueueTask.by_reference(), nullThreadTask.by_reference(),
-                                 two_thread_speedup);
-      check_relative_performance("Two waiting tasks returning a value on a 2-thread pool with a shared queue, "
-                                 "against the serial model",
-                                 sharedQueueTask.by_reference(), nullThreadTask.by_reference(),
-                                 two_thread_speedup);
-      check_relative_performance("Two waiting tasks returning a value on the asynchronous model, "
-                                 "against the serial model",
-                                 asyncTask.by_reference(), nullThreadTask.by_reference(),
-                                 two_thread_speedup);
-    }
+    checkSpeedupOverSerial(asynchronousTask,
+                           serialTask,
+                           numAsynchronousTasks,
+                           "the asynchronous model",
+                           two_thread_speedup);
   }
 }

@@ -12,6 +12,7 @@
 #include "sequoia/TestFramework/PerformanceTestCore.hpp"
 
 #include <chrono>
+#include <string_view>
 
 namespace sequoia::testing
 {
@@ -26,7 +27,7 @@ namespace sequoia::testing
     void run_tests();
   private:
 
-    void test_waiting_task(std::chrono::milliseconds millisecs);
-    void test_waiting_task_return(std::chrono::milliseconds millisecs);
+    template<class Task>
+    void test_waiting_task(std::chrono::milliseconds millisecs, std::string_view tasksDescription);
   };
 }
