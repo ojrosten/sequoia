@@ -10,6 +10,7 @@
 #include "TestRunnerTestingUtilities.hpp"
 #include "Utilities/TestUtilities.hpp"
 
+#include "sequoia/Core/Concurrency/ConcurrencyModels.hpp"
 #include "sequoia/TestFramework/FreeTestCore.hpp"
 #include "sequoia/TestFramework/FileSystemUtilities.hpp"
 #include "sequoia/TestFramework/SumTypeCheckers.hpp"
@@ -302,14 +303,15 @@ namespace sequoia::testing
       -# A remover which has joined refuses the removal, so the discarded root
          keeps the moved temporary root;
       -# `prepare_materials` removes a discarded root which an earlier run left
-         behind, then moves the temporary root;
+         behind, then moves the temporary root in its place. A remover which
+         has joined refuses the moved root's removal, so the moved root stays;
       -# A leftover which cannot be removed is the failure which the returned
          future holds, and the temporary root is removed in place;
       -# If the removal in place fails too, the error names both roots. Only
          its first line is checked, since the lines after it hold the
          platform's messages;
-      -# With no temporary root, nothing is moved, and the future holds no
-         failure;
+      -# With no temporary root, nothing moves, so `prepare_materials` asks a
+         joined remover for no removal, and its future holds no failure;
       -# A directory which cannot be removed is a failure, which the future of
          its removal holds.
    */
@@ -345,7 +347,7 @@ namespace sequoia::testing
       remover.join();
 
       check_exception_thrown<concurrency::refused_push>(
-        "After removing the leftover, the joined remover refuses the moved temporary root's removal",
+        "The joined remover refuses the removal of the temporary root moved in the leftover's place",
         [&materials, &remover]() { return prepare_materials(materials, remover); });
       check("A leftover discarded root is removed", !fs::exists(materials.discarded_materials_root() / "Leftover.txt"));
       check("The temporary root is moved in the leftover's place",
@@ -393,8 +395,10 @@ namespace sequoia::testing
       fs::remove_all(materials.temporary_materials_root());
 
       discarded_materials_remover remover{};
+      remover.join();
+
       auto removalFailureFuture{prepare_materials(materials, remover)};
-      check("With no temporary root, the future holds no failure",
+      check("With no temporary root, a joined remover is asked for nothing, and the future holds no failure",
             removalFailureFuture.valid() && !removalFailureFuture.get());
     }
 
