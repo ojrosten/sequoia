@@ -190,7 +190,10 @@ namespace sequoia::concurrency
 
   //==================================Asynchronous Execution==================================//
 
-  /** \brief Tasks may be `push`ed, upon which they are fed to std::async */
+  /** \brief Tasks may be `push`ed, upon which each runs either on a thread of
+             its own or, deferred, on the first thread to wait for its result;
+             the standard library chooses which.
+   */
 
   template<class R>
   class asynchronous
