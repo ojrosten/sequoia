@@ -19,7 +19,7 @@ namespace sequoia::testing
   /** \brief A deadline far beyond any wait that the code under test ends,
              such as a task's run, so that only a hang reaches it.
    */
-  inline constexpr std::chrono::seconds hang_deadline{5};
+  inline constexpr std::chrono::seconds deadline_for_a_hang{5};
 
   /** \brief Returns whether `f` is valid and its shared state becomes ready
              within `deadline`.

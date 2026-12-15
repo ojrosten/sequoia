@@ -368,7 +368,7 @@ namespace sequoia::testing
       auto removalFailureFuture{prepare_materials(materials, remover)};
 
       const auto leftoverFailure{
-        is_ready_within(removalFailureFuture, hang_deadline) ? removalFailureFuture.get() : std::nullopt
+        is_ready_within(removalFailureFuture, deadline_for_a_hang) ? removalFailureFuture.get() : std::nullopt
       };
       check(equality,
             "A leftover which cannot be removed is the failure",
@@ -403,7 +403,7 @@ namespace sequoia::testing
 
       auto removalFailureFuture{prepare_materials(materials, remover)};
       check("With no temporary root, the future holds no failure",
-            is_ready_within(removalFailureFuture, hang_deadline) && !removalFailureFuture.get());
+            is_ready_within(removalFailureFuture, deadline_for_a_hang) && !removalFailureFuture.get());
     }
 
     {
@@ -413,7 +413,7 @@ namespace sequoia::testing
       auto removalFailureFuture{remover.enqueue_removal(unremovable.path())};
 
       const auto removalFailure{
-        is_ready_within(removalFailureFuture, hang_deadline) ? removalFailureFuture.get() : std::nullopt
+        is_ready_within(removalFailureFuture, deadline_for_a_hang) ? removalFailureFuture.get() : std::nullopt
       };
       check(equality,
             "The directory which could not be removed is the failure",

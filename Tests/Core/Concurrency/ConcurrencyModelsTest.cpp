@@ -405,7 +405,7 @@ namespace sequoia::testing
 
       int_task poppedTask{};
       auto tryPop{[&q, &poppedTask](){ poppedTask = q.pop(std::try_to_lock); return poppedTask.valid(); }};
-      if(check("A try-pop succeeds before the deadline", repeat_until_success(tryPop, hang_deadline)))
+      if(check("A try-pop succeeds before the deadline", repeat_until_success(tryPop, deadline_for_a_hang)))
       {
         poppedTask();
         check(equality, "A successful try-pop yields the queued task", queuedFuture.get(), 1);
@@ -417,7 +417,7 @@ namespace sequoia::testing
       int_task tryPushedTask{[](){ return 2; }};
       auto tryPushedFuture{tryPushedTask.get_future()};
       auto tryPush{[&q, &tryPushedTask](){ return q.push(std::move(tryPushedTask), std::try_to_lock); }};
-      if(check("A try-push succeeds before the deadline", repeat_until_success(tryPush, hang_deadline)))
+      if(check("A try-push succeeds before the deadline", repeat_until_success(tryPush, deadline_for_a_hang)))
       {
         auto poppedTasks{finish_then_pop_each(q)};
         if(check(equality, "The queue yields the try-pushed task alone", poppedTasks.size(), 1uz))
@@ -470,7 +470,7 @@ namespace sequoia::testing
       auto pushedFuture{pushedTask.get_future()};
       waitingPop.queue().push(std::move(pushedTask));
 
-      auto poppedTask{waitingPop.wait_for_task(hang_deadline)};
+      auto poppedTask{waitingPop.wait_for_task(deadline_for_a_hang)};
       if(check("The push wakes the waiting pop", poppedTask.valid()))
       {
         poppedTask();
@@ -490,10 +490,10 @@ namespace sequoia::testing
         }
       };
 
-      const bool pushed{repeat_until_success(tryPush, hang_deadline)};
+      const bool pushed{repeat_until_success(tryPush, deadline_for_a_hang)};
       if(check("A try-push succeeds once the pop waits, before the deadline", pushed))
       {
-        auto poppedTask{waitingPop.wait_for_task(hang_deadline)};
+        auto poppedTask{waitingPop.wait_for_task(deadline_for_a_hang)};
         if(check("The try-push wakes the waiting pop", poppedTask.valid()))
         {
           poppedTask();
@@ -512,7 +512,7 @@ namespace sequoia::testing
                                          [&q](){ q.push(int_task{[](){ return 1; }}); });
 
     auto tryPush{[&q](){ return q.push(int_task{[](){ return 2; }}, std::try_to_lock); }};
-    auto tryPushUntilLocked{[&tryPush](){ std::ignore = repeat_until_success(tryPush, hang_deadline); }};
+    auto tryPushUntilLocked{[&tryPush](){ std::ignore = repeat_until_success(tryPush, deadline_for_a_hang); }};
     check_exception_thrown<refused_push>("A try-push to a finished queue throws once it takes the mutex",
                                          tryPushUntilLocked);
   }
@@ -562,7 +562,7 @@ namespace sequoia::testing
       [&pool, &startingGate](){
         auto pushTask{[&pool](){ return pool.push([](){ return 1uz; }); }};
         startingGate.count_down();
-        std::ignore = try_wait_for(startingGate, hang_deadline);
+        std::ignore = try_wait_for(startingGate, deadline_for_a_hang);
         return sum_results(call_repeatedly(pushesPerPusher, pushTask));
       }
     };
@@ -600,7 +600,7 @@ namespace sequoia::testing
     // task has destroyed it; the count of runs tells the two apart
     auto pushedTaskFinishes{
       [&pool, &runCount]() {
-        return is_ready_within(pool.push([&runCount](){ return ++runCount; }), hang_deadline);
+        return is_ready_within(pool.push([&runCount](){ return ++runCount; }), deadline_for_a_hang);
       }
     };
 
@@ -674,7 +674,7 @@ namespace sequoia::testing
 
           // A pool that never refuses would otherwise queue tasks as fast as
           // the pushers make them, until the task's deadline passes
-          call_until_stop_requested(pushOne, pushingStopSource.get_token(), numPushesUnthrottled, hang_deadline);
+          call_until_stop_requested(pushOne, pushingStopSource.get_token(), numPushesUnthrottled, deadline_for_a_hang);
 
           pushOne();
         }
@@ -692,7 +692,7 @@ namespace sequoia::testing
 
     // Each pusher has made its first push before `join` begins, so that the
     // pushes overlap `join`
-    std::ignore = try_wait_for(firstPushesMade, hang_deadline);
+    std::ignore = try_wait_for(firstPushesMade, deadline_for_a_hang);
     pool.join();
     pushingStopSource.request_stop();
 
@@ -775,7 +775,7 @@ namespace sequoia::testing
       [&pool, &runCount, &joinersReady]() {
         return pool.push(
           [&runCount, &joinersReady]() {
-            std::ignore = try_wait_for(joinersReady, hang_deadline);
+            std::ignore = try_wait_for(joinersReady, deadline_for_a_hang);
             return ++runCount;
           }
         );
@@ -815,7 +815,7 @@ namespace sequoia::testing
     check_exception_thrown<std::logic_error>(
       std::format("A task's call of join on its own pool with {} throws", poolKind),
       [&ownJoinFuture]() {
-        if(is_ready_within(ownJoinFuture, hang_deadline))
+        if(is_ready_within(ownJoinFuture, deadline_for_a_hang))
           std::ignore = ownJoinFuture.get();
       }
     );
@@ -824,7 +824,7 @@ namespace sequoia::testing
 
     check(equality,
           std::format("A task's call of join on another pool with {} returns", poolKind),
-          is_ready_within(otherJoinFuture, hang_deadline) ? otherJoinFuture.get() : 0uz,
+          is_ready_within(otherJoinFuture, deadline_for_a_hang) ? otherJoinFuture.get() : 0uz,
           1uz);
   }
 
@@ -850,7 +850,7 @@ namespace sequoia::testing
         [&pool, &runCount, &tasksMayRun]() {
           return pool.push(
             [&runCount, &tasksMayRun]() {
-              std::ignore = try_wait_for(tasksMayRun, hang_deadline);
+              std::ignore = try_wait_for(tasksMayRun, deadline_for_a_hang);
               return ++runCount;
             }
           );
