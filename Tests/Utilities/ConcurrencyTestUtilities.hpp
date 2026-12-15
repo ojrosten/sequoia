@@ -8,11 +8,18 @@
 #pragma once
 
 /** \file
-    \brief Utilities for bounding a test's waits.
+    \brief Utilities for the tests of concurrency: bounding a test's waits,
+           and collecting the results of repeated calls.
 */
 
+#include <algorithm>
 #include <chrono>
+#include <concepts>
+#include <cstddef>
 #include <future>
+#include <iterator>
+#include <type_traits>
+#include <vector>
 
 namespace sequoia::testing
 {
@@ -31,5 +38,18 @@ namespace sequoia::testing
   bool try_wait_for_result(const std::future<T>& f, const std::chrono::seconds deadline)
   {
     return f.valid() && (f.wait_for(deadline) != std::future_status::timeout);
+  }
+
+  /** \brief Calls `fn` `n` times, and returns the results. */
+  template<class Fn>
+  [[nodiscard]]
+  std::vector<std::invoke_result_t<Fn&>> call_repeatedly(const std::size_t n, Fn fn)
+    requires std::invocable<Fn&>
+  {
+    // An algorithm, not a view, since each call may have effects
+    std::vector<std::invoke_result_t<Fn&>> results{};
+    results.reserve(n);
+    std::generate_n(std::back_inserter(results), n, fn);
+    return results;
   }
 }

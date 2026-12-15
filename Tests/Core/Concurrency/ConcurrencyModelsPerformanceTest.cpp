@@ -11,14 +11,12 @@
 #include "sequoia/Core/Concurrency/ConcurrencyModels.hpp"
 #include "sequoia/PlatformSpecific/Helpers.hpp"
 
-#include <algorithm>
 #include <chrono>
 #include <concepts>
 #include <cstddef>
 #include <format>
 #include <functional>
 #include <future>
-#include <iterator>
 #include <ranges>
 #include <stdexcept>
 #include <string_view>
@@ -106,11 +104,7 @@ namespace sequoia::testing
       [[nodiscard]]
       std::vector<std::future<return_type>> push_tasks()
       {
-        // An algorithm, not a view, since a push does not model
-        // std::regular_invocable, as std::views::transform requires
-        std::vector<std::future<return_type>> futures(m_NumTasks);
-        std::ranges::generate(futures, [this](){ return m_Model.push(m_Task); });
-        return futures;
+        return call_repeatedly(m_NumTasks, [this](){ return m_Model.push(m_Task); });
       }
 
       static return_type get_within_deadline(std::future<return_type>& f)
@@ -146,12 +140,7 @@ namespace sequoia::testing
         requires (!std::is_void_v<R>)
       {
         serial<R> model{};
-
-        std::vector<R> results{};
-        results.reserve(m_NumTasks);
-        auto pushTask{[&model, this](){ return model.push(m_Task); }};
-        std::generate_n(std::back_inserter(results), m_NumTasks, pushTask);
-        return results;
+        return call_repeatedly(m_NumTasks, [&model, this](){ return model.push(m_Task); });
       }
     private:
       std::size_t m_NumTasks{};

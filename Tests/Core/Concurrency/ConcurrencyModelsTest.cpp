@@ -71,18 +71,6 @@ namespace sequoia::testing
       return std::ranges::fold_left(futures, 0uz, addResult);
     }
 
-    /** \brief Calls `fn` `n` times, and returns the results. */
-    template<class Fn>
-    [[nodiscard]]
-    std::vector<std::invoke_result_t<Fn&>> call_repeatedly(const std::size_t n, Fn fn)
-      requires std::invocable<Fn&>
-    {
-      // An algorithm, not a view, since each call may have effects
-      std::vector<std::invoke_result_t<Fn&>> results(n);
-      std::ranges::generate(results, fn);
-      return results;
-    }
-
     /** \brief Calls `fn` on each of `n` new threads, and returns the calls'
                futures.
      */
