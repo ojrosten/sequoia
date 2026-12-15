@@ -77,7 +77,8 @@ namespace sequoia::testing
 
       void push(int_task&& task)
       {
-        // The task is queued first, so a try-pop during the stall can fail only on the mutex, not on an empty queue
+        // The task is queued first, so a try-pop during the stall can fail
+        // only on the mutex, not on an empty queue
         m_Q.push(std::move(task));
 
         if(!std::exchange(m_HasStalled, true))
@@ -95,15 +96,16 @@ namespace sequoia::testing
 
       void pop() { m_Q.pop(); }
     private:
-      // The semaphores are static: a task_queue default-constructs its queue and gives no access to the queue
+      // The semaphores are static: a task_queue default-constructs its queue
+      // and gives no access to the queue
       inline static std::binary_semaphore st_StallBegun{0}, st_StallReleased{0};
 
       std::queue<int_task> m_Q{};
       bool m_HasStalled{};
     };
 
-    // A task_queue holds its mutex while pushing onto its underlying queue. So the first push onto a
-    // stalling_task_queue stalls with the mutex held.
+    // A task_queue holds its mutex while pushing onto its underlying queue. So
+    // the first push onto a stalling_task_queue stalls with the mutex held.
     using stalling_task_queue = task_queue<int, int_task, stalling_queue>;
 
     /** \brief An RAII wrapper to push a task onto a `stalling_task_queue` from
@@ -159,7 +161,8 @@ namespace sequoia::testing
 
       void pop() { m_Q.pop(); }
     private:
-      // The semaphore is static: a task_queue default-constructs its queue and gives no access to the queue
+      // The semaphore is static: a task_queue default-constructs its queue and
+      // gives no access to the queue
       inline static std::binary_semaphore st_FoundEmpty{0};
 
       std::queue<int_task> m_Q{};
@@ -172,10 +175,12 @@ namespace sequoia::testing
     // only after the pop has begun waiting.
     using wait_signalling_task_queue = task_queue<int, int_task, wait_signalling_queue>;
 
-    /** \brief An RAII wrapper to pop a task from a `wait_signalling_task_queue` on another thread.
+    /** \brief An RAII wrapper to pop a task from a
+               `wait_signalling_task_queue` on another thread.
 
-        The constructor returns once the pop has found the queue empty. The destructor finishes the queue, so that a
-        pop still waiting returns, then waits for the pop to return.
+        The constructor returns once the pop has found the queue empty. The
+        destructor finishes the queue, so that a pop still waiting returns,
+        then waits for the pop to return.
      */
     class waiting_pop
     {
@@ -340,7 +345,8 @@ namespace sequoia::testing
 
   void threading_models_test::test_try_lock_successes()
   {
-    // std::mutex::try_lock may fail spuriously, so each try-pop and try-push below is repeated until it succeeds
+    // std::mutex::try_lock may fail spuriously, so each try-pop and try-push
+    // below is repeated until it succeeds
     task_queue<int> q{};
 
     {
@@ -363,8 +369,9 @@ namespace sequoia::testing
       auto tryPushedFuture{tryPushedTask.get_future()};
       while(!q.push(std::move(tryPushedTask), std::try_to_lock)) {}
 
-      // Finishing the queue turns a missing task into an exception, not a hang. A pop on a finished, empty queue
-      // returns an empty task, and invoking that task throws.
+      // Finishing the queue turns a missing task into an exception, not a
+      // hang. A pop on a finished, empty queue returns an empty task, and
+      // invoking that task throws.
       q.finish();
 
       q.pop()();
@@ -391,8 +398,9 @@ namespace sequoia::testing
 
     q.push(std::move(refusedTask));
 
-    // Finishing the queue turns a missing task into an exception, not a hang. A pop on a finished, empty queue
-    // returns an empty task, and invoking that task throws.
+    // Finishing the queue turns a missing task into an exception, not a hang.
+    // A pop on a finished, empty queue returns an empty task, and invoking
+    // that task throws.
     q.finish();
 
     q.pop()();
