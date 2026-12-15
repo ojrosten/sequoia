@@ -310,7 +310,7 @@ namespace sequoia::testing
       [[nodiscard]]
       int_task wait_for_task(const std::chrono::seconds deadline)
       {
-        return is_ready_within(m_Pop, deadline) ? m_Pop.get() : int_task{};
+        return try_wait_for_result(m_Pop, deadline) ? m_Pop.get() : int_task{};
       }
     private:
       wait_signalling_task_queue m_Queue{};
@@ -600,7 +600,7 @@ namespace sequoia::testing
     // task has destroyed it; the count of runs tells the two apart
     auto pushedTaskFinishes{
       [&pool, &runCount]() {
-        return is_ready_within(pool.push([&runCount](){ return ++runCount; }), deadline_for_a_hang);
+        return try_wait_for_result(pool.push([&runCount](){ return ++runCount; }), deadline_for_a_hang);
       }
     };
 
@@ -815,7 +815,7 @@ namespace sequoia::testing
     check_exception_thrown<std::logic_error>(
       std::format("A task's call of join on its own pool with {} throws", poolKind),
       [&ownJoinFuture]() {
-        if(is_ready_within(ownJoinFuture, deadline_for_a_hang))
+        if(try_wait_for_result(ownJoinFuture, deadline_for_a_hang))
           std::ignore = ownJoinFuture.get();
       }
     );
@@ -824,7 +824,7 @@ namespace sequoia::testing
 
     check(equality,
           std::format("A task's call of join on another pool with {} returns", poolKind),
-          is_ready_within(otherJoinFuture, deadline_for_a_hang) ? otherJoinFuture.get() : 0uz,
+          try_wait_for_result(otherJoinFuture, deadline_for_a_hang) ? otherJoinFuture.get() : 0uz,
           1uz);
   }
 

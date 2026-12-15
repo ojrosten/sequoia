@@ -21,13 +21,14 @@ namespace sequoia::testing
    */
   inline constexpr std::chrono::seconds deadline_for_a_hang{5};
 
-  /** \brief Returns whether `f` is valid and its shared state becomes ready
-             within `deadline`.
+  /** \brief Waits at most `deadline` for `f`'s result, and returns whether
+             `f` is valid and its `get` then waits on no other thread: its
+             result is ready, or its function is deferred.
    */
   template<class T>
   [[nodiscard]]
-  bool is_ready_within(const std::future<T>& f, const std::chrono::seconds deadline)
+  bool try_wait_for_result(const std::future<T>& f, const std::chrono::seconds deadline)
   {
-    return f.valid() && (f.wait_for(deadline) == std::future_status::ready);
+    return f.valid() && (f.wait_for(deadline) != std::future_status::timeout);
   }
 }

@@ -111,7 +111,7 @@ namespace sequoia::testing
 
       static return_type get_within_deadline(std::future<return_type>& f)
       {
-        if(!is_ready_within(f, deadline_for_a_hang))
+        if(!try_wait_for_result(f, deadline_for_a_hang))
           throw std::runtime_error{"A waiting task's future is not ready within the hang deadline"};
 
         return f.get();
