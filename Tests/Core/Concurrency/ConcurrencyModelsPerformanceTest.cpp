@@ -12,10 +12,12 @@
 #include <algorithm>
 #include <chrono>
 #include <concepts>
+#include <cstddef>
 #include <functional>
 #include <future>
 #include <ranges>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace sequoia::testing
@@ -98,7 +100,7 @@ namespace sequoia::testing
       std::vector<std::future<return_type>> push_tasks()
       {
         // An algorithm, not a view, since a push does not model
-        // std::regular_invocable, as views::transform requires
+        // std::regular_invocable, as std::views::transform requires
         std::vector<std::future<return_type>> futures(m_NumTasks);
         std::ranges::generate(futures, [this](){ return m_Model.push(m_Task); });
         return futures;
@@ -140,8 +142,6 @@ namespace sequoia::testing
       {
         serial<R> model{};
 
-        // An algorithm, not a view, since a push does not model
-        // std::regular_invocable, as views::transform requires
         std::vector<R> results(m_NumTasks);
         std::ranges::generate(results, [&model, this](){ return model.push(m_Task); });
         return results;
