@@ -331,13 +331,16 @@ namespace sequoia::testing
       auto tryPush{[&q, &tryPushedTask](){ return q.push(std::move(tryPushedTask), std::try_to_lock); }};
       if(check("A try-push succeeds before the deadline", repeat_until_success(tryPush, hang_deadline)))
       {
-        // Finishing the queue turns a missing task into an exception, not a
-        // hang. A pop on a finished, empty queue returns an empty task, and
-        // invoking that task throws.
+        // Finishing the queue makes a pop return an empty task where the
+        // queue holds none, so that a lost task fails a check instead of
+        // hanging the test
         q.finish();
 
-        q.pop()();
-        check(equality, "A successful try-push queues its task", tryPushedFuture.get(), 2);
+        if(auto poppedTask{q.pop()}; check("The queue yields the try-pushed task", poppedTask.valid()))
+        {
+          poppedTask();
+          check(equality, "A successful try-push queues its task", tryPushedFuture.get(), 2);
+        }
       }
     }
   }
@@ -361,16 +364,20 @@ namespace sequoia::testing
 
     q.push(std::move(refusedTask));
 
-    // Finishing the queue turns a missing task into an exception, not a hang.
-    // A pop on a finished, empty queue returns an empty task, and invoking
-    // that task throws.
+    // Finishing the queue makes a pop return an empty task where the queue
+    // holds none, so that a lost task fails a check instead of hanging
+    // the test
     q.finish();
 
-    q.pop()();
-    q.pop()();
-
-    check(equality, "The stalled push queues its task", stalledFuture.get(), 1);
-    check(equality, "The refused task runs once pushed again", refusedFuture.get(), 2);
+    auto firstPopped{q.pop()}, secondPopped{q.pop()};
+    if(check("The queue yields both the stalled task and the refused task, pushed again",
+             firstPopped.valid() && secondPopped.valid()))
+    {
+      firstPopped();
+      secondPopped();
+      check(equality, "The stalled push queues its task", stalledFuture.get(), 1);
+      check(equality, "The refused task runs once pushed again", refusedFuture.get(), 2);
+    }
   }
 
   void threading_models_test::test_pushes_wake_a_waiting_pop()
