@@ -307,8 +307,6 @@ namespace sequoia::testing
 
   void threading_models_test::test_try_lock_successes()
   {
-    // std::mutex::try_lock may fail spuriously, so each try-pop and try-push
-    // below is repeated until it succeeds
     {
       task_queue<int> q{};
       int_task queuedTask{[](){ return 1; }};
@@ -403,7 +401,6 @@ namespace sequoia::testing
       int_task tryPushedTask{[](){ return 2; }};
       auto tryPushedFuture{tryPushedTask.get_future()};
 
-      // The try-push fails until the pop waits, and may also fail spuriously
       auto tryPush{
         [&waitingPop, &tryPushedTask](){
           return waitingPop.queue().push(std::move(tryPushedTask), std::try_to_lock);
@@ -431,8 +428,6 @@ namespace sequoia::testing
     check_exception_thrown<std::logic_error>("A push to a finished queue throws",
                                              [&q](){ q.push(int_task{[](){ return 1; }}); });
 
-    // std::mutex::try_lock may fail spuriously, so the try-push is repeated
-    // until it takes the mutex
     auto tryPush{[&q](){ return q.push(int_task{[](){ return 2; }}, std::try_to_lock); }};
     auto tryPushUntilLocked{[&tryPush](){ std::ignore = repeat_until_success(tryPush, hang_deadline); }};
     check_exception_thrown<std::logic_error>("A try-push to a finished queue throws once it takes the mutex",
