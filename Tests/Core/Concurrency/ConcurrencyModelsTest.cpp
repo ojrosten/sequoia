@@ -122,6 +122,23 @@ namespace sequoia::testing
       }
     }
 
+    /** \brief Counts down a `std::latch` once, when destroyed. */
+    class [[nodiscard]] scoped_count_down
+    {
+    public:
+      explicit scoped_count_down(std::latch& latch)
+        : m_Latch{latch}
+      {}
+
+      scoped_count_down(const scoped_count_down&) = delete;
+
+      scoped_count_down& operator=(const scoped_count_down&) = delete;
+
+      ~scoped_count_down() { m_Latch.count_down(); }
+    private:
+      std::latch& m_Latch;
+    };
+
     /** \brief Finishes `q`, then pops each task that `q` holds, and returns the
                tasks in the order that the pops yielded them.
      */
@@ -603,7 +620,7 @@ namespace sequoia::testing
     std::stop_source pushingStopSource{};
     std::binary_semaphore everyPusherRefused{0};
     ThreadPool pool{numThreads};
-    std::latch firstPushesAccepted{numPushers};
+    std::latch firstPushesMade{numPushers};
 
     // A task pushed first holds one of the pool's threads until every pusher
     // has been refused or the deadline has passed; `join` waits for the task.
@@ -622,18 +639,24 @@ namespace sequoia::testing
     // passed. A pusher stopped by the return of `join` then pushes once more,
     // and every correct pool refuses that push.
     auto pushUntilRefused{
-      [&pool, &runCount, &refusalCount, &everyPusherRefused, &pushingStopSource, &firstPushesAccepted]() {
+      [&pool, &runCount, &refusalCount, &everyPusherRefused, &pushingStopSource, &firstPushesMade]() {
         std::size_t accepted{};
         auto pushOne{
-          [&pool, &runCount, &firstPushesAccepted, &accepted]() {
+          [&pool, &runCount, &accepted]() {
             std::ignore = pool.push([&runCount](){ return ++runCount; });
-            if(++accepted == 1)
-              firstPushesAccepted.count_down();
+            ++accepted;
           }
         };
 
         try
         {
+          {
+            // The guard counts the latch down even where the first push
+            // throws, so that the main thread's wait for the latch ends
+            const scoped_count_down firstPushMade{firstPushesMade};
+            pushOne();
+          }
+
           // A pool that never refuses would otherwise queue tasks as fast as
           // the pushers make them, until the task's deadline passes
           call_until_stop_requested(pushOne, pushingStopSource.get_token(), numPushesUnthrottled);
@@ -652,7 +675,9 @@ namespace sequoia::testing
 
     auto acceptedCounts{call_concurrently(numPushers, pushUntilRefused)};
 
-    firstPushesAccepted.wait();
+    // Each pusher has made its first push before `join` begins, so that the
+    // pushes overlap `join`
+    firstPushesMade.wait();
     pool.join();
     pushingStopSource.request_stop();
 
