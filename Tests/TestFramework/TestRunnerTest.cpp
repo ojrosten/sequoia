@@ -17,7 +17,9 @@
 #include "sequoia/Runtime/ShellCommands.hpp"
 
 #include <algorithm>
+#include <optional>
 #include <stdexcept>
+#include <string>
 #include <tuple>
 
 namespace sequoia::testing
@@ -2975,7 +2977,7 @@ namespace sequoia::testing
     remover.join();
 
     const auto refusalMessage{
-      [&remover, &materials]() -> std::string {
+      [&remover, &materials]() -> std::optional<std::string> {
         try
         {
           std::ignore = remover.enqueue_removal(materials.discarded_materials_root());
@@ -2985,7 +2987,7 @@ namespace sequoia::testing
           return e.what();
         }
 
-        return {};
+        return std::nullopt;
       }()
     };
 
@@ -2995,10 +2997,10 @@ namespace sequoia::testing
           summary.critical_failures(),
           1uz);
 
-    if(check("The joined remover refuses a removal", !refusalMessage.empty()))
+    if(check("The joined remover refuses a removal", refusalMessage.has_value()))
     {
       check("The critical failure is the joined remover's refusal",
-            summary.failure_messages().contains(refusalMessage));
+            summary.failure_messages().contains(*refusalMessage));
     }
   }
 
