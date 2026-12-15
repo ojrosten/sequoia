@@ -185,6 +185,13 @@ namespace sequoia::testing
 
     template<class ThreadModel>
     using wait_and_return_task_with_baseline = waiting_task_with_baseline<wait_and_return, ThreadModel>;
+
+    /** The checks predict these speed-ups where two threads run the waiting
+        tasks, and where four do. The comment above test_waiting_task gives
+        the reasons for their bounds.
+     */
+    const relative_performance_parameters two_thread_speedup{.prediction{.lower{1.8}, .upper{2.1}}},
+                                          four_thread_speedup{.prediction{.lower{3.5}, .upper{4.1}}};
   }
 
   [[nodiscard]]
@@ -242,15 +249,15 @@ namespace sequoia::testing
       check_relative_performance("Two waiting tasks on a 2-thread pool with a queue for each thread, "
                                  "against the serial model",
                                  perThreadQueueTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{1.8}, .upper{2.1}}});
+                                 two_thread_speedup);
       check_relative_performance("Two waiting tasks on a 2-thread pool with a shared queue, "
                                  "against the serial model",
                                  sharedQueueTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{1.8}, .upper{2.1}}});
+                                 two_thread_speedup);
       check_relative_performance("Two waiting tasks on the asynchronous model, "
                                  "against the serial model",
                                  asyncTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{1.8}, .upper{2.1}}});
+                                 two_thread_speedup);
     }
 
     {
@@ -261,11 +268,11 @@ namespace sequoia::testing
       check_relative_performance("Four waiting tasks on a 2-thread pool with a queue for each thread, "
                                  "against the serial model",
                                  perThreadQueueTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{1.8}, .upper{2.1}}});
+                                 two_thread_speedup);
       check_relative_performance("Four waiting tasks on a 2-thread pool with a shared queue, "
                                  "against the serial model",
                                  sharedQueueTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{1.8}, .upper{2.1}}});
+                                 two_thread_speedup);
     }
 
     {
@@ -276,11 +283,11 @@ namespace sequoia::testing
       check_relative_performance("Four waiting tasks on a 4-thread pool with a queue for each thread, "
                                  "against the serial model",
                                  perThreadQueueTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{3.5}, .upper{4.1}}});
+                                 four_thread_speedup);
       check_relative_performance("Four waiting tasks on a 4-thread pool with a shared queue, "
                                  "against the serial model",
                                  sharedQueueTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{3.5}, .upper{4.1}}});
+                                 four_thread_speedup);
     }
   }
 
@@ -297,15 +304,15 @@ namespace sequoia::testing
       check_relative_performance("Two waiting tasks returning a value on a 2-thread pool with a queue for each thread, "
                                  "against the serial model",
                                  perThreadQueueTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{1.8}, .upper{2.1}}});
+                                 two_thread_speedup);
       check_relative_performance("Two waiting tasks returning a value on a 2-thread pool with a shared queue, "
                                  "against the serial model",
                                  sharedQueueTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{1.8}, .upper{2.1}}});
+                                 two_thread_speedup);
       check_relative_performance("Two waiting tasks returning a value on the asynchronous model, "
                                  "against the serial model",
                                  asyncTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{1.8}, .upper{2.1}}});
+                                 two_thread_speedup);
     }
   }
 }
