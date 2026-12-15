@@ -113,11 +113,14 @@ namespace sequoia::testing
     void call_until_stop_requested(Fn fn, const std::stop_token stopToken, const std::size_t numUnthrottledCalls)
       requires std::invocable<Fn&>
     {
-      std::size_t callCount{};
-      while(!stopToken.stop_requested())
+      for(auto callIndex : std::views::iota(0uz))
       {
+        if(stopToken.stop_requested())
+          return;
+
         fn();
-        if(++callCount > numUnthrottledCalls)
+
+        if(callIndex >= numUnthrottledCalls)
           std::this_thread::sleep_for(std::chrono::milliseconds{1});
       }
     }
