@@ -40,15 +40,33 @@ namespace sequoia::testing
     using int_task = std::packaged_task<int()>;
 
     /** \brief Returns the sum of the futures' values; a future whose value
-               is not ready by `deadline_for_a_hang` adds nothing.
+               is not ready by `deadline_for_a_hang`, or whose task was
+               destroyed unrun, adds nothing.
      */
     [[nodiscard]]
     std::size_t sum_results(std::vector<std::future<std::size_t>> futures)
     {
-      auto addResult{
-        [](std::size_t sum, std::future<std::size_t>& f){
-          return sum + (try_wait_for_result(f, deadline_for_a_hang) ? f.get() : 0uz);
+      auto resultOrZero{
+        [](std::future<std::size_t>& f) -> std::size_t {
+          if(!try_wait_for_result(f, deadline_for_a_hang))
+            return 0;
+
+          try
+          {
+            return f.get();
+          }
+          catch(const std::future_error& e)
+          {
+            if(e.code() != std::future_errc::broken_promise)
+              throw;
+
+            return 0;
+          }
         }
+      };
+
+      auto addResult{
+        [&resultOrZero](std::size_t sum, std::future<std::size_t>& f){ return sum + resultOrZero(f); }
       };
       return std::ranges::fold_left(futures, 0uz, addResult);
     }
@@ -104,18 +122,22 @@ namespace sequoia::testing
       return repeat_until_success([&latch](){ return latch.try_wait(); }, deadline);
     }
 
-    /** \brief Calls `attempt` until either a call returns `false` or `n` calls
-               have been made.
+    /** \brief Returns the number of calls of `attempt` that return `true`
+               before the first that returns `false`, calling `attempt` at
+               most `n` times.
      */
     template<class Attempt>
-    void repeat_while_successful(Attempt attempt, const std::size_t n)
+    [[nodiscard]]
+    std::size_t repeat_while_successful(Attempt attempt, const std::size_t n)
       requires invocable_r<Attempt&, bool>
     {
-      for([[maybe_unused]] const auto i : std::views::iota(0uz, n))
+      for(const auto i : std::views::iota(0uz, n))
       {
         if(!attempt())
-          return;
+          return i;
       }
+
+      return n;
     }
 
     /** \brief Calls `fn` until either a stop is requested of `stopToken` or
@@ -596,29 +618,31 @@ namespace sequoia::testing
     // that every other thread of the pool waits for a task. With a queue for
     // each thread, the pool assigns the pushes to each queue in turn, a choice
     // that its contract leaves open, and so the pushes reach every queue. The
-    // wait for a task left unrun reaches the deadline; the pool's destructor
-    // then runs that task, and the test ends.
+    // wait for a task left queued and unrun reaches the deadline; the pool's
+    // destructor then runs that task, and the test ends.
 
     std::atomic<std::size_t> runCount{};
     ThreadPool pool{numThreads};
 
-    // A future is ready once its task has run, or once a pool that drops the
-    // task has destroyed it; the count of runs tells the two apart
-    auto pushedTaskFinishes{
+    auto pushAndAwaitResult{
       [&pool, &runCount]() {
         return try_wait_for_result(pool.push([&runCount](){ return ++runCount; }), deadline_for_a_hang);
       }
     };
 
-    repeat_while_successful(pushedTaskFinishes, numPushes);
+    const auto numReadyFutures{repeat_while_successful(pushAndAwaitResult, numPushes)};
 
+    // A future is ready once its task has run, or once a pool that drops the
+    // task has destroyed it; the count of runs tells the two apart. The check
+    // obtains the number of futures ready by the deadline, paired with the
+    // count of runs.
     check(equality,
           std::format("Each of {} tasks pushed one at a time to a {}-thread pool with {} runs with no call of join",
                       numPushes,
                       numThreads,
                       poolKind),
-          runCount.load(),
-          numPushes);
+          std::pair{numReadyFutures, runCount.load()},
+          std::pair{numPushes, numPushes});
   }
 
   template<class ThreadPool>
