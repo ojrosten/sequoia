@@ -18,6 +18,7 @@
 #include <iterator>
 #include <latch>
 #include <queue>
+#include <ranges>
 #include <semaphore>
 #include <stdexcept>
 #include <thread>
@@ -517,7 +518,7 @@ namespace sequoia::testing
   template<class ThreadPool>
   void threading_models_test::test_each_task_runs_without_join(std::string_view poolKind)
   {
-    constexpr int numThreads{2}, numPushes{100};
+    constexpr std::size_t numThreads{2}, numPushes{100};
 
     // The test pushes each task only once the task before it has finished, so
     // that every other thread of the pool waits for a task; with a queue for
@@ -525,21 +526,21 @@ namespace sequoia::testing
     // task left unrun reaches the deadline; the pool's destructor then runs
     // that task, and the test ends.
 
-    std::atomic<int> runCount{};
+    std::atomic<std::size_t> runCount{};
     ThreadPool pool{numThreads};
 
     // A future is ready once its task has run, or once a pool that drops the
     // task has destroyed it; the count of runs tells the two apart
     auto pushedTaskFinishes{
       [&pool, &runCount]() {
-        return pool.push([&runCount](){ return ++runCount; }).wait_for(hang_deadline) == std::future_status::ready;
+        return pool.push([&runCount](){ ++runCount; return 0; }).wait_for(hang_deadline) == std::future_status::ready;
       }
     };
 
-    int pushes{};
-    while((pushes < numPushes) && pushedTaskFinishes())
+    for(auto _ : std::views::iota(0uz, numPushes))
     {
-      ++pushes;
+      if(!pushedTaskFinishes())
+        break;
     }
 
     check(equality,
