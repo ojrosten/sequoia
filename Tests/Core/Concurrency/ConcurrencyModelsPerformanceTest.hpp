@@ -24,7 +24,7 @@ namespace sequoia::testing
     void run_tests();
   private:
 
-    void test_waiting_task(const std::chrono::milliseconds millisecs);
-    void test_waiting_task_return(const std::chrono::milliseconds millisecs);
+    void test_waiting_task(std::chrono::milliseconds millisecs);
+    void test_waiting_task_return(std::chrono::milliseconds millisecs);
   };
 }

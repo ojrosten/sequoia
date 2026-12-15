@@ -10,9 +10,13 @@
 #include "sequoia/PlatformSpecific/Helpers.hpp"
 
 #include <algorithm>
+#include <chrono>
+#include <concepts>
 #include <functional>
-#include <iterator>
+#include <future>
 #include <ranges>
+#include <type_traits>
+#include <vector>
 
 namespace sequoia::testing
 {
@@ -76,14 +80,12 @@ namespace sequoia::testing
       std::vector<return_type> operator()()
         requires (!std::is_void_v<return_type>)
       {
-        auto futures{push_tasks()};
-        auto resultOf{[](std::future<return_type>& f){ return f.get(); }};
-
-        // An algorithm, not a view, since std::future::get consumes the
-        // future's state
         std::vector<return_type> results{};
         results.reserve(m_NumTasks);
-        std::ranges::transform(futures, std::back_inserter(results), resultOf);
+        for(auto& f : push_tasks())
+        {
+          results.push_back(f.get());
+        }
 
         return results;
       }
@@ -95,7 +97,8 @@ namespace sequoia::testing
       [[nodiscard]]
       std::vector<std::future<return_type>> push_tasks()
       {
-        // An algorithm, not a view, since each push has effects
+        // An algorithm, not a view, since a push does not model
+        // std::regular_invocable, as views::transform requires
         std::vector<std::future<return_type>> futures(m_NumTasks);
         std::ranges::generate(futures, [this](){ return m_Model.push(m_Task); });
         return futures;
@@ -137,7 +140,8 @@ namespace sequoia::testing
       {
         serial<R> model{};
 
-        // An algorithm, not a view, since each push has effects
+        // An algorithm, not a view, since a push does not model
+        // std::regular_invocable, as views::transform requires
         std::vector<R> results(m_NumTasks);
         std::ranges::generate(results, [&model, this](){ return model.push(m_Task); });
         return results;
@@ -290,15 +294,15 @@ namespace sequoia::testing
       wait_and_return_task_with_baseline<serial<int>>                      nullThreadTask{2u, millisecs};
       wait_and_return_task_with_baseline<asynchronous<int>>                asyncTask{2u, millisecs};
 
-      check_relative_performance("Two waiting tasks on a 2-thread pool with a queue for each thread, "
+      check_relative_performance("Two waiting tasks returning a value on a 2-thread pool with a queue for each thread, "
                                  "against the serial model",
                                  perThreadQueueTask.by_reference(), nullThreadTask.by_reference(),
                                  {.prediction{.lower{1.8}, .upper{2.1}}});
-      check_relative_performance("Two waiting tasks on a 2-thread pool with a shared queue, "
+      check_relative_performance("Two waiting tasks returning a value on a 2-thread pool with a shared queue, "
                                  "against the serial model",
                                  sharedQueueTask.by_reference(), nullThreadTask.by_reference(),
                                  {.prediction{.lower{1.8}, .upper{2.1}}});
-      check_relative_performance("Two waiting tasks on the asynchronous model, "
+      check_relative_performance("Two waiting tasks returning a value on the asynchronous model, "
                                  "against the serial model",
                                  asyncTask.by_reference(), nullThreadTask.by_reference(),
                                  {.prediction{.lower{1.8}, .upper{2.1}}});
