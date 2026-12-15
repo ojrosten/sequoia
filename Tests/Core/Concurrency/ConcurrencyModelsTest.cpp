@@ -696,6 +696,11 @@ namespace sequoia::testing
 
     check_exception_thrown<refused_push>(std::format("A push after join to a pool with {} throws", poolKind),
                                          [&pool](){ return pool.push([](){ return 1uz; }); });
+
+    check_exception_thrown<refused_push>(
+      std::format("A push of a function and its arguments after join to a pool with {} throws", poolKind),
+      [&pool](){ return pool.push([](std::size_t i){ return i; }, 1uz); }
+    );
   }
 
   template<class ThreadPool>
