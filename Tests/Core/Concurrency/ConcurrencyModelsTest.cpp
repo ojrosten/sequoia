@@ -37,9 +37,10 @@ namespace sequoia::testing
 
     /** \brief Waits for each future, and returns the sum of their values. */
     [[nodiscard]]
-    int sum_results(std::vector<std::future<int>> futures)
+    std::size_t sum_results(std::vector<std::future<std::size_t>> futures)
     {
-      return std::ranges::fold_left(futures, 0, [](int sum, std::future<int>& f){ return sum + f.get(); });
+      auto addResult{[](std::size_t sum, std::future<std::size_t>& f){ return sum + f.get(); }};
+      return std::ranges::fold_left(futures, 0uz, addResult);
     }
 
     /** \brief Calls `fn` `n` times, and returns the results. */
@@ -457,8 +458,8 @@ namespace sequoia::testing
     using enum task_queue_arrangement;
 
     test_thread_pools_refuse_zero_threads();
-    test_pool_kind<thread_pool<int, one_per_thread>>("a queue for each thread");
-    test_pool_kind<thread_pool<int, shared>>("a shared queue");
+    test_pool_kind<thread_pool<std::size_t, one_per_thread>>("a queue for each thread");
+    test_pool_kind<thread_pool<std::size_t, shared>>("a shared queue");
   }
 
   template<class ThreadPool>
@@ -488,14 +489,14 @@ namespace sequoia::testing
   template<class ThreadPool>
   void threading_models_test::test_every_task_pushed_from_several_threads_runs(std::string_view poolKind)
   {
-    constexpr int numPushers{4}, pushesPerPusher{100}, numThreads{2};
+    constexpr std::size_t numPushers{4}, pushesPerPusher{100}, numThreads{2};
 
     ThreadPool pool{numThreads};
     std::latch startingGate{numPushers};
 
     auto pushAndSum{
       [&pool, &startingGate](){
-        auto pushTask{[&pool](){ return pool.push([](){ return 1; }); }};
+        auto pushTask{[&pool](){ return pool.push([](){ return 1uz; }); }};
         startingGate.arrive_and_wait();
         return sum_results(call_repeatedly(pushesPerPusher, pushTask));
       }
@@ -533,7 +534,7 @@ namespace sequoia::testing
     // task has destroyed it; the count of runs tells the two apart
     auto pushedTaskFinishes{
       [&pool, &runCount]() {
-        return pool.push([&runCount](){ ++runCount; return 0; }).wait_for(hang_deadline) == std::future_status::ready;
+        return pool.push([&runCount](){ return ++runCount; }).wait_for(hang_deadline) == std::future_status::ready;
       }
     };
 
@@ -555,7 +556,7 @@ namespace sequoia::testing
   template<class ThreadPool>
   void threading_models_test::test_every_push_during_join_runs_or_throws(std::string_view poolKind)
   {
-    constexpr int numPushers{2}, numThreads{2}, numPushesUnthrottled{1000};
+    constexpr std::size_t numPushers{2}, numThreads{2}, numPushesUnthrottled{1000};
 
     // The task's deadline, counted from when a thread of the pool takes the
     // task, is far beyond the time that the test takes to start the pushers
@@ -565,7 +566,7 @@ namespace sequoia::testing
     // reaches it on every run.
     constexpr std::chrono::seconds deadline{2};
 
-    std::atomic<int> runCount{},
+    std::atomic<std::size_t> runCount{},
                      refusalCount{};
     std::atomic<bool> joinHasReturned{};
     std::promise<void> everyPusherRefused{};
@@ -590,7 +591,7 @@ namespace sequoia::testing
     // and every correct pool refuses that push.
     auto pushUntilRefused{
       [&pool, &runCount, &refusalCount, &everyPusherRefused, &joinHasReturned, &firstPushesAccepted]() {
-        int accepted{};
+        std::size_t accepted{};
         auto pushOne{
           [&pool, &runCount, &firstPushesAccepted, &accepted]() {
             std::ignore = pool.push([&runCount](){ return ++runCount; });
@@ -670,14 +671,14 @@ namespace sequoia::testing
     pool.join();
 
     check_exception_thrown<std::logic_error>(std::format("A push after join to a pool with {} throws", poolKind),
-                                             [&pool](){ return pool.push([](){ return 1; }); });
+                                             [&pool](){ return pool.push([](){ return 1uz; }); });
   }
 
   template<class ThreadPool>
   void threading_models_test::test_a_second_join_returns(std::string_view poolKind)
   {
     ThreadPool pool{2u};
-    auto result{pool.push([](){ return 1; })};
+    auto result{pool.push([](){ return 1uz; })};
     pool.join();
     pool.join();
 
@@ -685,15 +686,15 @@ namespace sequoia::testing
           std::format("A second join of a pool with {} returns, and the task pushed before the first yields its result",
                       poolKind),
           result.get(),
-          1);
+          1uz);
   }
 
   template<class ThreadPool>
   void threading_models_test::test_concurrent_joins_each_wait_for_every_task(std::string_view poolKind)
   {
-    constexpr int numJoiners{2}, numThreads{2}, numTasks{numThreads};
+    constexpr std::size_t numJoiners{2}, numThreads{2}, numTasks{numThreads};
 
-    std::atomic<int> runCount{};
+    std::atomic<std::size_t> runCount{};
     std::latch joinersReady{numJoiners};
     ThreadPool pool{numThreads};
 
@@ -734,7 +735,7 @@ namespace sequoia::testing
   void threading_models_test::test_a_task_joins_another_pool_but_not_its_own(std::string_view poolKind)
   {
     ThreadPool pool{2u}, otherPool{2u};
-    auto ownJoinFuture{pool.push([&pool](){ pool.join(); return 1; })};
+    auto ownJoinFuture{pool.push([&pool](){ pool.join(); return 1uz; })};
 
     check_exception_thrown<std::logic_error>(
       std::format("A task's call of join on its own pool with {} throws", poolKind),
@@ -744,20 +745,20 @@ namespace sequoia::testing
       }
     );
 
-    auto otherJoinFuture{pool.push([&otherPool](){ otherPool.join(); return 1; })};
+    auto otherJoinFuture{pool.push([&otherPool](){ otherPool.join(); return 1uz; })};
 
     check(equality,
           std::format("A task's call of join on another pool with {} returns", poolKind),
-          otherJoinFuture.wait_for(hang_deadline) == std::future_status::ready ? otherJoinFuture.get() : 0,
-          1);
+          otherJoinFuture.wait_for(hang_deadline) == std::future_status::ready ? otherJoinFuture.get() : 0uz,
+          1uz);
   }
 
   template<class ThreadPool>
   void threading_models_test::test_the_destructor_waits_for_every_task(std::string_view poolKind)
   {
-    constexpr int numThreads{2}, numTasks{4};
+    constexpr std::size_t numThreads{2}, numTasks{4};
 
-    std::atomic<int> runCount{};
+    std::atomic<std::size_t> runCount{};
 
     {
       std::latch tasksMayRun{1};
