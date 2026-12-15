@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <format>
 #include <future>
+#include <iterator>
 #include <latch>
 #include <queue>
 #include <semaphore>
@@ -84,6 +85,24 @@ namespace sequoia::testing
       }
 
       return true;
+    }
+
+    /** \brief Finishes `q`, then pops each task that `q` holds, and returns the
+               tasks in the order that the pops yielded them.
+     */
+    template<class TaskQueue>
+    [[nodiscard]]
+    std::vector<typename TaskQueue::task_type> finish_then_pop_each(TaskQueue& q)
+    {
+      q.finish();
+
+      std::vector<typename TaskQueue::task_type> tasks{};
+      for(auto task{q.pop()}; task.valid(); task = q.pop())
+      {
+        tasks.push_back(std::move(task));
+      }
+
+      return tasks;
     }
 
     /** \brief A queue whose first push stalls until `release_stall` is called.
@@ -278,20 +297,25 @@ namespace sequoia::testing
       q.push(task_t{[&runOrder](){ runOrder.push_back(1); }});
       q.push(task_t{[&runOrder](){ runOrder.push_back(2); }});
 
-      q.pop()();
-      q.pop()();
+      for(auto& task : finish_then_pop_each(q))
+      {
+        task();
+      }
+
       check(equality, "Pops yield tasks with no result in the order pushed", runOrder, std::vector{1, 2});
     }
 
     {
-      auto resultOf{[](int_task task){ auto future{task.get_future()}; task(); return future.get(); }};
+      auto resultOf{[](int_task& task){ auto future{task.get_future()}; task(); return future.get(); }};
 
       task_queue<int> q{};
       q.push(int_task{[](){ return 1; }});
       q.push(int_task{[](){ return 2; }});
 
-      check(equality, "The first pop yields the first task pushed", resultOf(q.pop()), 1);
-      check(equality, "The second pop yields the second task pushed", resultOf(q.pop()), 2);
+      auto poppedTasks{finish_then_pop_each(q)};
+      std::vector<int> results{};
+      std::ranges::transform(poppedTasks, std::back_inserter(results), resultOf);
+      check(equality, "Pops yield tasks with a result in the order pushed", results, std::vector{1, 2});
     }
   }
 
@@ -329,14 +353,10 @@ namespace sequoia::testing
       auto tryPush{[&q, &tryPushedTask](){ return q.push(std::move(tryPushedTask), std::try_to_lock); }};
       if(check("A try-push succeeds before the deadline", repeat_until_success(tryPush, hang_deadline)))
       {
-        // Finishing the queue makes a pop return an empty task where the
-        // queue holds none, so that a lost task fails a check instead of
-        // hanging the test
-        q.finish();
-
-        if(auto poppedTask{q.pop()}; check("The queue yields the try-pushed task", poppedTask.valid()))
+        auto poppedTasks{finish_then_pop_each(q)};
+        if(check(equality, "The queue yields the try-pushed task alone", poppedTasks.size(), 1uz))
         {
-          poppedTask();
+          poppedTasks.front()();
           check(equality, "A successful try-push queues its task", tryPushedFuture.get(), 2);
         }
       }
@@ -362,17 +382,14 @@ namespace sequoia::testing
 
     q.push(std::move(refusedTask));
 
-    // Finishing the queue makes a pop return an empty task where the queue
-    // holds none, so that a lost task fails a check instead of hanging
-    // the test
-    q.finish();
-
-    auto firstPopped{q.pop()}, secondPopped{q.pop()};
-    if(check("The queue yields both the stalled task and the refused task, pushed again",
-             firstPopped.valid() && secondPopped.valid()))
+    auto poppedTasks{finish_then_pop_each(q)};
+    if(check(equality, "The queue yields the stalled task and the refused task, pushed again", poppedTasks.size(), 2uz))
     {
-      firstPopped();
-      secondPopped();
+      for(auto& task : poppedTasks)
+      {
+        task();
+      }
+
       check(equality, "The stalled push queues its task", stalledFuture.get(), 1);
       check(equality, "The refused task runs once pushed again", refusedFuture.get(), 2);
     }
