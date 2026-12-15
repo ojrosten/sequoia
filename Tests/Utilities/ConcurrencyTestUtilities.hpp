@@ -8,7 +8,7 @@
 #pragma once
 
 /** \file
-    \brief Utilities for tests which wait on other threads.
+    \brief Utilities for bounding a test's waits.
 */
 
 #include <chrono>
@@ -16,8 +16,9 @@
 
 namespace sequoia::testing
 {
-  /** \brief A deadline far beyond any wait that the code under test ends,
-             such as a task's run, so that only a hang reaches it.
+  /** \brief A deadline meant to be far longer than any wait that the code
+             under test ends, such as a wait for a task to run or for a push
+             to wake a pop, so that only a hang reaches it.
    */
   inline constexpr std::chrono::seconds deadline_for_a_hang{5};
 
