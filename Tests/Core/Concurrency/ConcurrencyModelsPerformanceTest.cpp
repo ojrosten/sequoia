@@ -18,6 +18,7 @@
 #include <format>
 #include <functional>
 #include <future>
+#include <iterator>
 #include <ranges>
 #include <stdexcept>
 #include <string_view>
@@ -84,6 +85,7 @@ namespace sequoia::testing
         }
       }
 
+      [[nodiscard]]
       std::vector<return_type> operator()()
         requires (!std::is_void_v<return_type>)
       {
@@ -139,13 +141,16 @@ namespace sequoia::testing
         }
       }
 
+      [[nodiscard]]
       std::vector<R> operator()() const
         requires (!std::is_void_v<R>)
       {
         serial<R> model{};
 
-        std::vector<R> results(m_NumTasks);
-        std::ranges::generate(results, [&model, this](){ return model.push(m_Task); });
+        std::vector<R> results{};
+        results.reserve(m_NumTasks);
+        auto pushTask{[&model, this](){ return model.push(m_Task); }};
+        std::generate_n(std::back_inserter(results), m_NumTasks, pushTask);
         return results;
       }
     private:
