@@ -121,7 +121,7 @@ namespace sequoia::testing
   public:
     using future_type = std::future<std::optional<removal_failure>>;
 
-    /** \throws std::logic_error if `join` has returned */
+    /** \throws concurrency::refused_push if `join` has returned */
     [[nodiscard]]
     future_type enqueue_removal(std::filesystem::path discardedRoot);
 
@@ -154,9 +154,10 @@ namespace sequoia::testing
       -# Otherwise, a ready future holding the leftover's failure, if any.
 
       \throws std::logic_error if `materials` names no test
-      \throws std::logic_error if the temporary root was moved and `remover`
-               has joined, leaving the fresh temporary root prepared and the
-               moved root at `materials.discarded_materials_root()`
+      \throws concurrency::refused_push if the temporary root was moved and
+               `remover` has joined, leaving the fresh temporary root
+               prepared and the moved root at
+               `materials.discarded_materials_root()`
       \throws std::filesystem::filesystem_error if the temporary root cannot be
                removed in place; if the leftover could not be removed either,
                a `std::runtime_error` naming both

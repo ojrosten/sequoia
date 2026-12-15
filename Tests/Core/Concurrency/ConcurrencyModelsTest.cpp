@@ -476,12 +476,12 @@ namespace sequoia::testing
     task_queue<int> q{};
     q.finish();
 
-    check_exception_thrown<std::logic_error>("A push to a finished queue throws",
+    check_exception_thrown<refused_push>("A push to a finished queue throws",
                                              [&q](){ q.push(int_task{[](){ return 1; }}); });
 
     auto tryPush{[&q](){ return q.push(int_task{[](){ return 2; }}, std::try_to_lock); }};
     auto tryPushUntilLocked{[&tryPush](){ std::ignore = repeat_until_success(tryPush, hang_deadline); }};
-    check_exception_thrown<std::logic_error>("A try-push to a finished queue throws once it takes the mutex",
+    check_exception_thrown<refused_push>("A try-push to a finished queue throws once it takes the mutex",
                                              tryPushUntilLocked);
   }
 
@@ -639,7 +639,7 @@ namespace sequoia::testing
 
           pushOne();
         }
-        catch(const std::logic_error&)
+        catch(const refused_push&)
         {
           if(++refusalCount == numPushers)
             everyPusherRefused.release();
@@ -693,7 +693,7 @@ namespace sequoia::testing
     ThreadPool pool{2u};
     pool.join();
 
-    check_exception_thrown<std::logic_error>(std::format("A push after join to a pool with {} throws", poolKind),
+    check_exception_thrown<refused_push>(std::format("A push after join to a pool with {} throws", poolKind),
                                              [&pool](){ return pool.push([](){ return 1uz; }); });
   }
 

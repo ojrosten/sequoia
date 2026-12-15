@@ -36,6 +36,14 @@
 
 namespace sequoia::concurrency
 {
+  /** \brief Thrown by a push to a `task_queue` or a `thread_pool` that no
+             longer accepts tasks.
+   */
+  class refused_push : public std::logic_error
+  {
+  public:
+    using std::logic_error::logic_error;
+  };
 
   /** \brief A queue of tasks that several threads may use at once.
 
@@ -69,7 +77,7 @@ namespace sequoia::concurrency
       m_CV.notify_all();
     }
 
-    /** \throws std::logic_error if `finish` has been called */
+    /** \throws refused_push if `finish` has been called */
     void push(task_type&& task)
     {
       std::ignore = push_then_notify(std::unique_lock{m_Mutex}, std::move(task));
@@ -77,7 +85,7 @@ namespace sequoia::concurrency
 
     /** \returns whether the push took the queue's lock without waiting, and so
                  pushed `task`
-        \throws std::logic_error if `finish` has been called and the push took
+        \throws refused_push if `finish` has been called and the push took
                  the queue's lock
      */
     [[nodiscard]]
@@ -142,7 +150,7 @@ namespace sequoia::concurrency
         return false;
 
       if(m_Finished)
-        throw std::logic_error{"A task cannot be pushed to a finished task_queue"};
+        throw refused_push{"A task cannot be pushed to a finished task_queue"};
 
       m_Q.push(std::move(task));
       return true;
@@ -257,7 +265,7 @@ namespace sequoia::concurrency
     /** A push concurrent with `join` either is accepted or throws; which of
         the two is unspecified.
 
-        \throws std::logic_error if `join` has returned
+        \throws refused_push if `join` has returned
      */
     template<std::invocable Fn>
       requires std::is_convertible_v<std::invoke_result_t<Fn>, R> && std::move_constructible<Fn>

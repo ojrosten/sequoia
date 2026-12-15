@@ -2,7 +2,7 @@ Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 479
 A push to a finished queue throws
 
 Expected Exception Type:
-[std::logic_error]
+[sequoia::concurrency::refused_push]
 A task cannot be pushed to a finished task_queue
 
 =======================================
@@ -11,7 +11,7 @@ Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 484
 A try-push to a finished queue throws once it takes the mutex
 
 Expected Exception Type:
-[std::logic_error]
+[sequoia::concurrency::refused_push]
 A task cannot be pushed to a finished task_queue
 
 =======================================
@@ -38,7 +38,7 @@ Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 696
 A push after join to a pool with a queue for each thread throws
 
 Expected Exception Type:
-[std::logic_error]
+[sequoia::concurrency::refused_push]
 A task cannot be pushed to a finished task_queue
 
 =======================================
@@ -56,7 +56,7 @@ Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 696
 A push after join to a pool with a shared queue throws
 
 Expected Exception Type:
-[std::logic_error]
+[sequoia::concurrency::refused_push]
 A task cannot be pushed to a finished task_queue
 
 =======================================

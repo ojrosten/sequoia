@@ -2980,7 +2980,7 @@ namespace sequoia::testing
         {
           std::ignore = remover.enqueue_removal(materials.discarded_materials_root());
         }
-        catch(const std::logic_error& e)
+        catch(const concurrency::refused_push& e)
         {
           return e.what();
         }
