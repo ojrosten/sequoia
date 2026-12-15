@@ -107,7 +107,7 @@ namespace sequoia::testing
     void repeat_while_successful(Attempt attempt, const std::size_t n)
       requires invocable_r<Attempt&, bool>
     {
-      for(auto _ : std::views::iota(0uz, n))
+      for([[maybe_unused]] const auto i : std::views::iota(0uz, n))
       {
         if(!attempt())
           return;
