@@ -310,8 +310,9 @@ namespace sequoia::concurrency
      */
     void join()
     {
-      // The check precedes the lock, since a task that waited for the lock
-      // while another thread joins the pool would wait for its own thread.
+      // A call of `join` holds the lock until every thread of the pool has ended.
+      // So a task of the pool that waited for the lock would wait for its own
+      // thread to end, and the check precedes the lock.
       if(st_QueuesOfThisThread == &m_Queues)
         throw std::logic_error{"A task of a thread pool cannot join the pool"};
 
