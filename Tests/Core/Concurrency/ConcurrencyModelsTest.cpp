@@ -64,6 +64,28 @@ namespace sequoia::testing
       return call_repeatedly(n, [&fn](){ return std::async(std::launch::async, fn); });
     }
 
+    // The deadline is far beyond any wait that the code under test ends, such
+    // as a task's run or a push waking a pop, so that only a hang reaches it
+    constexpr std::chrono::seconds hang_deadline{5};
+
+    /** \brief Calls `attempt` until either a call returns `true` or `deadline`
+               has passed; returns whether a call returned `true`.
+     */
+    template<class Attempt>
+    [[nodiscard]]
+    bool repeat_until_success(Attempt attempt, const std::chrono::seconds deadline)
+      requires std::invocable<Attempt&> && std::convertible_to<std::invoke_result_t<Attempt&>, bool>
+    {
+      const auto end{std::chrono::steady_clock::now() + deadline};
+      while(!attempt())
+      {
+        if(std::chrono::steady_clock::now() >= end)
+          return false;
+      }
+
+      return true;
+    }
+
     /** \brief A queue whose first push stalls until `release_stall` is called.
 
         \pre At most one push is stalled at a time, across every instance.
@@ -287,35 +309,36 @@ namespace sequoia::testing
   {
     // std::mutex::try_lock may fail spuriously, so each try-pop and try-push
     // below is repeated until it succeeds
-    task_queue<int> q{};
-
     {
+      task_queue<int> q{};
       int_task queuedTask{[](){ return 1; }};
       auto queuedFuture{queuedTask.get_future()};
       q.push(std::move(queuedTask));
 
       int_task poppedTask{};
-      while(!poppedTask.valid())
+      auto tryPop{[&q, &poppedTask](){ poppedTask = q.pop(std::try_to_lock); return poppedTask.valid(); }};
+      if(check("A try-pop succeeds before the deadline", repeat_until_success(tryPop, hang_deadline)))
       {
-        poppedTask = q.pop(std::try_to_lock);
+        poppedTask();
+        check(equality, "A successful try-pop yields the queued task", queuedFuture.get(), 1);
       }
-
-      poppedTask();
-      check(equality, "A successful try-pop yields the queued task", queuedFuture.get(), 1);
     }
 
     {
+      task_queue<int> q{};
       int_task tryPushedTask{[](){ return 2; }};
       auto tryPushedFuture{tryPushedTask.get_future()};
-      while(!q.push(std::move(tryPushedTask), std::try_to_lock)) {}
+      auto tryPush{[&q, &tryPushedTask](){ return q.push(std::move(tryPushedTask), std::try_to_lock); }};
+      if(check("A try-push succeeds before the deadline", repeat_until_success(tryPush, hang_deadline)))
+      {
+        // Finishing the queue turns a missing task into an exception, not a
+        // hang. A pop on a finished, empty queue returns an empty task, and
+        // invoking that task throws.
+        q.finish();
 
-      // Finishing the queue turns a missing task into an exception, not a
-      // hang. A pop on a finished, empty queue returns an empty task, and
-      // invoking that task throws.
-      q.finish();
-
-      q.pop()();
-      check(equality, "A successful try-push queues its task", tryPushedFuture.get(), 2);
+        q.pop()();
+        check(equality, "A successful try-push queues its task", tryPushedFuture.get(), 2);
+      }
     }
   }
 
@@ -352,10 +375,6 @@ namespace sequoia::testing
 
   void threading_models_test::test_pushes_wake_a_waiting_pop()
   {
-    // The deadline is far beyond the time that a push takes to wake the pop,
-    // so that only a pop left waiting reaches it
-    constexpr std::chrono::seconds deadline{5};
-
     {
       waiting_pop waitingPop{};
 
@@ -363,7 +382,7 @@ namespace sequoia::testing
       auto pushedFuture{pushedTask.get_future()};
       waitingPop.queue().push(std::move(pushedTask));
 
-      auto poppedTask{waitingPop.wait_for_task(deadline)};
+      auto poppedTask{waitingPop.wait_for_task(hang_deadline)};
       if(check("The push wakes the waiting pop", poppedTask.valid()))
       {
         poppedTask();
@@ -378,13 +397,21 @@ namespace sequoia::testing
       auto tryPushedFuture{tryPushedTask.get_future()};
 
       // The try-push fails until the pop waits, and may also fail spuriously
-      while(!waitingPop.queue().push(std::move(tryPushedTask), std::try_to_lock)) {}
+      auto tryPush{
+        [&waitingPop, &tryPushedTask](){
+          return waitingPop.queue().push(std::move(tryPushedTask), std::try_to_lock);
+        }
+      };
 
-      auto poppedTask{waitingPop.wait_for_task(deadline)};
-      if(check("The try-push wakes the waiting pop", poppedTask.valid()))
+      const bool pushed{repeat_until_success(tryPush, hang_deadline)};
+      if(check("A try-push succeeds once the pop waits, before the deadline", pushed))
       {
-        poppedTask();
-        check(equality, "The waiting pop yields the try-pushed task", tryPushedFuture.get(), 2);
+        auto poppedTask{waitingPop.wait_for_task(hang_deadline)};
+        if(check("The try-push wakes the waiting pop", poppedTask.valid()))
+        {
+          poppedTask();
+          check(equality, "The waiting pop yields the try-pushed task", tryPushedFuture.get(), 2);
+        }
       }
     }
   }
@@ -399,7 +426,8 @@ namespace sequoia::testing
 
     // std::mutex::try_lock may fail spuriously, so the try-push is repeated
     // until it takes the mutex
-    auto tryPushUntilLocked{[&q](){ while(!q.push(int_task{[](){ return 2; }}, std::try_to_lock)) {} }};
+    auto tryPush{[&q](){ return q.push(int_task{[](){ return 2; }}, std::try_to_lock); }};
+    auto tryPushUntilLocked{[&tryPush](){ std::ignore = repeat_until_success(tryPush, hang_deadline); }};
     check_exception_thrown<std::logic_error>("A try-push to a finished queue throws once it takes the mutex",
                                              tryPushUntilLocked);
   }
@@ -474,10 +502,9 @@ namespace sequoia::testing
 
     // The test pushes each task only once the task before it has finished, so
     // that every other thread of the pool waits for a task; with a queue for
-    // each thread, the pushes are assigned each queue in turn. The deadline
-    // is far beyond a task's run, so that only a task left unrun reaches it;
-    // the pool's destructor then runs that task, and the test ends.
-    constexpr std::chrono::seconds deadline{5};
+    // each thread, the pushes are assigned each queue in turn. The wait for a
+    // task left unrun reaches the deadline; the pool's destructor then runs
+    // that task, and the test ends.
 
     std::atomic<int> runCount{};
     ThreadPool pool{numThreads};
@@ -485,8 +512,8 @@ namespace sequoia::testing
     // A future is ready once its task has run, or once a pool that drops the
     // task has destroyed it; the count of runs tells the two apart
     auto pushedTaskFinishes{
-      [&pool, &runCount, deadline]() {
-        return pool.push([&runCount](){ return ++runCount; }).wait_for(deadline) == std::future_status::ready;
+      [&pool, &runCount]() {
+        return pool.push([&runCount](){ return ++runCount; }).wait_for(hang_deadline) == std::future_status::ready;
       }
     };
 
@@ -686,17 +713,13 @@ namespace sequoia::testing
   template<class ThreadPool>
   void threading_models_test::test_a_task_joins_another_pool_but_not_its_own(std::string_view poolKind)
   {
-    // The deadline is far beyond a task's run, so that only a task left
-    // waiting in a call of `join` reaches it
-    constexpr std::chrono::seconds deadline{5};
-
     ThreadPool pool{2u}, otherPool{2u};
     auto ownJoinFuture{pool.push([&pool](){ pool.join(); return 1; })};
 
     check_exception_thrown<std::logic_error>(
       std::format("A task's call of join on its own pool with {} throws", poolKind),
-      [&ownJoinFuture, deadline]() {
-        if(ownJoinFuture.wait_for(deadline) == std::future_status::ready)
+      [&ownJoinFuture]() {
+        if(ownJoinFuture.wait_for(hang_deadline) == std::future_status::ready)
           std::ignore = ownJoinFuture.get();
       }
     );
@@ -705,7 +728,7 @@ namespace sequoia::testing
 
     check(equality,
           std::format("A task's call of join on another pool with {} returns", poolKind),
-          otherJoinFuture.wait_for(deadline) == std::future_status::ready ? otherJoinFuture.get() : 0,
+          otherJoinFuture.wait_for(hang_deadline) == std::future_status::ready ? otherJoinFuture.get() : 0,
           1);
   }
 
