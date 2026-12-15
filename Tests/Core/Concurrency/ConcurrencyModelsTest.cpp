@@ -166,9 +166,10 @@ namespace sequoia::testing
       bool m_HasSignalled{};
     };
 
-    // A blocking pop from a task_queue holds the mutex from finding the queue empty until the pop waits. So once a
-    // pop from a wait_signalling_task_queue has signalled, a push can take the mutex only after the pop has begun
-    // waiting.
+    // A blocking pop from a task_queue holds the mutex from finding the queue
+    // empty until the pop waits. So once a blocking pop from a
+    // wait_signalling_task_queue has signalled, a push can take the mutex
+    // only after the pop has begun waiting.
     using wait_signalling_task_queue = task_queue<int, int_task, wait_signalling_queue>;
 
     /** \brief An RAII wrapper to pop a task from a `wait_signalling_task_queue` on another thread.
