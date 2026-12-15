@@ -78,7 +78,7 @@ namespace sequoia::testing
       {
         for(auto& f : push_tasks())
         {
-          bounded_get(f);
+          get_within_deadline(f);
         }
       }
 
@@ -89,7 +89,7 @@ namespace sequoia::testing
         results.reserve(m_NumTasks);
         for(auto& f : push_tasks())
         {
-          results.push_back(bounded_get(f));
+          results.push_back(get_within_deadline(f));
         }
 
         return results;
@@ -109,7 +109,7 @@ namespace sequoia::testing
         return futures;
       }
 
-      static return_type bounded_get(std::future<return_type>& f)
+      static return_type get_within_deadline(std::future<return_type>& f)
       {
         if(!is_ready_within(f, hang_deadline))
           throw std::runtime_error{"A waiting task's future is not ready within the hang deadline"};
