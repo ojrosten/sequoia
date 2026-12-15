@@ -272,7 +272,7 @@ namespace sequoia::concurrency
         const auto N{m_Queues.size()};
         const auto assignedIndex{m_PushCount.fetch_add(1, std::memory_order_relaxed) % N};
 
-        for(const auto attempt : std::views::iota(std::size_t{}, N * num_sweeps_before_blocking))
+        for(const auto attempt : std::views::iota(std::size_t{}, N))
         {
           if(m_Queues[(assignedIndex + attempt) % N].push(std::move(task), std::try_to_lock))
             return f;
@@ -330,12 +330,6 @@ namespace sequoia::concurrency
     using push_count_type = std::conditional_t<Arrangement == task_queue_arrangement::shared,
                                                no_push_count,
                                                std::atomic<std::size_t>>;
-
-    // The number of times a push tries each queue without waiting for its
-    // lock, before it waits for the lock of the queue that it was assigned.
-    // No measurement behind the value is recorded, and no check measures its
-    // effect; timing pushes from several threads would judge a change to it.
-    constexpr static std::size_t num_sweeps_before_blocking{46};
 
     // On a thread of a pool, that pool's queues; on any other thread, null
     inline static thread_local const queues_type* st_QueuesOfThisThread{};
