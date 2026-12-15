@@ -106,10 +106,13 @@ namespace sequoia::testing
     // stalling_task_queue stalls with the mutex held.
     using stalling_task_queue = task_queue<int, int_task, stalling_queue>;
 
-    /** \brief An RAII wrapper to push a task onto a `stalling_task_queue` from another thread.
+    /** \brief An RAII wrapper to push a task onto a `stalling_task_queue` from
+               another thread.
 
-        The constructor returns once the push has stalled with the queue's mutex held. The destructor releases the
-        stall, then joins the thread.
+        The constructor returns once the pushing thread has queued the task and
+        holds the queue's mutex. The pushing thread keeps the mutex until the
+        destructor releases the stall; the destructor then joins the pushing
+        thread.
      */
     class stalled_push
     {
