@@ -191,8 +191,9 @@ namespace sequoia::concurrency
   //==================================Asynchronous Execution==================================//
 
   /** \brief Tasks may be `push`ed, upon which each runs either on a thread of
-             its own or, deferred, on the first thread to wait for its result;
-             the standard library chooses which.
+             its own or, deferred, on the first thread to call `get` or `wait`
+             on its future; the standard library chooses which. A deferred
+             task whose future no thread calls `get` or `wait` on never runs.
    */
 
   template<class R>
