@@ -89,6 +89,20 @@ namespace sequoia::testing
       return true;
     }
 
+    /** \brief Calls `attempt` until either a call returns `false` or `n` calls
+               have been made.
+     */
+    template<class Attempt>
+    void repeat_while_successful(Attempt attempt, const std::size_t n)
+      requires std::invocable<Attempt&> && std::convertible_to<std::invoke_result_t<Attempt&>, bool>
+    {
+      for(auto _ : std::views::iota(0uz, n))
+      {
+        if(!attempt())
+          return;
+      }
+    }
+
     /** \brief Finishes `q`, then pops each task that `q` holds, and returns the
                tasks in the order that the pops yielded them.
      */
@@ -538,11 +552,7 @@ namespace sequoia::testing
       }
     };
 
-    for(auto _ : std::views::iota(0uz, numPushes))
-    {
-      if(!pushedTaskFinishes())
-        break;
-    }
+    repeat_while_successful(pushedTaskFinishes, numPushes);
 
     check(equality,
           std::format("Each of {} tasks pushed one at a time to a {}-thread pool with {} runs with no call of join",
