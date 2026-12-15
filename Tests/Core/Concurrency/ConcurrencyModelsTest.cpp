@@ -238,7 +238,7 @@ namespace sequoia::testing
 
   void threading_models_test::test_task_queues()
   {
-    test_task_queue();
+    test_pops_yield_tasks_in_the_order_pushed();
     test_a_finished_queue_yields_its_tasks_then_empty_tasks();
     test_try_lock_successes();
     test_try_lock_failures();
@@ -246,53 +246,30 @@ namespace sequoia::testing
     test_pushes_to_a_finished_queue_throw();
   }
 
-  void threading_models_test::test_task_queue()
+  void threading_models_test::test_pops_yield_tasks_in_the_order_pushed()
   {
     {
-      using q_t = task_queue<void>;
-      using task_t = q_t::task_type;
+      using task_t = task_queue<void>::task_type;
 
-      q_t q{};
+      task_queue<void> q{};
+      std::vector<int> runOrder{};
+      q.push(task_t{[&runOrder](){ runOrder.push_back(1); }});
+      q.push(task_t{[&runOrder](){ runOrder.push_back(2); }});
 
-      int a{};
-      q.push(task_t{[&a](){ a+= 1; }});
-      auto t{q.pop()};
-
-      t();
-      check(equality, "", a, 1);
-
-      q.push(task_t{[&a](){ a+= 2; }});
-      t = q.pop();
-
-      t();
-      check(equality, "", a, 3);
-
-      q.finish();
+      q.pop()();
+      q.pop()();
+      check(equality, "Pops yield tasks with no result in the order pushed", runOrder, std::vector{1, 2});
     }
 
     {
-      using q_t = task_queue<int>;
-      using task_t = q_t::task_type;
+      auto resultOf{[](int_task task){ auto future{task.get_future()}; task(); return future.get(); }};
 
-      q_t q{};
+      task_queue<int> q{};
+      q.push(int_task{[](){ return 1; }});
+      q.push(int_task{[](){ return 2; }});
 
-      q.push(task_t{[](){ return 1;}});
-      auto t{q.pop()};
-
-      auto fut{t.get_future()};
-      t();
-
-      check(equality, "", fut.get(), 1);
-
-      q.push(task_t{[](){ return 2;}});
-      t = q.pop();
-
-      fut = t.get_future();
-      t();
-
-      check(equality, "", fut.get(), 2);
-
-      q.finish();
+      check(equality, "The first pop yields the first task pushed", resultOf(q.pop()), 1);
+      check(equality, "The second pop yields the second task pushed", resultOf(q.pop()), 2);
     }
   }
 

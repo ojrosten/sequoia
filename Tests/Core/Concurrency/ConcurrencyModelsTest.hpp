@@ -30,7 +30,7 @@ namespace sequoia::testing
 
     void test_task_queues();
 
-    void test_task_queue();
+    void test_pops_yield_tasks_in_the_order_pushed();
 
     void test_a_finished_queue_yields_its_tasks_then_empty_tasks();
 
