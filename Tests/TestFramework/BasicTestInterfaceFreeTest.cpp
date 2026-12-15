@@ -325,7 +325,7 @@ namespace sequoia::testing
       discarded_materials_remover remover{};
       remover.join();
 
-      check_exception_thrown<std::logic_error>(
+      check_exception_thrown<concurrency::refused_push>(
         "The joined remover refuses the moved temporary root's removal",
         [&materials, &remover]() { return prepare_materials(materials, remover); });
       check("The temporary root is moved to the discarded root",
@@ -344,7 +344,7 @@ namespace sequoia::testing
       discarded_materials_remover remover{};
       remover.join();
 
-      check_exception_thrown<std::logic_error>(
+      check_exception_thrown<concurrency::refused_push>(
         "After removing the leftover, the joined remover refuses the moved temporary root's removal",
         [&materials, &remover]() { return prepare_materials(materials, remover); });
       check("A leftover discarded root is removed", !fs::exists(materials.discarded_materials_root() / "Leftover.txt"));

@@ -36,8 +36,8 @@
 
 namespace sequoia::concurrency
 {
-  /** \brief Thrown by a push to a `task_queue` or a `thread_pool` that no
-             longer accepts tasks.
+  /** \brief Thrown by a push to a `task_queue` on which `finish` has been
+             called.
    */
   class refused_push : public std::logic_error
   {

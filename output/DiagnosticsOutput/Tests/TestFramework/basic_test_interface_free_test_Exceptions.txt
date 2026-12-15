@@ -200,7 +200,7 @@ Tests/TestFramework/BasicTestInterfaceFreeTest.cpp, Line 329
 The joined remover refuses the moved temporary root's removal
 
 Expected Exception Type:
-[std::logic_error]
+[sequoia::concurrency::refused_push]
 A task cannot be pushed to a finished task_queue
 
 =======================================
@@ -209,7 +209,7 @@ Tests/TestFramework/BasicTestInterfaceFreeTest.cpp, Line 348
 After removing the leftover, the joined remover refuses the moved temporary root's removal
 
 Expected Exception Type:
-[std::logic_error]
+[sequoia::concurrency::refused_push]
 A task cannot be pushed to a finished task_queue
 
 =======================================
