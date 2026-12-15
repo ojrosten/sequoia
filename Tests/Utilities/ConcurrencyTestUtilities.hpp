@@ -1,0 +1,33 @@
+////////////////////////////////////////////////////////////////////
+//                Copyright Oliver J. Rosten 2026.                //
+// Distributed under the GNU GENERAL PUBLIC LICENSE, Version 3.0. //
+//    (See accompanying file LICENSE.md or copy at                //
+//          https://www.gnu.org/licenses/gpl-3.0.en.html)         //
+////////////////////////////////////////////////////////////////////
+
+#pragma once
+
+/** \file
+    \brief Utilities for tests which wait on other threads.
+*/
+
+#include <chrono>
+#include <future>
+
+namespace sequoia::testing
+{
+  /** \brief A deadline far beyond any wait that the code under test ends,
+             such as a task's run, so that only a hang reaches it.
+   */
+  inline constexpr std::chrono::seconds hang_deadline{5};
+
+  /** \brief Returns whether `f` is valid and its shared state becomes ready
+             within `deadline`.
+   */
+  template<class T>
+  [[nodiscard]]
+  bool is_ready_within(const std::future<T>& f, const std::chrono::seconds deadline)
+  {
+    return f.valid() && (f.wait_for(deadline) == std::future_status::ready);
+  }
+}

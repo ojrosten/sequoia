@@ -6,6 +6,8 @@
 ////////////////////////////////////////////////////////////////////
 
 #include "ConcurrencyModelsTest.hpp"
+#include "Utilities/ConcurrencyTestUtilities.hpp"
+
 #include "sequoia/Core/Concurrency/ConcurrencyModels.hpp"
 #include "sequoia/Core/Meta/Concepts.hpp"
 
@@ -68,10 +70,6 @@ namespace sequoia::testing
     {
       return call_repeatedly(n, [&fn](){ return std::async(std::launch::async, fn); });
     }
-
-    // The deadline is far beyond any wait that the code under test ends, such
-    // as a task's run or a push waking a pop, so that only a hang reaches it
-    constexpr std::chrono::seconds hang_deadline{5};
 
     /** \brief Calls `attempt` until either a call returns `true` or `deadline`
                has passed; returns whether a call returned `true`.
@@ -312,7 +310,7 @@ namespace sequoia::testing
       [[nodiscard]]
       int_task wait_for_task(const std::chrono::seconds deadline)
       {
-        return m_Pop.wait_for(deadline) == std::future_status::ready ? m_Pop.get() : int_task{};
+        return is_ready_within(m_Pop, deadline) ? m_Pop.get() : int_task{};
       }
     private:
       wait_signalling_task_queue m_Queue{};
@@ -602,7 +600,7 @@ namespace sequoia::testing
     // task has destroyed it; the count of runs tells the two apart
     auto pushedTaskFinishes{
       [&pool, &runCount]() {
-        return pool.push([&runCount](){ return ++runCount; }).wait_for(hang_deadline) == std::future_status::ready;
+        return is_ready_within(pool.push([&runCount](){ return ++runCount; }), hang_deadline);
       }
     };
 
@@ -817,7 +815,7 @@ namespace sequoia::testing
     check_exception_thrown<std::logic_error>(
       std::format("A task's call of join on its own pool with {} throws", poolKind),
       [&ownJoinFuture]() {
-        if(ownJoinFuture.wait_for(hang_deadline) == std::future_status::ready)
+        if(is_ready_within(ownJoinFuture, hang_deadline))
           std::ignore = ownJoinFuture.get();
       }
     );
@@ -826,7 +824,7 @@ namespace sequoia::testing
 
     check(equality,
           std::format("A task's call of join on another pool with {} returns", poolKind),
-          otherJoinFuture.wait_for(hang_deadline) == std::future_status::ready ? otherJoinFuture.get() : 0uz,
+          is_ready_within(otherJoinFuture, hang_deadline) ? otherJoinFuture.get() : 0uz,
           1uz);
   }
 

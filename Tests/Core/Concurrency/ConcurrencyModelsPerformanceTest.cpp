@@ -6,6 +6,8 @@
 ////////////////////////////////////////////////////////////////////
 
 #include "ConcurrencyModelsPerformanceTest.hpp"
+#include "Utilities/ConcurrencyTestUtilities.hpp"
+
 #include "sequoia/Core/Concurrency/ConcurrencyModels.hpp"
 #include "sequoia/PlatformSpecific/Helpers.hpp"
 
@@ -16,6 +18,7 @@
 #include <functional>
 #include <future>
 #include <ranges>
+#include <stdexcept>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -75,7 +78,7 @@ namespace sequoia::testing
       {
         for(auto& f : push_tasks())
         {
-          f.get();
+          bounded_get(f);
         }
       }
 
@@ -86,7 +89,7 @@ namespace sequoia::testing
         results.reserve(m_NumTasks);
         for(auto& f : push_tasks())
         {
-          results.push_back(f.get());
+          results.push_back(bounded_get(f));
         }
 
         return results;
@@ -104,6 +107,14 @@ namespace sequoia::testing
         std::vector<std::future<return_type>> futures(m_NumTasks);
         std::ranges::generate(futures, [this](){ return m_Model.push(m_Task); });
         return futures;
+      }
+
+      static return_type bounded_get(std::future<return_type>& f)
+      {
+        if(!is_ready_within(f, hang_deadline))
+          throw std::runtime_error{"A waiting task's future is not ready within the hang deadline"};
+
+        return f.get();
       }
     };
 

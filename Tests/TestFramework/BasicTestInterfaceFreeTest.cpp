@@ -8,6 +8,7 @@
 #include "BasicTestInterfaceFreeTest.hpp"
 #include "FakeProjectTestingUtilities.hpp"
 #include "TestRunnerTestingUtilities.hpp"
+#include "Utilities/ConcurrencyTestUtilities.hpp"
 #include "Utilities/TestUtilities.hpp"
 
 #include "sequoia/Core/Concurrency/ConcurrencyModels.hpp"
@@ -366,9 +367,9 @@ namespace sequoia::testing
 
       auto removalFailureFuture{prepare_materials(materials, remover)};
 
-      // An invalid future's `get` is undefined, so a regression to one must
-      // fail the check rather than crash the run
-      const auto leftoverFailure{removalFailureFuture.valid() ? removalFailureFuture.get() : std::nullopt};
+      const auto leftoverFailure{
+        is_ready_within(removalFailureFuture, hang_deadline) ? removalFailureFuture.get() : std::nullopt
+      };
       check(equality,
             "A leftover which cannot be removed is the failure",
             leftoverFailure.transform([](const removal_failure& failure){ return failure.dir; }),
@@ -402,7 +403,7 @@ namespace sequoia::testing
 
       auto removalFailureFuture{prepare_materials(materials, remover)};
       check("With no temporary root, the future holds no failure",
-            removalFailureFuture.valid() && !removalFailureFuture.get());
+            is_ready_within(removalFailureFuture, hang_deadline) && !removalFailureFuture.get());
     }
 
     {
@@ -411,9 +412,12 @@ namespace sequoia::testing
       discarded_materials_remover remover{};
       auto removalFailureFuture{remover.enqueue_removal(unremovable.path())};
 
+      const auto removalFailure{
+        is_ready_within(removalFailureFuture, hang_deadline) ? removalFailureFuture.get() : std::nullopt
+      };
       check(equality,
             "The directory which could not be removed is the failure",
-            removalFailureFuture.get().transform([](const removal_failure& failure){ return failure.dir; }),
+            removalFailure.transform([](const removal_failure& failure){ return failure.dir; }),
             std::optional{unremovable.path()});
     }
   }
