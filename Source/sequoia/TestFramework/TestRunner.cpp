@@ -42,9 +42,11 @@
 #include <format>
 #include <fstream>
 #include <functional>
+#include <future>
 #include <mutex>
 #include <utility>
 #include <variant>
+#include <vector>
 
 namespace sequoia::testing
 {
@@ -190,18 +192,35 @@ namespace sequoia::testing
       std::size_t num{8};
     };
 
+    /** \brief Pushes, for each weight, a task applying `fn` to it, and
+               returns the tasks' futures.
+     */
+    template<class Weight, class UnaryFn>
+    [[nodiscard]]
+    std::vector<std::future<void>> push_one_task_per_weight(concurrency::thread_pool<void>& pool,
+                                                            std::span<Weight> weights,
+                                                            UnaryFn fn)
+    {
+      auto pushTask{[&pool, fn](Weight& wt){ return pool.push([&wt, fn](){ return fn(wt); }); }};
+
+      // An algorithm, not a view, since each push has effects
+      std::vector<std::future<void>> futures(weights.size());
+      std::ranges::transform(weights, futures.begin(), pushTask);
+      return futures;
+    }
+
     template<class Weight, class UnaryFn>
     void accelerate(thread_pool_policy p, std::span<Weight> weights, UnaryFn fn)
     {
       if(const auto num{weights.size()}; num > 1)
       {
         concurrency::thread_pool<void> pool{std::ranges::min(num, p.num)};
-        auto futures{
-              std::views::transform(weights, [&pool, fn](auto& wt){ return pool.push([&wt, fn](){ return fn(wt); }); })
-            | std::ranges::to<std::vector>()
-        };
+        auto futures{push_one_task_per_weight(pool, weights, fn)};
 
-        for(auto& f : futures) f.get();
+        for(auto& f : futures)
+        {
+          f.get();
+        }
       }
       else if(num > 0)
       {
@@ -929,8 +948,8 @@ namespace sequoia::testing
     fs::create_directories(temporaryRoot);
     copy_original_materials(materials);
 
-    // If copying throws, the discarded root stays until the test's next
-    // preparation removes it
+    // If copying throws, or the remover refuses the removal, the discarded
+    // root stays until the test's next preparation removes it
     if(moved)
       return remover.enqueue_removal(discardedRoot);
 
