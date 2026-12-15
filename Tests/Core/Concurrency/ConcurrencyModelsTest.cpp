@@ -104,6 +104,23 @@ namespace sequoia::testing
       }
     }
 
+    /** \brief Calls `fn` until `stop` returns `true`, sleeping for a
+               millisecond after each call beyond the first
+               `numUnthrottledCalls`.
+     */
+    template<class Fn, class Stop>
+    void call_until(Fn fn, Stop stop, const std::size_t numUnthrottledCalls)
+      requires    std::invocable<Fn&>
+               && invocable_r<Stop&, bool>
+    {
+      for(std::size_t calls{}; !stop(); ++calls)
+      {
+        fn();
+        if(calls >= numUnthrottledCalls)
+          std::this_thread::sleep_for(std::chrono::milliseconds{1});
+      }
+    }
+
     /** \brief Finishes `q`, then pops each task that `q` holds, and returns the
                tasks in the order that the pops yielded them.
      */
@@ -614,17 +631,11 @@ namespace sequoia::testing
 
         try
         {
-          while(!joinHasReturned.load())
-          {
-            pushOne();
-
-            // A pool that never refuses would otherwise queue tasks without
-            // bound until the deadline. No measurement chose the number of
-            // pushes made before the throttle; the memory that such a pool
-            // takes would judge a change to it.
-            if(accepted > numPushesUnthrottled)
-              std::this_thread::sleep_for(std::chrono::milliseconds{1});
-          }
+          // The pushes slow after the first `numPushesUnthrottled`, since a
+          // pool that never refuses would otherwise queue tasks without bound
+          // until the deadline. No measurement chose that number; the memory
+          // that such a pool takes would judge a change to it.
+          call_until(pushOne, [&joinHasReturned](){ return joinHasReturned.load(); }, numPushesUnthrottled);
 
           pushOne();
         }
