@@ -13,14 +13,19 @@
 #include "Utilities/TestUtilities.hpp"
 #include "TestFramework/BuildArtefactsTestingUtilities.hpp"
 
+#include "sequoia/Core/Concurrency/ConcurrencyModels.hpp"
 #include "sequoia/PlatformSpecific/Preprocessor.hpp"
 #include "sequoia/Runtime/ShellCommands.hpp"
 
 #include <algorithm>
+#include <array>
+#include <format>
 #include <optional>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <tuple>
+#include <vector>
 
 namespace sequoia::testing
 {
@@ -2999,8 +3004,8 @@ namespace sequoia::testing
 
     if(check("The joined remover refuses a removal", refusalMessage.has_value()))
     {
-      check("The critical failure is the joined remover's refusal",
-            summary.failure_messages().contains(*refusalMessage));
+      check("The critical failure is the joined remover's refusal, whose message is not empty",
+            !refusalMessage->empty() && summary.failure_messages().contains(*refusalMessage));
     }
   }
 
