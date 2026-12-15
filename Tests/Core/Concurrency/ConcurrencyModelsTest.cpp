@@ -39,11 +39,17 @@ namespace sequoia::testing
   {
     using int_task = std::packaged_task<int()>;
 
-    /** \brief Waits for each future, and returns the sum of their values. */
+    /** \brief Returns the sum of the futures' values; a future whose value
+               is not ready by `deadline_for_a_hang` adds nothing.
+     */
     [[nodiscard]]
     std::size_t sum_results(std::vector<std::future<std::size_t>> futures)
     {
-      auto addResult{[](std::size_t sum, std::future<std::size_t>& f){ return sum + f.get(); }};
+      auto addResult{
+        [](std::size_t sum, std::future<std::size_t>& f){
+          return sum + (try_wait_for_result(f, deadline_for_a_hang) ? f.get() : 0uz);
+        }
+      };
       return std::ranges::fold_left(futures, 0uz, addResult);
     }
 
@@ -714,7 +720,7 @@ namespace sequoia::testing
                       numPushers,
                       numThreads,
                       poolKind),
-          refusalsBeforeJoinReturns.get(),
+          try_wait_for_result(refusalsBeforeJoinReturns, deadline_for_a_hang) ? refusalsBeforeJoinReturns.get() : 0uz,
           numPushers);
 
     // This check sees an accepted task that never runs, where a run's timing
@@ -754,7 +760,7 @@ namespace sequoia::testing
     check(equality,
           std::format("A second join of a pool with {} returns, and the task pushed before the first yields its result",
                       poolKind),
-          result.get(),
+          try_wait_for_result(result, deadline_for_a_hang) ? result.get() : 0uz,
           1uz);
   }
 
@@ -801,7 +807,7 @@ namespace sequoia::testing
                         numJoiners,
                         numThreads,
                         poolKind),
-            count.get(),
+            try_wait_for_result(count, deadline_for_a_hang) ? count.get() : 0uz,
             numTasks);
     }
   }
@@ -894,7 +900,11 @@ namespace sequoia::testing
       std::format("The future of a task with {} rethrows the task's exception, where {} runs the task",
                   std::is_void_v<R> ? "no result" : "a result",
                   modelKind),
-      [&fut]() { return fut.get(); });
+      [&fut]() {
+        if(try_wait_for_result(fut, deadline_for_a_hang))
+          static_cast<void>(fut.get());
+      }
+    );
   }
 
   void threading_models_test::test_execution_of_every_model()
@@ -917,7 +927,7 @@ namespace sequoia::testing
     auto fut{model.push([](){ return 42; })};
     check(equality,
           std::format("The future of a task yields the task's result, where {} runs the task", modelKind),
-          fut.get(),
+          try_wait_for_result(fut, deadline_for_a_hang) ? fut.get() : 0,
           42);
   }
 
