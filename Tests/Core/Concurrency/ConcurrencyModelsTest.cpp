@@ -581,7 +581,7 @@ namespace sequoia::testing
     std::atomic<std::size_t> runCount{},
                              refusalCount{};
     std::atomic<bool> joinHasReturned{};
-    std::promise<void> everyPusherRefused{};
+    std::binary_semaphore everyPusherRefused{0};
     ThreadPool pool{numThreads};
     std::latch firstPushesAccepted{numPushers};
 
@@ -590,8 +590,8 @@ namespace sequoia::testing
     // The task returns the number of pushers refused by then.
     auto refusalsBeforeJoinReturns{
       pool.push(
-        [&refusalCount, everyPusherRefusedFuture = everyPusherRefused.get_future(), deadline]() {
-          std::ignore = everyPusherRefusedFuture.wait_for(deadline);
+        [&refusalCount, &everyPusherRefused, deadline]() {
+          std::ignore = everyPusherRefused.try_acquire_for(deadline);
           return refusalCount.load();
         }
       )
@@ -631,7 +631,7 @@ namespace sequoia::testing
         catch(const std::logic_error&)
         {
           if(++refusalCount == numPushers)
-            everyPusherRefused.set_value();
+            everyPusherRefused.release();
         }
 
         return accepted;
