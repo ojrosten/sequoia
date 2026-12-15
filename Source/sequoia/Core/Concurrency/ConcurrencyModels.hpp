@@ -282,12 +282,19 @@ namespace sequoia::concurrency
       if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
       {
         const auto N{m_Queues.size()};
-        const auto assignedIndex{m_PushCount.fetch_add(1, std::memory_order_relaxed) % N};
+        const auto pushIndex{m_PushCount.fetch_add(1, std::memory_order_relaxed)};
+        const auto assignedIndex{pushIndex % N};
 
-        for(const auto attempt : std::views::iota(std::size_t{}, N))
+        // The first N pushes each wait for the lock of their own queue: each
+        // thread's first pop is from its own queue, so each of the first N
+        // tasks has a thread of its own
+        if(pushIndex >= N)
         {
-          if(m_Queues[(assignedIndex + attempt) % N].push(std::move(task), std::try_to_lock))
-            return f;
+          for(const auto attempt : std::views::iota(std::size_t{}, N))
+          {
+            if(m_Queues[(assignedIndex + attempt) % N].push(std::move(task), std::try_to_lock))
+              return f;
+          }
         }
 
         m_Queues[assignedIndex].push(std::move(task));
@@ -393,6 +400,14 @@ namespace sequoia::concurrency
     static void run_tasks(queues_type& queues, const std::size_t queueIndex)
     {
       st_QueuesOfThisThread = &queues;
+
+      if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
+      {
+        if(auto task{queues[queueIndex].pop()}; task.valid())
+          task();
+        else
+          return;
+      }
 
       for(auto task{next_task(queues, queueIndex)}; task.valid(); task = next_task(queues, queueIndex))
       {

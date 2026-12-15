@@ -547,6 +547,7 @@ namespace sequoia::testing
   {
     test_every_task_pushed_from_several_threads_runs<ThreadPool>(poolKind);
     test_each_task_runs_without_join<ThreadPool>(poolKind);
+    test_a_new_pools_first_tasks_each_have_a_thread<ThreadPool>(poolKind);
     test_every_push_during_join_runs_or_throws<ThreadPool>(poolKind);
     test_a_push_after_join_throws<ThreadPool>(poolKind);
     test_a_second_join_returns<ThreadPool>(poolKind);
@@ -631,6 +632,39 @@ namespace sequoia::testing
                       poolKind),
           std::pair{numReadyFutures, runCount.load()},
           std::pair{numPushes, numPushes});
+  }
+
+  /** A pin: the pool's contract lets a task wait for the tasks queued ahead of
+      it, but the test runner's speed-up relies on each of a new pool's first
+      tasks having a thread of its own.
+   */
+  template<class ThreadPool>
+  void threading_models_test::test_a_new_pools_first_tasks_each_have_a_thread(std::string_view poolKind)
+  {
+    constexpr std::size_t numThreads{8};
+
+    ThreadPool pool{numThreads};
+    std::latch everyTaskRunning{numThreads};
+
+    // Each task waits for every task to be running, so a task that waits in a
+    // queue behind another keeps the latch from reaching zero by the deadline
+    auto pushTask{
+      [&pool, &everyTaskRunning](){
+        return pool.push([&everyTaskRunning](){
+          everyTaskRunning.count_down();
+          return try_wait_for(everyTaskRunning, deadline_for_a_hang) ? 1uz : 0uz;
+        });
+      }
+    };
+
+    check(equality,
+          std::format("A pin: each of the first {} tasks pushed to a new {}-thread pool with {} "
+                      "has a thread of its own",
+                      numThreads,
+                      numThreads,
+                      poolKind),
+          sum_results(call_repeatedly(numThreads, pushTask)),
+          numThreads);
   }
 
   template<class ThreadPool>
