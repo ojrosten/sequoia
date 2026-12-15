@@ -104,7 +104,7 @@ namespace sequoia::testing
       }
     }
 
-    /** \brief Calls `fn` until `stop` returns `true`, sleeping for a
+    /** \brief Calls `fn` until `stop` returns `true`, and sleeps for a
                millisecond after each call beyond the first
                `numUnthrottledCalls`.
      */
@@ -113,10 +113,10 @@ namespace sequoia::testing
       requires    std::invocable<Fn&>
                && invocable_r<Stop&, bool>
     {
-      for(std::size_t calls{}; !stop(); ++calls)
+      for(std::size_t numCalls{}; !stop(); ++numCalls)
       {
         fn();
-        if(calls >= numUnthrottledCalls)
+        if(numCalls >= numUnthrottledCalls)
           std::this_thread::sleep_for(std::chrono::milliseconds{1});
       }
     }
