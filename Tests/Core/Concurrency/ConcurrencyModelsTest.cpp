@@ -579,7 +579,7 @@ namespace sequoia::testing
     constexpr std::chrono::seconds deadline{2};
 
     std::atomic<std::size_t> runCount{},
-                     refusalCount{};
+                             refusalCount{};
     std::atomic<bool> joinHasReturned{};
     std::promise<void> everyPusherRefused{};
     ThreadPool pool{numThreads};
