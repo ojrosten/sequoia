@@ -19,6 +19,7 @@
 #include <future>
 #include <iterator>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace sequoia::testing
@@ -49,7 +50,7 @@ namespace sequoia::testing
     // An algorithm, not a view, since each call may have effects
     std::vector<std::invoke_result_t<Fn&>> results{};
     results.reserve(n);
-    std::generate_n(std::back_inserter(results), n, fn);
+    std::generate_n(std::back_inserter(results), n, std::move(fn));
     return results;
   }
 }
