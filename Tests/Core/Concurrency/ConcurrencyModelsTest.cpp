@@ -22,6 +22,7 @@
 #include <ranges>
 #include <semaphore>
 #include <stdexcept>
+#include <stop_token>
 #include <thread>
 #include <tuple>
 #include <type_traits>
@@ -104,19 +105,19 @@ namespace sequoia::testing
       }
     }
 
-    /** \brief Calls `fn` until `stop` returns `true`, and sleeps for a
-               millisecond after each call beyond the first
+    /** \brief Calls `fn` until a stop is requested of `stopToken`, and sleeps
+               for at least a millisecond after each call beyond the first
                `numUnthrottledCalls`.
      */
-    template<class Fn, class Stop>
-    void call_until(Fn fn, Stop stop, const std::size_t numUnthrottledCalls)
-      requires    std::invocable<Fn&>
-               && invocable_r<Stop&, bool>
+    template<class Fn>
+    void call_until_stop_requested(Fn fn, const std::stop_token stopToken, const std::size_t numUnthrottledCalls)
+      requires std::invocable<Fn&>
     {
-      for(std::size_t numCalls{}; !stop(); ++numCalls)
+      std::size_t callCount{};
+      while(!stopToken.stop_requested())
       {
         fn();
-        if(numCalls >= numUnthrottledCalls)
+        if(++callCount > numUnthrottledCalls)
           std::this_thread::sleep_for(std::chrono::milliseconds{1});
       }
     }
@@ -477,12 +478,12 @@ namespace sequoia::testing
     q.finish();
 
     check_exception_thrown<refused_push>("A push to a finished queue throws",
-                                             [&q](){ q.push(int_task{[](){ return 1; }}); });
+                                         [&q](){ q.push(int_task{[](){ return 1; }}); });
 
     auto tryPush{[&q](){ return q.push(int_task{[](){ return 2; }}, std::try_to_lock); }};
     auto tryPushUntilLocked{[&tryPush](){ std::ignore = repeat_until_success(tryPush, hang_deadline); }};
     check_exception_thrown<refused_push>("A try-push to a finished queue throws once it takes the mutex",
-                                             tryPushUntilLocked);
+                                         tryPushUntilLocked);
   }
 
   void threading_models_test::test_thread_pools()
@@ -585,6 +586,8 @@ namespace sequoia::testing
   template<class ThreadPool>
   void threading_models_test::test_every_push_during_join_runs_or_throws(std::string_view poolKind)
   {
+    // No measurement chose `numPushesUnthrottled`; measure the memory that a
+    // pool which never refuses takes before changing it
     constexpr std::size_t numPushers{2}, numThreads{2}, numPushesUnthrottled{1000};
 
     // The task's deadline, counted from when a thread of the pool takes the
@@ -597,7 +600,7 @@ namespace sequoia::testing
 
     std::atomic<std::size_t> runCount{},
                              refusalCount{};
-    std::atomic<bool> joinHasReturned{};
+    std::stop_source pushingStopSource{};
     std::binary_semaphore everyPusherRefused{0};
     ThreadPool pool{numThreads};
     std::latch firstPushesAccepted{numPushers};
@@ -619,7 +622,7 @@ namespace sequoia::testing
     // passed. A pusher stopped by the return of `join` then pushes once more,
     // and every correct pool refuses that push.
     auto pushUntilRefused{
-      [&pool, &runCount, &refusalCount, &everyPusherRefused, &joinHasReturned, &firstPushesAccepted]() {
+      [&pool, &runCount, &refusalCount, &everyPusherRefused, &pushingStopSource, &firstPushesAccepted]() {
         std::size_t accepted{};
         auto pushOne{
           [&pool, &runCount, &firstPushesAccepted, &accepted]() {
@@ -631,11 +634,9 @@ namespace sequoia::testing
 
         try
         {
-          // The pushes slow after the first `numPushesUnthrottled`, since a
-          // pool that never refuses would otherwise queue tasks without bound
-          // until the deadline. No measurement chose that number; the memory
-          // that such a pool takes would judge a change to it.
-          call_until(pushOne, [&joinHasReturned](){ return joinHasReturned.load(); }, numPushesUnthrottled);
+          // A pool that never refuses would otherwise queue tasks as fast as
+          // the pushers make them, until the task's deadline passes
+          call_until_stop_requested(pushOne, pushingStopSource.get_token(), numPushesUnthrottled);
 
           pushOne();
         }
@@ -653,7 +654,7 @@ namespace sequoia::testing
 
     firstPushesAccepted.wait();
     pool.join();
-    joinHasReturned = true;
+    pushingStopSource.request_stop();
 
     const auto acceptedTotal{sum_results(std::move(acceptedCounts))};
 
@@ -694,7 +695,7 @@ namespace sequoia::testing
     pool.join();
 
     check_exception_thrown<refused_push>(std::format("A push after join to a pool with {} throws", poolKind),
-                                             [&pool](){ return pool.push([](){ return 1uz; }); });
+                                         [&pool](){ return pool.push([](){ return 1uz; }); });
   }
 
   template<class ThreadPool>
