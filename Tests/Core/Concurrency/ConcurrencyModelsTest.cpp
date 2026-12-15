@@ -7,6 +7,7 @@
 
 #include "ConcurrencyModelsTest.hpp"
 #include "sequoia/Core/Concurrency/ConcurrencyModels.hpp"
+#include "sequoia/Core/Meta/Concepts.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -77,7 +78,7 @@ namespace sequoia::testing
     template<class Attempt>
     [[nodiscard]]
     bool repeat_until_success(Attempt attempt, const std::chrono::seconds deadline)
-      requires std::invocable<Attempt&> && std::convertible_to<std::invoke_result_t<Attempt&>, bool>
+      requires invocable_r<Attempt&, bool>
     {
       const auto end{std::chrono::steady_clock::now() + deadline};
       while(!attempt())
@@ -94,7 +95,7 @@ namespace sequoia::testing
      */
     template<class Attempt>
     void repeat_while_successful(Attempt attempt, const std::size_t n)
-      requires std::invocable<Attempt&> && std::convertible_to<std::invoke_result_t<Attempt&>, bool>
+      requires invocable_r<Attempt&, bool>
     {
       for(auto _ : std::views::iota(0uz, n))
       {
