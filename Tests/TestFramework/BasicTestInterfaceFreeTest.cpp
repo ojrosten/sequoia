@@ -299,19 +299,20 @@ namespace sequoia::testing
   }
 
   /** Each test here has no original materials, and paths of its own, so that
-      no other preparation touches them.
+      no other preparation touches them. A remover which has joined refuses
+      every removal, so, in a case whose remover has joined, a removal that
+      `prepare_materials` should not request throws.
       -# A remover which has joined refuses the removal, so the discarded root
          keeps the moved temporary root;
       -# `prepare_materials` removes a discarded root which an earlier run left
-         behind, then moves the temporary root in its place. A remover which
-         has joined refuses the moved root's removal, so the moved root stays;
+         behind, then moves the temporary root;
       -# A leftover which cannot be removed is the failure which the returned
          future holds, and the temporary root is removed in place;
       -# If the removal in place fails too, the error names both roots. Only
          its first line is checked, since the lines after it hold the
          platform's messages;
-      -# With no temporary root, nothing moves, so `prepare_materials` asks a
-         joined remover for no removal, and its future holds no failure;
+      -# With no temporary root, nothing is moved, and the future holds no
+         failure;
       -# A directory which cannot be removed is a failure, which the future of
          its removal holds.
    */
@@ -361,6 +362,8 @@ namespace sequoia::testing
       const unremovable_directory leftover{materials.discarded_materials_root()};
 
       discarded_materials_remover remover{};
+      remover.join();
+
       auto removalFailureFuture{prepare_materials(materials, remover)};
 
       // An invalid future's `get` is undefined, so a regression to one must
@@ -398,7 +401,7 @@ namespace sequoia::testing
       remover.join();
 
       auto removalFailureFuture{prepare_materials(materials, remover)};
-      check("With no temporary root, a joined remover is asked for nothing, and the future holds no failure",
+      check("With no temporary root, the future holds no failure",
             removalFailureFuture.valid() && !removalFailureFuture.get());
     }
 
