@@ -184,13 +184,13 @@ namespace sequoia::testing
     /** \brief Finishes `q`, then pops each task that `q` holds, and returns the
                tasks in the order that the pops yielded them.
      */
-    template<class TaskQueue>
+    template<class TaskQueue, class Task = TaskQueue::task_type>
     [[nodiscard]]
-    std::vector<typename TaskQueue::task_type> finish_then_pop_each(TaskQueue& q)
+    std::vector<Task> finish_then_pop_each(TaskQueue& q)
     {
       q.finish();
 
-      std::vector<typename TaskQueue::task_type> tasks{};
+      std::vector<Task> tasks{};
       for(auto task{q.pop()}; task.valid(); task = q.pop())
       {
         tasks.push_back(std::move(task));
