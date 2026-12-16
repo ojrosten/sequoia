@@ -64,12 +64,6 @@ namespace sequoia::maths::graph_errors
                                         std::size_t numEdges);
 
   [[nodiscard]]
-  std::string reciprocated_index_message(edge_indices edgeIndices,
-                                         std::string_view indexName,
-                                         std::size_t reciprocatedIndex,
-                                         std::size_t index);
-
-  [[nodiscard]]
   std::string inconsistent_initialization_message(std::size_t numNodes,
                                                   std::size_t edgePartitions);
 
@@ -130,15 +124,6 @@ namespace sequoia::maths::graph_errors
     check(j);
   }
 
-  constexpr void check_reciprocated_index(const edge_indices edgeIndices,
-                                          std::string_view indexName,
-                                          const std::size_t reciprocatedIndex,
-                                          const std::size_t index)
-  {
-    if(reciprocatedIndex != index)
-      throw std::logic_error{reciprocated_index_message(edgeIndices, indexName, reciprocatedIndex, index)};
-  }
-
   [[nodiscard]]
   std::string absent_partner_message(std::size_t partner, edge_indices indices);
 
@@ -146,12 +131,18 @@ namespace sequoia::maths::graph_errors
   std::string odd_num_loops_message(std::size_t nodeIndex);
 
   [[nodiscard]]
-  std::string self_referential_indices_message(edge_indices edgeIndices,
-                                               std::size_t target,
-                                               std::size_t compIndex);
+  std::string self_referential_indices_message(edge_indices edgeIndices);
 
   [[nodiscard]]
-  std::string mismatched_weights_message(edge_indices edgeIndices);
+  std::string mismatched_complementary_index_message(edge_indices edgeIndices,
+                                                     edge_indices partner,
+                                                     std::size_t partnerComplementaryIndex);
+
+  [[nodiscard]]
+  std::string mismatched_target_message(edge_indices edgeIndices, edge_indices partner, std::size_t partnerTarget);
+
+  [[nodiscard]]
+  std::string mismatched_weights_message(edge_indices edgeIndices, edge_indices partner);
 
   /** \pre `counts.to_target` is non-zero and differs from `counts.from_target` */
   [[nodiscard]]

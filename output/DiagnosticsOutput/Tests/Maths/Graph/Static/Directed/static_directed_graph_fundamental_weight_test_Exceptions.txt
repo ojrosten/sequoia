@@ -74,7 +74,7 @@ Tests/Maths/Graph/Static/Directed/StaticDirectedGraphFundamentalWeightTest.cpp, 
 
 Expected Exception Type:
 [std::logic_error]
-[node: 0, edge: 0]: target index 1 out of range - graph order is 1
+edge 0 of node 0: target index 1 out of range - graph order is 1
 
 =======================================
 

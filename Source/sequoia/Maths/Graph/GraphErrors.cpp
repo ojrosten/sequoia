@@ -16,7 +16,7 @@ namespace sequoia::maths::graph_errors
     [[nodiscard]]
     std::string to_string(const edge_indices& indices)
     {
-      return std::format("[node: {}, edge: {}]", indices.node, indices.edge);
+      return std::format("edge {} of node {}", indices.edge, indices.node);
     }
 
     [[nodiscard]]
@@ -92,22 +92,9 @@ namespace sequoia::maths::graph_errors
   }
 
   [[nodiscard]]
-  std::string reciprocated_index_message(const edge_indices edgeIndices,
-                                         std::string_view indexName,
-                                         const std::size_t reciprocatedIndex,
-                                         const std::size_t index)
-  {
-    return std::format("{}reciprocated {} index {} does not match {}",
-                       error_prefix(edgeIndices),
-                       indexName,
-                       reciprocatedIndex,
-                       index);
-  }
-
-  [[nodiscard]]
   std::string absent_partner_message(const std::size_t partner, const edge_indices indices)
   {
-    return std::format("partner in partition {} not found for edge {}",
+    return std::format("partner in partition {} not found for {}",
                        partner,
                        to_string(indices));
   }
@@ -119,20 +106,39 @@ namespace sequoia::maths::graph_errors
   }
 
   [[nodiscard]]
-  std::string self_referential_indices_message(const edge_indices edgeIndices,
-                                               const std::size_t target,
-                                               const std::size_t compIndex)
+  std::string self_referential_indices_message(const edge_indices edgeIndices)
   {
-    return std::format("{}indices [target: {}, complementary index: {}] are self-referential",
-                       error_prefix(edgeIndices),
-                       target,
-                       compIndex);
+    return std::format("{}its partner is itself", error_prefix(edgeIndices));
   }
 
   [[nodiscard]]
-  std::string mismatched_weights_message(const edge_indices edgeIndices)
+  std::string mismatched_complementary_index_message(const edge_indices edgeIndices,
+                                                     const edge_indices partner,
+                                                     const std::size_t partnerComplementaryIndex)
   {
-    return std::format("{}mismatch between weights", error_prefix(edgeIndices));
+    return std::format("{}its partner, {}, has complementary index {}, not {}",
+                       error_prefix(edgeIndices),
+                       to_string(partner),
+                       partnerComplementaryIndex,
+                       edgeIndices.edge);
+  }
+
+  [[nodiscard]]
+  std::string mismatched_target_message(const edge_indices edgeIndices,
+                                        const edge_indices partner,
+                                        const std::size_t partnerTarget)
+  {
+    return std::format("{}its partner, {}, targets node {}, not {}",
+                       error_prefix(edgeIndices),
+                       to_string(partner),
+                       partnerTarget,
+                       edgeIndices.node);
+  }
+
+  [[nodiscard]]
+  std::string mismatched_weights_message(const edge_indices edgeIndices, const edge_indices partner)
+  {
+    return std::format("{}its partner, {}, has another weight", error_prefix(edgeIndices), to_string(partner));
   }
 
   [[nodiscard]]

@@ -1063,52 +1063,43 @@ namespace sequoia
               static_cast<std::size_t>(edgeIndex)
             };
             const auto target{edge.target_node()};
-            const auto compIndex{edge.complementary_index()};
+            const auto complementaryIndex{edge.complementary_index()};
             // In bounds only because make_edges calls validate_target_ranges first
             const auto& targetEdges{edges.begin()[target]};
             graph_errors::check_edge_complementary_index_range(
               edgeIndices,
               target,
               targetEdges.size(),
-              compIndex
+              complementaryIndex
             );
 
-            if((target == edgeIndices.node) && (compIndex == edgeIndices.edge))
+            if((target == edgeIndices.node) && (complementaryIndex == edgeIndices.edge))
+              throw std::logic_error{graph_errors::self_referential_indices_message(edgeIndices)};
+
+            const graph_errors::edge_indices partner{target, complementaryIndex};
+            const auto& partnerEdge{targetEdges.begin()[complementaryIndex]};
+            if(partnerEdge.complementary_index() != edgeIndices.edge)
             {
               throw std::logic_error{
-                graph_errors::self_referential_indices_message(edgeIndices, target, compIndex)
-              };
-            }
-            else if(const auto& targetEdge{targetEdges.begin()[compIndex]};
-                    targetEdge.complementary_index() != edgeIndices.edge)
-            {
-              throw std::logic_error{
-                graph_errors::reciprocated_index_message(
+                graph_errors::mismatched_complementary_index_message(
                   edgeIndices,
-                  "complementary",
-                  targetEdge.complementary_index(),
-                  edgeIndices.edge
+                  partner,
+                  partnerEdge.complementary_index()
                 )
               };
             }
-            else
-            {
-              graph_errors::check_reciprocated_index(
-                edgeIndices,
-                "target",
-                targetEdge.target_node(),
-                edgeIndices.node
-              );
 
-              if constexpr(!std::is_empty_v<edge_weight_type>)
-              {
-                if(edge.weight() != targetEdge.weight())
-                {
-                  throw std::logic_error{
-                    graph_errors::mismatched_weights_message(edgeIndices)
-                  };
-                }
-              }
+            if(partnerEdge.target_node() != edgeIndices.node)
+            {
+              throw std::logic_error{
+                graph_errors::mismatched_target_message(edgeIndices, partner, partnerEdge.target_node())
+              };
+            }
+
+            if constexpr(!std::is_empty_v<edge_weight_type>)
+            {
+              if(edge.weight() != partnerEdge.weight())
+                throw std::logic_error{graph_errors::mismatched_weights_message(edgeIndices, partner)};
             }
           }
         }
