@@ -205,6 +205,15 @@ join: at least one node index [0, 0] out of range - graph order is 0
 
 =======================================
 
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 291
+erasing a node throws for empty graph
+
+Expected Exception Type:
+[std::out_of_range]
+erase_node: node index 0 out of range - graph order is 0
+
+=======================================
+
 Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphWeightedTestingUtilities.hpp, Line 217
 Attempt to set a node weight which does not exist
 
@@ -223,7 +232,7 @@ node_storage::mutate_node_weight - index out of range!
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 316
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 327
 cbegin_edges throws when index is out of range
 
 Expected Exception Type:
@@ -232,7 +241,7 @@ cbegin_edges: node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 324
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 335
 cend_edges throws when index is out of range
 
 Expected Exception Type:
@@ -241,7 +250,7 @@ cend_edges: node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 332
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 343
 crbegin_edges throws when index is out of range
 
 Expected Exception Type:
@@ -250,7 +259,7 @@ crbegin_edges: node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 340
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 351
 crend_edges throws when index is out of range
 
 Expected Exception Type:
@@ -259,7 +268,7 @@ crend_edges: node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 348
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 359
 cedges throws when index is out of range
 
 Expected Exception Type:
@@ -268,7 +277,7 @@ cedges: node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 356
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 367
 swapping nodes throws if first index out of range
 
 Expected Exception Type:
@@ -277,7 +286,7 @@ node_storage::swap - index out of range
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 364
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 375
 swapping nodes throws if second index out of range
 
 Expected Exception Type:
@@ -286,7 +295,7 @@ node_storage::swap - index out of range
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 372
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 383
 joining nodes throws if first index out of range
 
 Expected Exception Type:
@@ -295,7 +304,7 @@ join: at least one node index [1, 0] out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 380
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 391
 joining nodes throws if second index out of range
 
 Expected Exception Type:
@@ -322,7 +331,7 @@ node_storage::mutate_node_weight - index out of range!
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 534
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 545
 swapping edges throws for first edge index out of range
 
 Expected Exception Type:
@@ -331,7 +340,7 @@ swap_edges: edge index 2 out of range for node 0, which has 2 edge(s)
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 542
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 553
 swapping edges throws for second edge index out of range
 
 Expected Exception Type:
@@ -340,7 +349,7 @@ swap_edges: edge index 2 out of range for node 0, which has 2 edge(s)
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 550
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 561
 swapping edges throws for node index out of range
 
 Expected Exception Type:
