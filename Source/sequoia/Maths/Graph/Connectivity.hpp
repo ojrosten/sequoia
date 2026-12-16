@@ -793,7 +793,8 @@ namespace sequoia
         // TODO: ensure strong exception guarantee (maybe just insist on
         // noexcept move assignment for m_Edges
 
-        if(!order() || (citer == cend_edges(citer.partition_index()))) return;
+        if(!order() || (citer == cend_edges(citer.partition_index())))
+          return;
 
         if constexpr (!is_directed(flavour))
         {
@@ -834,6 +835,7 @@ namespace sequoia
               auto found{std::ranges::find_if(cedges(partner), pred)};
 
               if(found == cend_edges(partner))
+              {
                 throw std::logic_error{
                   graph_errors::absent_partner_message(
                     "erase_edge",
@@ -841,6 +843,7 @@ namespace sequoia
                     {source, static_cast<edge_index_type>(std::ranges::distance(cbegin_edges(source), citer))}
                   )
                 };
+              }
 
               const auto partnerDist{std::ranges::distance(cbegin_edges(partner), found)};
 
@@ -890,9 +893,11 @@ namespace sequoia
             else
             {
               auto found{std::ranges::find_if(cbegin_edges(source), citer, pred)};
-              if(found == citer) found = std::ranges::find_if(std::ranges::next(citer), cend_edges(source), pred);
+              if(found == citer)
+                found = std::ranges::find_if(std::ranges::next(citer), cend_edges(source), pred);
 
               if(found == cend_edges(source))
+              {
                 throw std::logic_error{
                   graph_errors::absent_partner_message(
                     "erase_edge",
@@ -900,6 +905,7 @@ namespace sequoia
                     {source, static_cast<edge_index_type>(std::ranges::distance(cbegin_edges(source), citer))}
                   )
                 };
+              }
 
               auto dist{std::ranges::distance(cbegin_edges(source), citer)};
               if(std::ranges::distance(cbegin_edges(source), found) < dist) --dist;
@@ -1086,9 +1092,11 @@ namespace sequoia
               if constexpr(!std::is_empty_v<edge_weight_type>)
               {
                 if(edge.weight() != targetEdge.weight())
+                {
                   throw std::logic_error{
                     graph_errors::mismatched_weights_message("validate", edgeIndices)
                   };
+                }
               }
             }
           }
@@ -1133,7 +1141,8 @@ namespace sequoia
           edges,
           []() {},
           [](edge_index_type i, range_t hostRange) {
-            if(std::ranges::distance(hostRange) % 2) throw std::logic_error{odd_num_loops_message("validate", i)};
+            if(std::ranges::distance(hostRange) % 2)
+              throw std::logic_error{odd_num_loops_message("validate", i)};
           },
           [](edge_index_type i, edge_index_type target, range_t hostRange, range_t targetRange) {
             const partial_edge_counts counts{
@@ -1285,7 +1294,8 @@ namespace sequoia
           while(lowerIter != orderedEdges.cend_partition(i))
           {
             upperIter = std::ranges::upper_bound(lowerIter, orderedEdges.cend_partition(i), *lowerIter, graph_impl::edge_comparer{});
-            if constexpr(clusterEdges) upperIter = find_cluster_end(std::ranges::subrange{lowerIter, upperIter});
+            if constexpr(clusterEdges)
+              upperIter = find_cluster_end(std::ranges::subrange{lowerIter, upperIter});
 
             if(const auto target{lowerIter->target_node()}; target == i)
             {

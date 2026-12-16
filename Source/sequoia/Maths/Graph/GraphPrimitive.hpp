@@ -575,9 +575,11 @@ namespace sequoia
                                                                      std::size_t edgePartitions)
       {
         if(numNodes != edgePartitions)
+        {
           throw std::logic_error{
             graph_errors::inconsistent_initialization_message("check_initialization", numNodes, edgePartitions)
           };
+        }
 
         return edges;
       }

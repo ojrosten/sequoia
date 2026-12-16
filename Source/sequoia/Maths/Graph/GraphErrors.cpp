@@ -162,11 +162,13 @@ namespace sequoia::maths::graph_errors
     if(!counts.from_target)
     {
       if(counts.to_target == 1)
+      {
         return std::format("{}Node {}'s edge to node {} has no reciprocal{}",
                            error_prefix(method),
                            counts.node,
                            counts.target,
                            ofEqualWeight);
+      }
 
       return std::format("{}Node {}'s {} edges{} to node {} have no reciprocal{}",
                          error_prefix(method),
