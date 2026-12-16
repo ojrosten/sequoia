@@ -194,7 +194,7 @@ namespace sequoia
       [[nodiscard]]
       constexpr const_edge_iterator cbegin_edges(const edge_index_type node) const
       {
-        graph_errors::check_node_index_range("cbegin_edges", order(), node);
+        graph_errors::check_node_index_range(order(), node);
 
         return m_Edges.cbegin_partition(node);
       }
@@ -202,7 +202,7 @@ namespace sequoia
       [[nodiscard]]
       constexpr const_edge_iterator cend_edges(const edge_index_type node) const
       {
-        graph_errors::check_node_index_range("cend_edges", order(), node);
+        graph_errors::check_node_index_range(order(), node);
 
         return m_Edges.cend_partition(node);
       }
@@ -210,7 +210,7 @@ namespace sequoia
       [[nodiscard]]
       constexpr const_reverse_edge_iterator crbegin_edges(const edge_index_type node) const
       {
-        graph_errors::check_node_index_range("crbegin_edges", order(), node);
+        graph_errors::check_node_index_range(order(), node);
 
         return m_Edges.crbegin_partition(node);
       }
@@ -218,7 +218,7 @@ namespace sequoia
       [[nodiscard]]
       constexpr const_reverse_edge_iterator crend_edges(const edge_index_type node) const
       {
-        graph_errors::check_node_index_range("crend_edges", order(), node);
+        graph_errors::check_node_index_range(order(), node);
 
         return m_Edges.crend_partition(node);
       }
@@ -226,7 +226,7 @@ namespace sequoia
       [[nodiscard]]
       constexpr const_edges_range cedges(const edge_index_type node) const
       {
-        graph_errors::check_node_index_range("cedges", order(), node);
+        graph_errors::check_node_index_range(order(), node);
 
         return {m_Edges.cbegin_partition(node), m_Edges.cend_partition(node)};
       }
@@ -411,7 +411,6 @@ namespace sequoia
       constexpr void swap_edges(edge_index_type node, edge_index_type i, edge_index_type j)
       {
         graph_errors::check_edge_swap_indices(
-          "swap_edges",
           node,
           i,
           j,
@@ -425,7 +424,7 @@ namespace sequoia
       // TODO: change semantics to non-throwing?
       constexpr void swap_nodes(edge_index_type i, edge_index_type j)
       {
-        graph_errors::check_node_index_range("swap_nodes", order(), i, j);
+        graph_errors::check_node_index_range(order(), i, j);
 
         if(i == j) return;
 
@@ -547,7 +546,7 @@ namespace sequoia
       [[nodiscard]]
       constexpr edge_iterator begin_edges(const edge_index_type node)
       {
-        graph_errors::check_node_index_range("begin_edges", order(), node);
+        graph_errors::check_node_index_range(order(), node);
 
         return m_Edges.begin_partition(node);
       }
@@ -555,7 +554,7 @@ namespace sequoia
       [[nodiscard]]
       constexpr edge_iterator end_edges(const edge_index_type node)
       {
-        graph_errors::check_node_index_range("end_edges", order(), node);
+        graph_errors::check_node_index_range(order(), node);
 
         return m_Edges.end_partition(node);
       }
@@ -563,7 +562,7 @@ namespace sequoia
       [[nodiscard]]
       constexpr const_edge_iterator begin_edges(const edge_index_type node) const
       {
-          graph_errors::check_node_index_range("begin_edges", order(), node);
+          graph_errors::check_node_index_range(order(), node);
 
           return m_Edges.begin_partition(node);
       }
@@ -571,7 +570,7 @@ namespace sequoia
       [[nodiscard]]
       constexpr const_edge_iterator end_edges(const edge_index_type node) const
       {
-          graph_errors::check_node_index_range("end_edges", order(), node);
+          graph_errors::check_node_index_range(order(), node);
 
           return m_Edges.end_partition(node);
       }
@@ -579,7 +578,7 @@ namespace sequoia
       [[nodiscard]]
       constexpr reverse_edge_iterator rbegin_edges(const edge_index_type node)
       {
-        graph_errors::check_node_index_range("rbegin_edges", order(), node);
+        graph_errors::check_node_index_range(order(), node);
 
         return m_Edges.rbegin_partition(node);
       }
@@ -587,7 +586,7 @@ namespace sequoia
       [[nodiscard]]
       constexpr reverse_edge_iterator rend_edges(const edge_index_type node)
       {
-        graph_errors::check_node_index_range("rend_edges", order(), node);
+        graph_errors::check_node_index_range(order(), node);
 
         return m_Edges.rend_partition(node);
       }
@@ -595,7 +594,7 @@ namespace sequoia
       [[nodiscard]]
       constexpr const_reverse_edge_iterator rbegin_edges(const edge_index_type node) const
       {
-          graph_errors::check_node_index_range("rbegin_edges", order(), node);
+          graph_errors::check_node_index_range(order(), node);
 
           return m_Edges.rbegin_partition(node);
       }
@@ -603,7 +602,7 @@ namespace sequoia
       [[nodiscard]]
       constexpr const_reverse_edge_iterator rend_edges(const edge_index_type node) const
       {
-          graph_errors::check_node_index_range("rend_edges", order(), node);
+          graph_errors::check_node_index_range(order(), node);
 
           return m_Edges.rend_partition(node);
       }
@@ -634,7 +633,7 @@ namespace sequoia
 
       void erase_node(const size_type node)
       {
-        graph_errors::check_node_index_range("erase_node", order(), node);
+        graph_errors::check_node_index_range(order(), node);
 
         if constexpr(!is_directed(flavour))
         {
@@ -698,7 +697,7 @@ namespace sequoia
                   && initializable_from<edge_weight_type, Args...>)
       void join(const edge_index_type node1, const edge_index_type node2, Args&&... args)
       {
-        graph_errors::check_node_index_range("join", order(), node1, node2);
+        graph_errors::check_node_index_range(order(), node1, node2);
 
         add_to_partition(node1, node2, std::forward<Args>(args)...);
 
@@ -713,7 +712,7 @@ namespace sequoia
                   && initializable_from<edge_weight_type, Args...>)
       void join(const edge_index_type node1, const edge_index_type node2, edge_meta_data_type meta1, edge_meta_data_type meta2, Args&&... args)
       {
-        graph_errors::check_node_index_range("join", order(), node1, node2);
+        graph_errors::check_node_index_range(order(), node1, node2);
 
         add_to_partition(node1, node2, std::move(meta1), std::forward<Args>(args)...);
 
@@ -766,7 +765,7 @@ namespace sequoia
         insert_join(const_edge_iterator citer1, const edge_index_type pos2, Args&&... args)
       {
         const auto node{citer1.partition_index()};
-        graph_errors::check_edge_insertion_index("insert_join", node, std::ranges::size(cedges(node)) + 1, pos2);
+        graph_errors::check_edge_insertion_index(node, std::ranges::size(cedges(node)) + 1, pos2);
 
         citer1 = insert_to_partition(citer1, node, pos2, std::forward<Args>(args)...);
 
@@ -781,7 +780,7 @@ namespace sequoia
         insert_join(const_edge_iterator citer1, const edge_index_type pos2, edge_meta_data_type meta1, edge_meta_data_type meta2, Args&&... args)
       {
         const auto node{citer1.partition_index()};
-        graph_errors::check_edge_insertion_index("insert_join", node, std::ranges::size(cedges(node)) + 1, pos2);
+        graph_errors::check_edge_insertion_index(node, std::ranges::size(cedges(node)) + 1, pos2);
 
         citer1 = insert_to_partition(citer1, node, pos2, std::move(meta1), std::forward<Args>(args)...);
 
@@ -838,7 +837,6 @@ namespace sequoia
               {
                 throw std::logic_error{
                   graph_errors::absent_partner_message(
-                    "erase_edge",
                     partner,
                     {source, static_cast<edge_index_type>(std::ranges::distance(cbegin_edges(source), citer))}
                   )
@@ -900,7 +898,6 @@ namespace sequoia
               {
                 throw std::logic_error{
                   graph_errors::absent_partner_message(
-                    "erase_edge",
                     source,
                     {source, static_cast<edge_index_type>(std::ranges::distance(cbegin_edges(source), citer))}
                   )
@@ -992,7 +989,7 @@ namespace sequoia
               static_cast<std::size_t>(nodeIndex),
               static_cast<std::size_t>(edgeIndex)
             };
-            graph_errors::check_edge_target_index_range("validate", edgeIndices, edges.size(), edge.target_node());
+            graph_errors::check_edge_target_index_range(edgeIndices, edges.size(), edge.target_node());
           }
         }
 
@@ -1070,7 +1067,6 @@ namespace sequoia
             // In bounds only because make_edges calls validate_target_ranges first
             const auto& targetEdges{edges.begin()[target]};
             graph_errors::check_edge_complementary_index_range(
-              "validate",
               edgeIndices,
               target,
               targetEdges.size(),
@@ -1080,7 +1076,7 @@ namespace sequoia
             if((target == edgeIndices.node) && (compIndex == edgeIndices.edge))
             {
               throw std::logic_error{
-                graph_errors::self_referential_indices_message("validate", edgeIndices, target, compIndex)
+                graph_errors::self_referential_indices_message(edgeIndices, target, compIndex)
               };
             }
             else if(const auto& targetEdge{targetEdges.begin()[compIndex]};
@@ -1088,7 +1084,6 @@ namespace sequoia
             {
               throw std::logic_error{
                 graph_errors::reciprocated_index_message(
-                  "validate",
                   edgeIndices,
                   "complementary",
                   targetEdge.complementary_index(),
@@ -1099,7 +1094,6 @@ namespace sequoia
             else
             {
               graph_errors::check_reciprocated_index(
-                "validate",
                 edgeIndices,
                 "target",
                 targetEdge.target_node(),
@@ -1111,7 +1105,7 @@ namespace sequoia
                 if(edge.weight() != targetEdge.weight())
                 {
                   throw std::logic_error{
-                    graph_errors::mismatched_weights_message("validate", edgeIndices)
+                    graph_errors::mismatched_weights_message(edgeIndices)
                   };
                 }
               }
@@ -1145,7 +1139,7 @@ namespace sequoia
           []() {},
           [](edge_index_type i, range_t hostRange) {
             if(std::ranges::distance(hostRange) % 2)
-              throw std::logic_error{odd_num_loops_message("validate", i)};
+              throw std::logic_error{odd_num_loops_message(i)};
           },
           [](edge_index_type i, edge_index_type target, range_t hostRange, range_t targetRange) {
             const partial_edge_counts counts{
@@ -1161,7 +1155,7 @@ namespace sequoia
                 std::is_empty_v<edge_weight_type> ? edge_weighting::unweighted : edge_weighting::weighted
               };
               throw std::logic_error{
-                absent_reciprocated_partial_edge_message("validate", counts, edgeWeighting)
+                absent_reciprocated_partial_edge_message(counts, edgeWeighting)
               };
             }
           }
@@ -1498,7 +1492,7 @@ namespace sequoia
           {
             const auto node{citer.partition_index()};
             const auto edgeIndex{static_cast<std::size_t>(std::ranges::distance(cbegin_edges(node), citer))};
-            throw std::logic_error{ graph_errors::absent_partner_weight_message("manipulate_partner_edge_weight", {node, edgeIndex}) };
+            throw std::logic_error{ graph_errors::absent_partner_weight_message({node, edgeIndex}) };
           }
         }
       }

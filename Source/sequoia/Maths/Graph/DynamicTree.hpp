@@ -294,7 +294,7 @@ namespace sequoia::maths
   auto root_weight_iter(const basic_tree_adaptor<T>& adaptor)
   {
     const auto& tree{adaptor.tree()};
-    graph_errors::check_node_index_range("root_weight_iter", tree.order(), adaptor.node());
+    graph_errors::check_node_index_range(tree.order(), adaptor.node());
 
     return tree.cbegin_node_weights() + numeric::unchecked_conversion_to<std::ptrdiff_t>(adaptor.node());
   }

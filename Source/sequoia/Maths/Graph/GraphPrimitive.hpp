@@ -163,7 +163,7 @@ namespace sequoia
         if(last <= first)
           return;
 
-        graph_errors::check_node_index_range("sort_nodes", Connectivity::order(), last - 1uz);
+        graph_errors::check_node_index_range(Connectivity::order(), last - 1uz);
 
         const auto sortedNodes{
           [first, last, &c]() {
@@ -495,7 +495,7 @@ namespace sequoia
       template<class... Args>
       size_type insert_node(const size_type pos, Args&&... args)
       {
-        graph_errors::check_node_insertion_index("insert_node", this->order(), pos);
+        graph_errors::check_node_insertion_index(this->order(), pos);
 
         insertion_sentinel sentinel{*this, pos};
         insert_node_weight(pos, std::forward<Args>(args)...);
@@ -577,7 +577,7 @@ namespace sequoia
         if(numNodes != edgePartitions)
         {
           throw std::logic_error{
-            graph_errors::inconsistent_initialization_message("check_initialization", numNodes, edgePartitions)
+            graph_errors::inconsistent_initialization_message(numNodes, edgePartitions)
           };
         }
 

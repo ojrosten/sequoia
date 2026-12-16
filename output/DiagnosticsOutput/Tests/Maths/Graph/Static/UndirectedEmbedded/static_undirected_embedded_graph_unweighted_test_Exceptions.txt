@@ -10,7 +10,7 @@ Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphUnweigh
 
 Expected Exception Type:
 [std::logic_error]
-validate [node: 0, edge: 0]: complementary index 1 out of range for node 0, which has 1 edge(s)
+[node: 0, edge: 0]: complementary index 1 out of range for node 0, which has 1 edge(s)
 
 =======================================
 
@@ -18,7 +18,7 @@ Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphUnweigh
 
 Expected Exception Type:
 [std::logic_error]
-validate [node: 0, edge: 0]: indices [target: 0, complementary index: 0] are self-referential
+[node: 0, edge: 0]: indices [target: 0, complementary index: 0] are self-referential
 
 =======================================
 

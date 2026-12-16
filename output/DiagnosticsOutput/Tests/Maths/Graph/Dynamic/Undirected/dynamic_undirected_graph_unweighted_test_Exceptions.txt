@@ -3,7 +3,7 @@ Target index of edge out of range
 
 Expected Exception Type:
 [std::out_of_range]
-validate [node: 0, edge: 0]: target index 1 out of range - graph order is 1
+[node: 0, edge: 0]: target index 1 out of range - graph order is 1
 
 =======================================
 
@@ -12,7 +12,7 @@ Mismatched loop
 
 Expected Exception Type:
 [std::logic_error]
-validate: odd number of loop edges for node 0
+odd number of loop edges for node 0
 
 =======================================
 
@@ -21,7 +21,7 @@ Target index of edge out of range, for an edge listed before one in range
 
 Expected Exception Type:
 [std::out_of_range]
-validate [node: 0, edge: 0]: target index 2 out of range - graph order is 2
+[node: 0, edge: 0]: target index 2 out of range - graph order is 2
 
 =======================================
 
@@ -30,7 +30,7 @@ Mismatched partial edges
 
 Expected Exception Type:
 [std::logic_error]
-validate: node 0's edge to node 1 has no reciprocal
+node 0's edge to node 1 has no reciprocal
 
 =======================================
 
@@ -39,7 +39,7 @@ Mismatched loop
 
 Expected Exception Type:
 [std::logic_error]
-validate: odd number of loop edges for node 1
+odd number of loop edges for node 1
 
 =======================================
 
@@ -48,7 +48,7 @@ A partial edge with no reciprocal
 
 Expected Exception Type:
 [std::logic_error]
-validate: node 0's edge to node 2 has no reciprocal
+node 0's edge to node 2 has no reciprocal
 
 =======================================
 
@@ -57,7 +57,7 @@ Parallel partial edges with no reciprocal
 
 Expected Exception Type:
 [std::logic_error]
-validate: node 0's 2 edges to node 2 have no reciprocal
+node 0's 2 edges to node 2 have no reciprocal
 
 =======================================
 
@@ -66,7 +66,7 @@ More partial edges one way than the other
 
 Expected Exception Type:
 [std::logic_error]
-validate: node 0 has 2 edges to node 2, but node 2 has 1 to node 0
+node 0 has 2 edges to node 2, but node 2 has 1 to node 0
 
 =======================================
 
@@ -75,7 +75,7 @@ Fewer partial edges one way than the other
 
 Expected Exception Type:
 [std::logic_error]
-validate: node 2 has 2 edges to node 1, but node 1 has 1 to node 2
+node 2 has 2 edges to node 1, but node 1 has 1 to node 2
 
 =======================================
 
@@ -84,7 +84,7 @@ cbegin_edges throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-cbegin_edges: node index 0 out of range - graph order is 0
+node index 0 out of range - graph order is 0
 
 =======================================
 
@@ -93,7 +93,7 @@ cend_edges throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-cend_edges: node index 0 out of range - graph order is 0
+node index 0 out of range - graph order is 0
 
 =======================================
 
@@ -102,7 +102,7 @@ crbegin_edges throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-crbegin_edges: node index 0 out of range - graph order is 0
+node index 0 out of range - graph order is 0
 
 =======================================
 
@@ -111,7 +111,7 @@ crend_edges throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-crend_edges: node index 0 out of range - graph order is 0
+node index 0 out of range - graph order is 0
 
 =======================================
 
@@ -120,7 +120,7 @@ cedges throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-cedges: node index 0 out of range - graph order is 0
+node index 0 out of range - graph order is 0
 
 =======================================
 
@@ -129,7 +129,7 @@ swapping nodes throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-swap_nodes: at least one of node indices 0 and 0 out of range - graph order is 0
+at least one of node indices 0 and 0 out of range - graph order is 0
 
 =======================================
 
@@ -138,7 +138,7 @@ swapping edges throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-cedges: node index 0 out of range - graph order is 0
+node index 0 out of range - graph order is 0
 
 =======================================
 
@@ -147,7 +147,7 @@ joining nodes throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-join: at least one of node indices 0 and 0 out of range - graph order is 0
+at least one of node indices 0 and 0 out of range - graph order is 0
 
 =======================================
 
@@ -156,7 +156,7 @@ erasing a node throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-erase_node: node index 0 out of range - graph order is 0
+node index 0 out of range - graph order is 0
 
 =======================================
 
@@ -165,7 +165,7 @@ cbegin_edges throws when index is out of range
 
 Expected Exception Type:
 [std::out_of_range]
-cbegin_edges: node index 1 out of range - graph order is 1
+node index 1 out of range - graph order is 1
 
 =======================================
 
@@ -174,7 +174,7 @@ cend_edges throws when index is out of range
 
 Expected Exception Type:
 [std::out_of_range]
-cend_edges: node index 1 out of range - graph order is 1
+node index 1 out of range - graph order is 1
 
 =======================================
 
@@ -183,7 +183,7 @@ crbegin_edges throws when index is out of range
 
 Expected Exception Type:
 [std::out_of_range]
-crbegin_edges: node index 1 out of range - graph order is 1
+node index 1 out of range - graph order is 1
 
 =======================================
 
@@ -192,7 +192,7 @@ crend_edges throws when index is out of range
 
 Expected Exception Type:
 [std::out_of_range]
-crend_edges: node index 1 out of range - graph order is 1
+node index 1 out of range - graph order is 1
 
 =======================================
 
@@ -201,7 +201,7 @@ cedges throws when index is out of range
 
 Expected Exception Type:
 [std::out_of_range]
-cedges: node index 1 out of range - graph order is 1
+node index 1 out of range - graph order is 1
 
 =======================================
 
@@ -210,7 +210,7 @@ swapping nodes throws if first index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-swap_nodes: at least one of node indices 1 and 0 out of range - graph order is 1
+at least one of node indices 1 and 0 out of range - graph order is 1
 
 =======================================
 
@@ -219,7 +219,7 @@ swapping nodes throws if second index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-swap_nodes: at least one of node indices 0 and 1 out of range - graph order is 1
+at least one of node indices 0 and 1 out of range - graph order is 1
 
 =======================================
 
@@ -228,7 +228,7 @@ joining nodes throws if first index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-join: at least one of node indices 1 and 0 out of range - graph order is 1
+at least one of node indices 1 and 0 out of range - graph order is 1
 
 =======================================
 
@@ -237,7 +237,7 @@ joining nodes throws if second index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-join: at least one of node indices 0 and 1 out of range - graph order is 1
+at least one of node indices 0 and 1 out of range - graph order is 1
 
 =======================================
 
@@ -246,7 +246,7 @@ swapping edges throws for first edge index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-swap_edges: edge index 2 out of range for node 0, which has 2 edge(s)
+edge index 2 out of range for node 0, which has 2 edge(s)
 
 =======================================
 
@@ -255,7 +255,7 @@ swapping edges throws for second edge index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-swap_edges: edge index 2 out of range for node 0, which has 2 edge(s)
+edge index 2 out of range for node 0, which has 2 edge(s)
 
 =======================================
 
@@ -264,7 +264,7 @@ swapping edges throws for node index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-cedges: node index 1 out of range - graph order is 1
+node index 1 out of range - graph order is 1
 
 =======================================
 
