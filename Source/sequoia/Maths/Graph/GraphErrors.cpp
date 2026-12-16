@@ -147,7 +147,7 @@ namespace sequoia::maths::graph_errors
   [[nodiscard]]
   std::string mismatched_weights_message(std::string_view method, const edge_indices edgeIndices)
   {
-    return error_prefix(method, edgeIndices).append("Mismatch between weights");
+    return std::format("{}Mismatch between weights", error_prefix(method, edgeIndices));
   }
 
   [[nodiscard]]
@@ -203,7 +203,7 @@ namespace sequoia::maths::graph_errors
   [[nodiscard]]
   std::string absent_partner_weight_message(std::string_view method, const edge_indices edgeIndices)
   {
-    return error_prefix(method, edgeIndices).append("Partner weight not found");
+    return std::format("{}Partner weight not found", error_prefix(method, edgeIndices));
   }
 
   [[nodiscard]]
