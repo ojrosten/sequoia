@@ -23,6 +23,7 @@
 #include <queue>
 #include <ranges>
 #include <semaphore>
+#include <span>
 #include <stdexcept>
 #include <stop_token>
 #include <thread>
@@ -44,7 +45,7 @@ namespace sequoia::testing
                destroyed unrun, adds nothing.
      */
     [[nodiscard]]
-    std::size_t sum_results(std::vector<std::future<std::size_t>> futures)
+    std::size_t sum_results(std::span<std::future<std::size_t>> futures)
     {
       auto resultOrZero{
         [](std::future<std::size_t>& f) -> std::size_t {
@@ -71,17 +72,38 @@ namespace sequoia::testing
       return std::ranges::fold_left(futures, 0uz, addResult);
     }
 
-    /** \brief Calls `fn` on each of `n` new threads, and returns the calls'
-               futures.
+    /** \brief An RAII wrapper of threads that each call a copy of a function
+               object.
+
+        The wrapper holds the future of each call. The wrapper's constructor
+        starts every thread, and its destructor joins every thread.
      */
     template<class Fn>
-    [[nodiscard]]
-    std::vector<std::future<std::invoke_result_t<Fn>>> call_concurrently(const std::size_t n, Fn fn)
-      requires    std::invocable<Fn>
+      requires    std::invocable<Fn&>
                && std::copy_constructible<Fn>
+    class [[nodiscard]] concurrent_calls
     {
-      return call_repeatedly(n, [&fn](){ return std::async(std::launch::async, fn); });
-    }
+    public:
+      using result_type = std::invoke_result_t<Fn&>;
+
+      concurrent_calls(const std::size_t n, const Fn& fn)
+      {
+        m_Futures.reserve(n);
+        m_Threads.reserve(n);
+        for([[maybe_unused]] const auto i : std::views::iota(0uz, n))
+        {
+          std::packaged_task<result_type()> call{fn};
+          m_Futures.push_back(call.get_future());
+          m_Threads.emplace_back(std::move(call));
+        }
+      }
+
+      [[nodiscard]]
+      std::span<std::future<result_type>> futures() noexcept { return m_Futures; }
+    private:
+      std::vector<std::future<result_type>> m_Futures{};
+      std::vector<std::jthread>             m_Threads{};
+    };
 
     /** \brief Calls `attempt` until either a call returns `true` or `deadline`
                has passed; returns whether a call returned `true`.
@@ -538,28 +560,29 @@ namespace sequoia::testing
   {
     constexpr std::size_t numCalls{4};
 
-    // The calling thread counts the latch down and waits for it, as each call
-    // does, so that a call which runs on the calling thread, whether before or
-    // after `call_concurrently` returns, keeps the latch's counter above zero
-    // until the deadline
-    std::latch everyCallStarted{numCalls + 1};
+    // The calls use the latch, so the latch outlives the calls. The test's own
+    // thread counts the latch down and waits for it, as each call does, so
+    // that a call which runs on the test's thread, whether before or after the
+    // constructor of `concurrent_calls` returns, keeps the latch's counter
+    // above zero until the deadline.
+    std::latch everyCallRunning{numCalls + 1};
 
     auto awaitEveryCall{
-      [&everyCallStarted]() {
-        everyCallStarted.count_down();
-        return try_wait_for(everyCallStarted, deadline_for_a_hang) ? 1uz : 0uz;
+      [&everyCallRunning]() {
+        everyCallRunning.count_down();
+        return try_wait_for(everyCallRunning, deadline_for_a_hang) ? 1uz : 0uz;
       }
     };
 
-    auto calls{call_concurrently(numCalls, awaitEveryCall)};
-    everyCallStarted.count_down();
-    std::ignore = try_wait_for(everyCallStarted, deadline_for_a_hang);
+    concurrent_calls calls{numCalls, awaitEveryCall};
+    everyCallRunning.count_down();
+    std::ignore = try_wait_for(everyCallRunning, deadline_for_a_hang);
 
     check(equality,
           std::format("Each of {} concurrent calls runs on a thread of its own, at once with the others "
-                      "and with the calling thread",
+                      "and with the thread that makes them",
                       numCalls),
-          sum_results(std::move(calls)),
+          sum_results(calls.futures()),
           numCalls);
   }
 
@@ -610,11 +633,12 @@ namespace sequoia::testing
         auto pushTask{[&pool](){ return pool.push([](){ return 1uz; }); }};
         startingGate.count_down();
         std::ignore = try_wait_for(startingGate, deadline_for_a_hang);
-        return sum_results(call_repeatedly(pushesPerPusher, pushTask));
+        auto pushResults{call_repeatedly(pushesPerPusher, pushTask)};
+        return sum_results(pushResults);
       }
     };
 
-    auto pusherSums{call_concurrently(numPushers, pushAndSum)};
+    concurrent_calls pushers{numPushers, pushAndSum};
 
     // This check sees a task that a push loses; a race between pushes that
     // loses no task is ThreadSanitizer's to see
@@ -624,7 +648,7 @@ namespace sequoia::testing
                       pushesPerPusher,
                       numThreads,
                       poolKind),
-          sum_results(std::move(pusherSums)),
+          sum_results(pushers.futures()),
           numPushers * pushesPerPusher);
   }
 
@@ -690,13 +714,15 @@ namespace sequoia::testing
       }
     };
 
+    auto firstTaskResults{call_repeatedly(numThreads, pushTask)};
+
     check(equality,
           std::format("A pin: each of the first {} tasks pushed to a new {}-thread pool with {} "
                       "has a thread of its own",
                       numThreads,
                       numThreads,
                       poolKind),
-          sum_results(call_repeatedly(numThreads, pushTask)),
+          sum_results(firstTaskResults),
           numThreads);
   }
 
@@ -773,7 +799,7 @@ namespace sequoia::testing
       }
     };
 
-    auto acceptedCounts{call_concurrently(numPushers, pushUntilRefused)};
+    concurrent_calls pushers{numPushers, pushUntilRefused};
 
     // Each pusher has made its first push before `join` begins, so that the
     // pushes overlap `join`
@@ -781,7 +807,7 @@ namespace sequoia::testing
     pool.join();
     pushingStopSource.request_stop();
 
-    const auto acceptedTotal{sum_results(std::move(acceptedCounts))};
+    const auto acceptedTotal{sum_results(pushers.futures())};
 
     check(equality,
           std::format("While {} threads push to a {}-thread pool with {} and it joins, "
@@ -875,11 +901,11 @@ namespace sequoia::testing
       }
     };
 
-    auto countsAfterJoin{call_concurrently(numJoiners, joinThenCount)};
+    concurrent_calls joiners{numJoiners, joinThenCount};
 
     // This check sees a join that returns before a task finishes, or that
     // throws; a race between the calls of `join` is ThreadSanitizer's to see
-    for(auto& count : countsAfterJoin)
+    for(auto& count : joiners.futures())
     {
       check(equality,
             std::format("Each of {} concurrent joins of a {}-thread pool with {} returns once every task has run",
