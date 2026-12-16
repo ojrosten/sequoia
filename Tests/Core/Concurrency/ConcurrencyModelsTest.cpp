@@ -76,7 +76,8 @@ namespace sequoia::testing
                object.
 
         The wrapper holds the future of each call. The wrapper's constructor
-        starts every thread, and its destructor joins every thread.
+        starts a new thread for each call, and returns without waiting for
+        any call. The wrapper's destructor joins every thread.
      */
     template<class Fn>
       requires    std::invocable<Fn&>
@@ -97,6 +98,9 @@ namespace sequoia::testing
           m_Threads.emplace_back(std::move(packagedCall));
         }
       }
+
+      concurrent_calls(const concurrent_calls&)            = delete;
+      concurrent_calls& operator=(const concurrent_calls&) = delete;
 
       [[nodiscard]]
       std::span<std::future<result_type>> futures() noexcept { return m_Futures; }
@@ -560,30 +564,28 @@ namespace sequoia::testing
   {
     constexpr std::size_t numCalls{4};
 
-    // The calls use the latch, so the latch outlives the calls. The test's own
-    // thread counts the latch down and waits for it, as each call does, so
-    // that a call which runs on the test's thread, whether before or after the
-    // constructor of `concurrent_calls` returns, keeps the latch's counter
-    // above zero until the deadline.
+    // Each call of `calls` uses the latch, so the latch outlives `calls`. The
+    // test's thread makes the same call, and the check counts that call's
+    // result too, so that a call of `calls` run on the test's thread fails
+    // the check, whether it runs within the constructor or after it.
     std::latch everyCallRunning{numCalls + 1};
 
-    auto awaitEveryCall{
+    auto awaitEveryCallRunning{
       [&everyCallRunning]() {
         everyCallRunning.count_down();
         return try_wait_for(everyCallRunning, deadline_for_a_hang) ? 1uz : 0uz;
       }
     };
 
-    concurrent_calls calls{numCalls, awaitEveryCall};
-    everyCallRunning.count_down();
-    std::ignore = try_wait_for(everyCallRunning, deadline_for_a_hang);
+    concurrent_calls calls{numCalls, awaitEveryCallRunning};
+    const auto testThreadResult{awaitEveryCallRunning()};
 
     check(equality,
           std::format("Each of {} concurrent calls runs on a thread of its own, at once with the others "
                       "and with the thread that makes them",
                       numCalls),
-          sum_results(calls.futures()),
-          numCalls);
+          testThreadResult + sum_results(calls.futures()),
+          numCalls + 1);
   }
 
   void threading_models_test::test_thread_pools()
