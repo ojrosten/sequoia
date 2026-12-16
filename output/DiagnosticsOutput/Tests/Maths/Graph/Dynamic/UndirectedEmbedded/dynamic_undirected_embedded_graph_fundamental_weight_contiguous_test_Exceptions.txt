@@ -1,4 +1,4 @@
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 247
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 248
 Target index of edge out of range
 
 Expected Exception Type:
@@ -7,7 +7,7 @@ validate [node: 0, edge: 0]: target index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 248
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 252
 Complementary index of edge out of range
 
 Expected Exception Type:
@@ -16,7 +16,7 @@ validate [node: 0, edge: 0]: complementary index 1 out of range for node 0, whic
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 249
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 256
 Self-referential complementary index
 
 Expected Exception Type:
@@ -25,7 +25,7 @@ validate [node: 0, edge: 0]: indices [target: 0, complementary index: 0] are sel
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 250
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 260
 Mismatched complementary indices
 
 Expected Exception Type:
@@ -34,7 +34,7 @@ validate [node: 0, edge: 0]: reciprocated complementary index 1 does not match 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 251
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 264
 Mismatched complementary indices
 
 Expected Exception Type:
@@ -43,7 +43,7 @@ validate [node: 0, edge: 0]: reciprocated complementary index 2 does not match 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 254
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 270
 Mismatched complementary indices
 
 Expected Exception Type:
@@ -52,7 +52,7 @@ validate [node: 0, edge: 0]: reciprocated complementary index 1 does not match 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 258
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 276
 Mismatched reciprocated target index
 
 Expected Exception Type:
@@ -61,7 +61,7 @@ validate [node: 2, edge: 0]: reciprocated target index 1 does not match 2
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 144
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 145
 Mismatched weights
 
 Expected Exception Type:
@@ -70,7 +70,7 @@ validate [node: 0, edge: 0]: mismatch between weights
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 147
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 151
 Mismatched weights
 
 Expected Exception Type:
@@ -79,7 +79,7 @@ validate [node: 0, edge: 0]: mismatch between weights
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 149
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 156
 Mismatched edge/node initialization
 
 Expected Exception Type:
@@ -88,7 +88,7 @@ check_initialization: 1 node weight(s), but 0 edge partition(s)
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 150
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 160
 Mismatched edge/node initialization
 
 Expected Exception Type:
@@ -97,7 +97,7 @@ check_initialization: 2 node weight(s), but 1 edge partition(s)
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 151
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 164
 Mismatched edge/node initialization
 
 Expected Exception Type:
@@ -106,7 +106,7 @@ check_initialization: 2 node weight(s), but 1 edge partition(s)
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 152
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 168
 Mismatched edge/node initialization
 
 Expected Exception Type:
@@ -115,7 +115,7 @@ check_initialization: 1 node weight(s), but 2 edge partition(s)
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 153
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 172
 Mismatched edge/node initialization
 
 Expected Exception Type:
@@ -124,7 +124,7 @@ check_initialization: 1 node weight(s), but 2 edge partition(s)
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 277
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 295
 cbegin_edges throws for empty graph
 
 Expected Exception Type:
@@ -133,7 +133,7 @@ cbegin_edges: node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 285
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 303
 cend_edges throws for empty graph
 
 Expected Exception Type:
@@ -142,7 +142,7 @@ cend_edges: node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 293
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 311
 crbegin_edges throws for empty graph
 
 Expected Exception Type:
@@ -151,7 +151,7 @@ crbegin_edges: node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 301
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 319
 crend_edges throws for empty graph
 
 Expected Exception Type:
@@ -160,7 +160,7 @@ crend_edges: node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 309
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 327
 cedges throws for empty graph
 
 Expected Exception Type:
@@ -169,7 +169,7 @@ cedges: node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 317
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 335
 swapping nodes throws for empty graph
 
 Expected Exception Type:
@@ -178,7 +178,7 @@ node_storage::swap - index out of range
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 325
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 343
 joining nodes throws for empty graph
 
 Expected Exception Type:
@@ -187,7 +187,7 @@ join: at least one of node indices 0 and 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 334
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 352
 erasing a node throws for empty graph
 
 Expected Exception Type:
@@ -196,7 +196,7 @@ erase_node: node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 231
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 252
 Attempt to set a node weight which does not exist
 
 Expected Exception Type:
@@ -205,7 +205,7 @@ node_storage::set_node_weight - index out of range!
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 241
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 262
 Attempt to mutate a node weight which does not exist
 
 Expected Exception Type:
@@ -214,7 +214,7 @@ node_storage::mutate_node_weight - index out of range!
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 370
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 388
 cbegin_edges throws when index is out of range
 
 Expected Exception Type:
@@ -223,7 +223,7 @@ cbegin_edges: node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 378
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 396
 cend_edges throws when index is out of range
 
 Expected Exception Type:
@@ -232,7 +232,7 @@ cend_edges: node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 386
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 404
 crbegin_edges throws when index is out of range
 
 Expected Exception Type:
@@ -241,7 +241,7 @@ crbegin_edges: node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 394
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 412
 crend_edges throws when index is out of range
 
 Expected Exception Type:
@@ -250,7 +250,7 @@ crend_edges: node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 402
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 420
 cedges throws when index is out of range
 
 Expected Exception Type:
@@ -259,7 +259,7 @@ cedges: node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 410
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 428
 swapping nodes throws if first index out of range
 
 Expected Exception Type:
@@ -268,7 +268,7 @@ node_storage::swap - index out of range
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 418
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 436
 swapping nodes throws if second index out of range
 
 Expected Exception Type:
@@ -277,7 +277,7 @@ node_storage::swap - index out of range
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 426
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 444
 joining nodes throws if first index out of range
 
 Expected Exception Type:
@@ -286,7 +286,7 @@ join: at least one of node indices 1 and 0 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 434
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 452
 joining nodes throws if second index out of range
 
 Expected Exception Type:
@@ -295,7 +295,7 @@ join: at least one of node indices 0 and 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 442
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 460
 inserting join throws if second index out of range
 
 Expected Exception Type:
@@ -304,7 +304,7 @@ insert_join: insertion position 2 out of range for node 0 - max index is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 275
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 296
 Attempt to set a node weight which does not exist
 
 Expected Exception Type:
@@ -313,7 +313,7 @@ node_storage::set_node_weight - index out of range!
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 285
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphWeightedTestingUtilities.hpp, Line 306
 Attempt to mutate a node weight which does not exist
 
 Expected Exception Type:
@@ -322,7 +322,7 @@ node_storage::mutate_node_weight - index out of range!
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 1536
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 1554
 Sorting a range which ends beyond the last node throws
 
 Expected Exception Type:
@@ -331,7 +331,7 @@ sort_nodes: node index 3 out of range - graph order is 3
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 1623
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 1641
 The comparator's exception escapes the sort
 
 Expected Exception Type:

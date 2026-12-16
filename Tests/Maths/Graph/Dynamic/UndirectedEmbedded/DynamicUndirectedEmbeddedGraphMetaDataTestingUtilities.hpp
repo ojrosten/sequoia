@@ -91,14 +91,32 @@ namespace sequoia::testing
       using namespace maths;
 
       // One md_node
-      t.check_exception_thrown<std::out_of_range>("Target index of edge out of range", [](){ return graph_type{{{1, 0, 0.5f}}}; });
-      t.check_exception_thrown<std::out_of_range>("Complementary index of edge out of range", [](){ return graph_type{{{0, 1, 0.5f}}}; });
-      t.check_exception_thrown<std::logic_error>("Self-referential complementary index", [](){ return graph_type{{{0, 0, 0.5f}}}; });
-      t.check_exception_thrown<std::logic_error>("Mismatched complementary indices", [](){ return graph_type{{{0, 1, 0.5f}, {0, 1, 0.5f}}}; });
-      t.check_exception_thrown<std::logic_error>("Mismatched complementary indices", [](){ return graph_type{{{0, 1, 0.5f}, {0, 2, 0.5f}, {0, 0, 0.5f}}}; });
+      t.check_exception_thrown<std::out_of_range>(
+        "Target index of edge out of range",
+        [](){ return graph_type{{{1, 0, 0.5f}}}; }
+      );
+      t.check_exception_thrown<std::out_of_range>(
+        "Complementary index of edge out of range",
+        [](){ return graph_type{{{0, 1, 0.5f}}}; }
+      );
+      t.check_exception_thrown<std::logic_error>(
+        "Self-referential complementary index",
+        [](){ return graph_type{{{0, 0, 0.5f}}}; }
+      );
+      t.check_exception_thrown<std::logic_error>(
+        "Mismatched complementary indices",
+        [](){ return graph_type{{{0, 1, 0.5f}, {0, 1, 0.5f}}}; }
+      );
+      t.check_exception_thrown<std::logic_error>(
+        "Mismatched complementary indices",
+        [](){ return graph_type{{{0, 1, 0.5f}, {0, 2, 0.5f}, {0, 0, 0.5f}}}; }
+      );
 
       // Two nodes
-      t.check_exception_thrown<std::logic_error>("Mismatched complementary indices", [](){ return graph_type{{{1, 0, 0.5f}, {0, 2, 0.5f}, {0, 1, 0.5f}}, {{0, 1, 0.5f}}}; });
+      t.check_exception_thrown<std::logic_error>(
+        "Mismatched complementary indices",
+        [](){ return graph_type{{{1, 0, 0.5f}, {0, 2, 0.5f}, {0, 1, 0.5f}}, {{0, 1, 0.5f}}}; }
+      );
 
       // Three nodes
       t.check_exception_thrown<std::logic_error>(
