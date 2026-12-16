@@ -8,7 +8,8 @@
 #pragma once
 
 /** \file
-    \brief Error messages for graphs
+    \brief Builders of graph error messages, and the checks that throw
+           exceptions holding them
 
  */
 
