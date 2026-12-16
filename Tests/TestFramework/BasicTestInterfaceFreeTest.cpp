@@ -8,8 +8,10 @@
 #include "BasicTestInterfaceFreeTest.hpp"
 #include "FakeProjectTestingUtilities.hpp"
 #include "TestRunnerTestingUtilities.hpp"
+#include "Utilities/ConcurrencyTestUtilities.hpp"
 #include "Utilities/TestUtilities.hpp"
 
+#include "sequoia/Core/Concurrency/ConcurrencyModels.hpp"
 #include "sequoia/TestFramework/FreeTestCore.hpp"
 #include "sequoia/TestFramework/FileSystemUtilities.hpp"
 #include "sequoia/TestFramework/SumTypeCheckers.hpp"
@@ -269,7 +271,9 @@ namespace sequoia::testing
 
       const auto& root{materials.original_test_root()};
       for(const auto variant : {"Platypus", "PLATYPUS", "platyPUS", "PlatyPus", "pLATYPUS"})
+      {
         fs::create_directories(root / variant);
+      }
 
       const bool caseSensitive{!fs::equivalent(root / "PLATYPUS", root / "Platypus")};
 
@@ -296,8 +300,10 @@ namespace sequoia::testing
   }
 
   /** Each test here has no original materials, and paths of its own, so that
-      no other preparation touches them.
-      -# A remover which has been joined removes nothing, so the discarded root
+      no other preparation touches them. A remover which has joined refuses
+      every removal, so, in a case whose remover has joined, a removal that
+      `prepare_materials` should not request throws.
+      -# A remover which has joined refuses the removal, so the discarded root
          keeps the moved temporary root;
       -# `prepare_materials` removes a discarded root which an earlier run left
          behind, then moves the temporary root;
@@ -323,11 +329,9 @@ namespace sequoia::testing
       discarded_materials_remover remover{};
       remover.join();
 
-      const auto removalFailureFuture{prepare_materials(materials, remover)};
-      // The remover has joined, so an enqueued removal never runs, whereas a
-      // ready future would be one which prepare_materials made itself
-      check("The moved temporary root's removal is enqueued",
-            removalFailureFuture.wait_for(std::chrono::seconds{}) == std::future_status::timeout);
+      check_exception_thrown<concurrency::refused_push>(
+        "The joined remover refuses the moved temporary root's removal",
+        [&materials, &remover]() { return prepare_materials(materials, remover); });
       check("The temporary root is moved to the discarded root",
             fs::exists(materials.discarded_materials_root() / "Previous.txt"));
       check("The fresh temporary root holds nothing of the moved one",
@@ -344,9 +348,12 @@ namespace sequoia::testing
       discarded_materials_remover remover{};
       remover.join();
 
-      const auto removalFailureFuture{prepare_materials(materials, remover)};
+      check_exception_thrown<concurrency::refused_push>(
+        "The joined remover refuses the removal of the temporary root moved in the leftover's place",
+        [&materials, &remover]() { return prepare_materials(materials, remover); });
       check("A leftover discarded root is removed", !fs::exists(materials.discarded_materials_root() / "Leftover.txt"));
-      check("The temporary root is then moved", fs::exists(materials.discarded_materials_root() / "Previous.txt"));
+      check("The temporary root is moved in the leftover's place",
+            fs::exists(materials.discarded_materials_root() / "Previous.txt"));
     }
 
     {
@@ -356,17 +363,20 @@ namespace sequoia::testing
       const unremovable_directory leftover{materials.discarded_materials_root()};
 
       discarded_materials_remover remover{};
+      remover.join();
+
       auto removalFailureFuture{prepare_materials(materials, remover)};
 
-      // An invalid future's `get` is undefined, so a regression to one must
-      // fail the check rather than crash the run
-      const auto leftoverFailure{removalFailureFuture.valid() ? removalFailureFuture.get() : std::nullopt};
+      const auto leftoverFailure{
+        try_wait_for_result(removalFailureFuture, deadline_for_a_hang) ? removalFailureFuture.get() : std::nullopt
+      };
       check(equality,
             "A leftover which cannot be removed is the failure",
             leftoverFailure.transform([](const removal_failure& failure){ return failure.dir; }),
             std::optional{materials.discarded_materials_root()});
 
-      check("The temporary root is then removed in place", fs::is_empty(materials.temporary_materials_root()));
+      check("Where the leftover cannot be removed, the temporary root is removed in place",
+            fs::is_empty(materials.temporary_materials_root()));
     }
 
     {
@@ -389,9 +399,11 @@ namespace sequoia::testing
       fs::remove_all(materials.temporary_materials_root());
 
       discarded_materials_remover remover{};
+      remover.join();
+
       auto removalFailureFuture{prepare_materials(materials, remover)};
       check("With no temporary root, the future holds no failure",
-            removalFailureFuture.valid() && !removalFailureFuture.get());
+            try_wait_for_result(removalFailureFuture, deadline_for_a_hang) && !removalFailureFuture.get());
     }
 
     {
@@ -400,9 +412,12 @@ namespace sequoia::testing
       discarded_materials_remover remover{};
       auto removalFailureFuture{remover.enqueue_removal(unremovable.path())};
 
+      const auto removalFailure{
+        try_wait_for_result(removalFailureFuture, deadline_for_a_hang) ? removalFailureFuture.get() : std::nullopt
+      };
       check(equality,
             "The directory which could not be removed is the failure",
-            removalFailureFuture.get().transform([](const removal_failure& failure){ return failure.dir; }),
+            removalFailure.transform([](const removal_failure& failure){ return failure.dir; }),
             std::optional{unremovable.path()});
     }
   }

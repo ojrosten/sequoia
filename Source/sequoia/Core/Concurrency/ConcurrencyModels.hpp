@@ -8,29 +8,48 @@
 #pragma once
 
 /** \file
-    \brief Classes with a queue-like behaviour to which tasks can be pushed and results recovered, possibly
-           following concurrent execution
+    \brief Classes with a queue-like behaviour to which tasks can be pushed and
+           results recovered, possibly following concurrent execution
 
-           The three concurrency models sequoia::concurrency::serial, sequoia::concurrency::asynchronous
-           and sequoia::concurrencythread_pool have a common interface for pushing tasks via the `push`
-           method.
+           The three concurrency models sequoia::concurrency::serial,
+           sequoia::concurrency::asynchronous and
+           sequoia::concurrency::thread_pool have a common interface for
+           pushing tasks via the `push` method.
  */
 
-#include "sequoia/Core/Meta/TypeTraits.hpp"
+#include "sequoia/PlatformSpecific/Macros.hpp"
 
+#include <atomic>
+#include <concepts>
+#include <cstddef>
 #include <queue>
+#include <ranges>
 #include <thread>
+#include <tuple>
 #include <mutex>
 #include <condition_variable>
 #include <future>
+#include <stdexcept>
+#include <type_traits>
+#include <utility>
+#include <vector>
 
 namespace sequoia::concurrency
 {
+  /** \brief Thrown by a push to a `task_queue` on which `finish` has been
+             called.
+   */
+  class refused_push : public std::logic_error
+  {
+  public:
+    using std::logic_error::logic_error;
+  };
 
-  /** \brief a task queue designed for use by multiple threads.
+  /** \brief A queue of tasks that several threads may use at once.
 
-      This class supports both aggressive pushing and popping and also speculative versions which
-      do not necessarily acquire the underlying mutex and may therefore fail.
+      A `push` or a `pop` given `std::try_to_lock` never waits for the queue's
+      lock: where it cannot take the lock at once, the push pushes nothing and
+      the pop yields an empty task.
    */
   template<class R, class Task=std::packaged_task<R()>, class Q=std::queue<Task>>
   class task_queue
@@ -47,6 +66,7 @@ namespace sequoia::concurrency
     task_queue& operator=(const task_queue&) = delete;
     task_queue& operator=(task_queue&&)      = delete;
 
+    /** Wakes each blocking `pop` that waits for a task. */
     void finish()
     {
       {
@@ -57,33 +77,29 @@ namespace sequoia::concurrency
       m_CV.notify_all();
     }
 
+    /** \throws refused_push if `finish` has been called */
     void push(task_type&& task)
     {
-      {
-        std::scoped_lock<std::mutex> lock{m_Mutex};
-        m_Q.push(std::move(task));
-      }
-
-      m_CV.notify_one();
+      std::ignore = push_then_notify(std::unique_lock{m_Mutex}, std::move(task));
     }
 
+    /** \returns whether the push took the queue's lock without waiting, and so
+                 pushed `task`
+        \throws refused_push if `finish` has been called and the push took
+                 the queue's lock
+     */
     [[nodiscard]]
     bool push(task_type&& task, std::try_to_lock_t t)
     {
-      if(std::unique_lock<std::mutex> lock{m_Mutex, t}; lock)
-      {
-        m_Q.push(std::move(task));
-      }
-      else
-      {
-        return false;
-      }
-
-      m_CV.notify_one();
-
-      return true;
+      return push_then_notify(std::unique_lock{m_Mutex, t}, std::move(task));
     }
 
+    /** Removes and returns the task at the front of the queue, without
+        waiting for the queue's lock.
+
+        \returns an empty task if the pop cannot take the lock at once, or if
+                 the queue holds no task
+     */
     [[nodiscard]]
     task_type pop(std::try_to_lock_t t)
     {
@@ -95,6 +111,14 @@ namespace sequoia::concurrency
       return Task{};
     }
 
+    /** Removes and returns the task at the front of the queue.
+
+        While the queue holds no task and `finish` has not been called, waits
+        for a push.
+
+        \returns an empty task if `finish` has been called and the queue holds
+                 no task
+     */
     [[nodiscard]]
     task_type pop()
     {
@@ -104,10 +128,33 @@ namespace sequoia::concurrency
       return get();
     }
   private:
-    Q m_Q;
-    std::mutex m_Mutex;
-    std::condition_variable m_CV;
+    Q m_Q{};
+    std::mutex m_Mutex{};
+    std::condition_variable m_CV{};
     bool m_Finished{};
+
+    [[nodiscard]]
+    bool push_then_notify(std::unique_lock<std::mutex> lock, task_type&& task)
+    {
+      if(!push_if_locked(std::move(lock), std::move(task)))
+        return false;
+
+      m_CV.notify_one();
+      return true;
+    }
+
+    [[nodiscard]]
+    bool push_if_locked(std::unique_lock<std::mutex> lock, task_type&& task)
+    {
+      if(!lock)
+        return false;
+
+      if(m_Finished)
+        throw refused_push{"A task cannot be pushed to a finished task_queue"};
+
+      m_Q.push(std::move(task));
+      return true;
+    }
 
     [[nodiscard]]
     Task get()
@@ -122,25 +169,6 @@ namespace sequoia::concurrency
       return {};
     }
   };
-
-  namespace impl
-  {
-    template<class R, bool MultiChannel> struct queue_details
-    {
-      using Q_type     = task_queue<R>;
-      using task_type  = Q_type::task_type;
-      using queue_type = std::vector<Q_type>;
-
-      std::size_t push_cycles{};
-    };
-
-    template<class R> struct queue_details<R, false>
-    {
-      using Q_type     = task_queue<R>;
-      using task_type  = Q_type::task_type;
-      using queue_type = Q_type;
-    };
-  }
 
   //===================================Serial Execution Model===================================//
 
@@ -162,7 +190,11 @@ namespace sequoia::concurrency
 
   //==================================Asynchronous Execution==================================//
 
-  /** \brief Tasks may be `push`ed, upon which they are fed to std::async */
+  /** \brief Tasks may be `push`ed, upon which each runs either on a thread of
+             its own or, deferred, on the first thread to call `get` or `wait`
+             on its future. A deferred task whose future no thread calls `get`
+             or `wait` on never runs.
+   */
 
   template<class R>
   class asynchronous
@@ -188,41 +220,57 @@ namespace sequoia::concurrency
 
   //=======================================Thread Pool========================================//
 
-  /** \brief Supports either a single pipeline or a pipeline for each thread, together with task
-      stealing.
+  /** \brief The arrangement of the task queues of a
+             \ref sequoia::concurrency::thread_pool "thread_pool".
+   */
+  enum class task_queue_arrangement : bool { shared, one_per_thread };
+
+  /** \brief A pool of threads that runs the tasks pushed to it.
+
+      Tasks reach the threads through either one queue, which every thread
+      shares, or a queue for each thread. With a queue for each thread, a
+      thread may take a task from another thread's queue (task stealing).
+
+      Several threads may call `push` and `join` concurrently. A task that
+      `push` accepts runs with no call of `join`, but may wait for the tasks
+      queued ahead of it in its queue.
    */
 
-  template<class R, bool MultiPipeline=true>
-  class thread_pool : private impl::queue_details<R, MultiPipeline>
+  template<class R, task_queue_arrangement Arrangement=task_queue_arrangement::one_per_thread>
+  class thread_pool
   {
   public:
     using return_type = R;
 
-    explicit thread_pool(const std::size_t numThreads)
-      requires(!MultiPipeline)
-    {
-      make_pool(numThreads);
-    }
+    /** If the constructor throws, no thread that it started is left running.
 
-    thread_pool(const std::size_t numThreads, const std::size_t pushCycles = 46)
-      requires MultiPipeline
-      : impl::queue_details<R, MultiPipeline>{pushCycles}
-      , m_Queues(numThreads)
-    {
-      make_pool(numThreads);
-    }
+        \throws std::invalid_argument if `numThreads` is zero
+        \throws std::system_error if a thread cannot be started
+     */
+    explicit thread_pool(const std::size_t numThreads)
+      : m_Queues{make_queues(numThreads)}
+      , m_Threads{make_threads(m_Queues, numThreads)}
+    {}
 
     thread_pool(const thread_pool&)= delete;
     thread_pool(thread_pool&&)     = delete;
 
+    /** Waits, as `join` does, until every task that `push` accepted has
+        finished.
+     */
     ~thread_pool()
     {
-      if(!joined) join_all();
+      join();
     }
 
     thread_pool& operator=(const thread_pool&) = delete;
     thread_pool& operator=(thread_pool&&)      = delete;
 
+    /** A push concurrent with `join` either is accepted or throws; which of
+        the two is unspecified.
+
+        \throws refused_push if `join` has returned
+     */
     template<std::invocable Fn>
       requires std::is_convertible_v<std::invoke_result_t<Fn>, R> && std::move_constructible<Fn>
     [[nodiscard]]
@@ -231,21 +279,24 @@ namespace sequoia::concurrency
       task_type task{std::move(fn)};
       std::future<R> f{task.get_future()};
 
-      if constexpr(MultiPipeline)
+      if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
       {
-        const auto qIndex{m_QueueIndex++};
-        const auto N{m_Threads.size()};
+        const auto N{m_Queues.size()};
+        const auto pushIndex{m_PushCount.fetch_add(1, std::memory_order_relaxed)};
+        const auto assignedIndex{pushIndex % N};
 
-        if(qIndex >= N)
+        // Each of the first N pushes waits for the lock of its assigned queue,
+        // so that the first N pushes go to N different queues
+        if(pushIndex >= N)
         {
-          for(std::size_t i{}; i < N * this->push_cycles; ++i)
+          for(const auto attempt : std::views::iota(std::size_t{}, N))
           {
-            if(m_Queues[(qIndex + i) % N].push(std::move(task), std::try_to_lock))
+            if(m_Queues[(assignedIndex + attempt) % N].push(std::move(task), std::try_to_lock))
               return f;
           }
         }
 
-        m_Queues[qIndex % N].push(std::move(task));
+        m_Queues[assignedIndex].push(std::move(task));
       }
       else
       {
@@ -255,6 +306,9 @@ namespace sequoia::concurrency
       return f;
     }
 
+    /** Pushes a task that calls `fn` with `args`, as the overload that takes
+        only `fn` pushes `fn`.
+     */
     template<class Fn, class... Args>
       requires    std::invocable<Fn, Args...>
                && std::is_convertible_v<std::invoke_result_t<Fn, Args...>, R>
@@ -266,79 +320,144 @@ namespace sequoia::concurrency
       return push([fn = std::move(fn), ...args = std::move(args)](){ return fn(args...); });
     }
 
+    /** Waits until every task that `push` accepted has finished.
+
+        A call after one that has returned has no effect.
+
+        \throws std::logic_error if called by a task that the pool runs
+     */
     void join()
     {
-      join_all();
-      joined = true;
+      // The check precedes the lock so that a task of the pool that calls
+      // `join` throws rather than deadlocks.
+      if(st_QueuesOfThisThread == &m_Queues)
+        throw std::logic_error{"A task of a thread pool cannot join the pool"};
+
+      std::scoped_lock<std::mutex> lock{m_JoinMutex};
+      finish_queues(m_Queues);
+      join_each(m_Threads);
     }
   private:
-    using task_type   = impl::queue_details<R, MultiPipeline>::task_type;
-    using Queues_type = impl::queue_details<R, MultiPipeline>::queue_type;
+    using task_type   = task_queue<R>::task_type;
+    using queues_type = std::conditional_t<Arrangement == task_queue_arrangement::shared,
+                                           task_queue<R>,
+                                           std::vector<task_queue<R>>>;
 
-    Queues_type m_Queues;
-    std::vector<std::thread> m_Threads;
-    bool joined{};
+    struct no_push_count {};
 
-    std::size_t m_QueueIndex{};
+    using push_count_type = std::conditional_t<Arrangement == task_queue_arrangement::shared,
+                                               no_push_count,
+                                               std::atomic<std::size_t>>;
 
-    void make_pool(const std::size_t numThreads)
+    // On a thread of a pool, that pool's queues; on any other thread, null
+    inline static thread_local const queues_type* st_QueuesOfThisThread{};
+
+    queues_type m_Queues{};
+    SEQUOIA_NO_UNIQUE_ADDRESS push_count_type m_PushCount{};
+    std::vector<std::thread> m_Threads{};
+    std::mutex m_JoinMutex{};
+
+    [[nodiscard]]
+    static queues_type make_queues(const std::size_t numThreads)
     {
-      m_Threads.reserve(numThreads);
+      if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
+        return queues_type(numThreads);
+      else
+        return queues_type{};
+    }
 
-      for(std::size_t q{}; q<numThreads; ++q)
+    [[nodiscard]]
+    static std::vector<std::thread> make_threads(queues_type& queues, const std::size_t numThreads)
+    {
+      if(!numThreads)
+        throw std::invalid_argument{"A thread pool requires at least one thread"};
+
+      std::vector<std::thread> threads{};
+      threads.reserve(numThreads);
+
+      for(const auto queueIndex : std::views::iota(std::size_t{}, numThreads))
       {
-        auto loop{[=,this]() {
-            if constexpr(MultiPipeline)
-            {
-              task_type task{m_Queues[q].pop()};
-              if(task.valid())
-                task();
-              else
-                return;
-            }
+        try
+        {
+          threads.emplace_back([&queues, queueIndex]() { run_tasks(queues, queueIndex); });
+        }
+        catch(...)
+        {
+          // The threads already started wait in `pop` until their queues
+          // finish, and destroying `threads` while they are joinable would
+          // terminate the program. No test reaches this handler, since none
+          // can make a thread's start fail.
+          finish_queues(queues);
+          join_each(threads);
+          throw;
+        }
+      }
 
-            while(true)
-            {
-              task_type task{};
+      return threads;
+    }
 
-              if constexpr(MultiPipeline)
-              {
-                const auto N{m_Threads.size()};
-                for(std::size_t i{}; i<N; ++i)
-                {
-                  task = m_Queues[(q+i) % N].pop(std::try_to_lock);
-                  if(task.valid()) break;
-                }
+    static void run_tasks(queues_type& queues, const std::size_t queueIndex)
+    {
+      st_QueuesOfThisThread = &queues;
 
-                if(!task.valid())
-                  task = m_Queues[q].pop();
-              }
-              else
-              {
-                task = m_Queues.pop();
-              }
+      // A thread's first task is from its own queue, to which `push` sends one
+      // of the first N tasks
+      if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
+      {
+        if(auto task{queues[queueIndex].pop()}; task.valid())
+          task();
+        else
+          return;
+      }
 
-              if(task.valid())
-                task();
-              else
-                break;
-
-            }
-          }
-        };
-
-        m_Threads.emplace_back(loop);
+      for(auto task{next_task(queues, queueIndex)}; task.valid(); task = next_task(queues, queueIndex))
+      {
+        task();
       }
     }
 
-    void join_all()
+    [[nodiscard]]
+    static task_type next_task(queues_type& queues, const std::size_t queueIndex)
     {
-      if constexpr(MultiPipeline)
-        for(auto& q : m_Queues) q.finish();
-      else
-        m_Queues.finish();
+      if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
+      {
+        const auto N{queues.size()};
+        for(const auto attempt : std::views::iota(std::size_t{}, N))
+        {
+          if(auto task{queues[(queueIndex + attempt) % N].pop(std::try_to_lock)}; task.valid())
+            return task;
+        }
 
-      for(auto& t : m_Threads) t.join();
+        return queues[queueIndex].pop();
+      }
+      else
+      {
+        return queues.pop();
+      }
+    }
+
+    static void finish_queues(queues_type& queues)
+    {
+      if constexpr(Arrangement == task_queue_arrangement::one_per_thread)
+      {
+        for(auto& queue : queues)
+        {
+          queue.finish();
+        }
+      }
+      else
+      {
+        queues.finish();
+      }
+    }
+
+    static void join_each(std::vector<std::thread>& threads)
+    {
+      for(auto& t : threads)
+      {
+        if(t.joinable())
+          t.join();
+      }
     }
   };
 }

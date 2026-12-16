@@ -42,9 +42,11 @@
 #include <format>
 #include <fstream>
 #include <functional>
+#include <future>
 #include <mutex>
 #include <utility>
 #include <variant>
+#include <vector>
 
 namespace sequoia::testing
 {
@@ -190,18 +192,35 @@ namespace sequoia::testing
       std::size_t num{8};
     };
 
+    /** \brief Pushes, for each weight, a task applying `fn` to it, and
+               returns the tasks' futures.
+     */
+    template<class Weight, class UnaryFn>
+    [[nodiscard]]
+    std::vector<std::future<void>> push_one_task_per_weight(concurrency::thread_pool<void>& pool,
+                                                            std::span<Weight> weights,
+                                                            UnaryFn fn)
+    {
+      auto pushTask{[&pool, fn](Weight& wt){ return pool.push([&wt, fn](){ return fn(wt); }); }};
+
+      // An algorithm, not a view, since each push has effects
+      std::vector<std::future<void>> futures(weights.size());
+      std::ranges::transform(weights, futures.begin(), pushTask);
+      return futures;
+    }
+
     template<class Weight, class UnaryFn>
     void accelerate(thread_pool_policy p, std::span<Weight> weights, UnaryFn fn)
     {
       if(const auto num{weights.size()}; num > 1)
       {
         concurrency::thread_pool<void> pool{std::ranges::min(num, p.num)};
-        auto futures{
-              std::views::transform(weights, [&pool, fn](auto& wt){ return pool.push([&wt, fn](){ return fn(wt); }); })
-            | std::ranges::to<std::vector>()
-        };
+        auto futures{push_one_task_per_weight(pool, weights, fn)};
 
-        for(auto& f : futures) f.get();
+        for(auto& f : futures)
+        {
+          f.get();
+        }
       }
       else if(num > 0)
       {
@@ -518,7 +537,7 @@ namespace sequoia::testing
         [&projectRoot](const removal_failure& failure) { return removal_failure_message(failure, projectRoot); }
       };
 
-      // TO DO: std::views::concat | std::ranges::to<std::vector>, once the
+      // TODO: std::views::concat | std::ranges::to<std::vector>, once the
       // MS STL has concat (P2542)
 
       std::vector<std::string> messages{trackerFailures.begin(), trackerFailures.end()};
@@ -652,7 +671,7 @@ namespace sequoia::testing
     [[nodiscard]]
     std::vector<fs::path> concatenate(std::span<const fs::path> first, std::span<const fs::path> second)
     {
-      // TO DO: std::views::concat | std::ranges::to<std::vector>, once the
+      // TODO: std::views::concat | std::ranges::to<std::vector>, once the
       // MS STL has concat (P2542)
       std::vector<fs::path> both{first.begin(), first.end()};
       both.append_range(second);
@@ -776,8 +795,6 @@ namespace sequoia::testing
       void to_file(const test_summary_path& summaryFile, const log_summary& summary)
       {
         const auto& filename{summaryFile.file_path()};
-        if(filename.empty()) return;
-
         fs::create_directories(filename.parent_path());
 
         write_to_file(filename,
@@ -931,8 +948,8 @@ namespace sequoia::testing
     fs::create_directories(temporaryRoot);
     copy_original_materials(materials);
 
-    // If copying throws, the discarded root stays until the test's next
-    // preparation removes it
+    // If copying throws, or the remover refuses the removal, the discarded
+    // root stays until the test's next preparation removes it
     if(moved)
       return remover.enqueue_removal(discardedRoot);
 

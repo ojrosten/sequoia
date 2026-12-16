@@ -6,10 +6,23 @@
 ////////////////////////////////////////////////////////////////////
 
 #include "ConcurrencyModelsPerformanceTest.hpp"
+#include "Utilities/ConcurrencyTestUtilities.hpp"
+
 #include "sequoia/Core/Concurrency/ConcurrencyModels.hpp"
 #include "sequoia/PlatformSpecific/Helpers.hpp"
 
+#include <chrono>
+#include <concepts>
+#include <cstddef>
+#include <format>
 #include <functional>
+#include <future>
+#include <ranges>
+#include <stdexcept>
+#include <string_view>
+#include <type_traits>
+#include <utility>
+#include <vector>
 
 namespace sequoia::testing
 {
@@ -19,27 +32,33 @@ namespace sequoia::testing
   {
     class wait
     {
-      std::chrono::milliseconds m_Wait{};
     public:
-      wait(const std::chrono::milliseconds millisecs) : m_Wait{millisecs} {}
+      explicit wait(const std::chrono::milliseconds millisecs)
+        : m_Wait{millisecs}
+      {}
 
       void operator()() const
       {
         precise_sleep_for(m_Wait);
       }
+    private:
+      std::chrono::milliseconds m_Wait{};
     };
 
     class wait_and_return
     {
-      wait m_Wait;
     public:
-      wait_and_return(const std::chrono::milliseconds millisecs) : m_Wait{millisecs} {}
+      explicit wait_and_return(const std::chrono::milliseconds millisecs)
+        : m_Wait{millisecs}
+      {}
 
       int operator()() const
       {
         m_Wait();
         return 42;
       }
+    private:
+      wait m_Wait;
     };
 
     template<std::invocable Task, class ThreadModel>
@@ -58,60 +77,43 @@ namespace sequoia::testing
       void operator()()
         requires std::is_void_v<return_type>
       {
-        std::vector<std::future<void>> futures{};
-        futures.reserve(m_NumTasks);
-
-        for(std::size_t i{}; i < m_NumTasks; ++i)
+        for(auto& f : push_tasks())
         {
-          futures.emplace_back(m_Model.push(m_Task));
+          get_within_deadline(f);
         }
-
-        for(auto& f : futures) f.get();
       }
 
+      [[nodiscard]]
       std::vector<return_type> operator()()
         requires (!std::is_void_v<return_type>)
       {
-        std::vector<std::future<return_type>> futures{};
-        futures.reserve(m_NumTasks);
-
-        for(std::size_t i{}; i < m_NumTasks; ++i)
-        {
-          futures.emplace_back(m_Model.push(m_Task));
-        }
-
         std::vector<return_type> results{};
         results.reserve(m_NumTasks);
-        for(auto& f : futures) results.emplace_back(f.get());
+        for(auto& f : push_tasks())
+        {
+          results.push_back(get_within_deadline(f));
+        }
 
         return results;
       }
     private:
       std::size_t m_NumTasks{};
-      Task m_Task;
-      ThreadModel m_Model;
-    };
+      Task m_Task{};
+      ThreadModel m_Model{};
 
-    template<std::invocable Task>
-    class waiting_task<Task, serial<void>>
-    {
-    public:
-      waiting_task(const std::size_t nTasks, Task t)
-        : m_NumTasks{nTasks}
-        , m_Task{std::move(t)}
-      {}
-
-      void operator()() const
+      [[nodiscard]]
+      std::vector<std::future<return_type>> push_tasks()
       {
-        serial<void> model{};
-        for(std::size_t i{}; i < m_NumTasks; ++i)
-        {
-          model.push(m_Task);
-        }
+        return call_repeatedly(m_NumTasks, [this](){ return m_Model.push(m_Task); });
       }
-    private:
-      std::size_t m_NumTasks{};
-      Task m_Task;
+
+      static return_type get_within_deadline(std::future<return_type>& f)
+      {
+        if(!try_wait_for_result(f, deadline_for_a_hang))
+          throw std::runtime_error{"A waiting task's result is not ready by the deadline for a hang"};
+
+        return f.get();
+      }
     };
 
     template<std::invocable Task, class R>
@@ -123,21 +125,26 @@ namespace sequoia::testing
         , m_Task{std::move(t)}
       {}
 
-      std::vector<R> operator()() const
+      void operator()() const
+        requires std::is_void_v<R>
       {
         serial<R> model{};
-        std::vector<R> results{};
-        results.reserve(m_NumTasks);
-        for(std::size_t i{}; i < m_NumTasks; ++i)
+        for([[maybe_unused]] const auto i : std::views::iota(0uz, m_NumTasks))
         {
-          results.emplace_back(model.push(m_Task));
+          model.push(m_Task);
         }
+      }
 
-        return results;
+      [[nodiscard]]
+      std::vector<R> operator()() const
+        requires (!std::is_void_v<R>)
+      {
+        serial<R> model{};
+        return call_repeatedly(m_NumTasks, [&model, this](){ return model.push(m_Task); });
       }
     private:
       std::size_t m_NumTasks{};
-      Task m_Task;
+      Task m_Task{};
     };
 
     /** A waiting_task whose tasks sleep, paired with a baseline.
@@ -168,6 +175,13 @@ namespace sequoia::testing
       waiting_task_type m_Task,
                         m_Baseline;
     };
+
+    /** The checks predict these speed-ups where two threads run the waiting
+        tasks, and where four do. The comment above test_waiting_task gives
+        the reasons for their bounds.
+     */
+    const relative_performance_parameters two_thread_speedup{.prediction{.lower{1.8}, .upper{2.1}}},
+                                          four_thread_speedup{.prediction{.lower{3.5}, .upper{4.1}}};
   }
 
   [[nodiscard]]
@@ -178,8 +192,9 @@ namespace sequoia::testing
 
   void threading_models_performance_test::run_tests()
   {
-    test_waiting_task(std::chrono::milliseconds{15});
-    test_waiting_task_return(std::chrono::milliseconds{15});
+    constexpr std::chrono::milliseconds sleepDuration{15};
+    test_waiting_task<wait>(sleepDuration, "waiting tasks");
+    test_waiting_task<wait_and_return>(sleepDuration, "waiting tasks returning a value");
   }
 
   /* Each check subtracts each baseline's duration from its task's, and judges
@@ -212,69 +227,67 @@ namespace sequoia::testing
      This is a holding position. Bounds which have to be widened whenever the
      hardware changes are measuring the machine as much as the code.
   */
-  void threading_models_performance_test::test_waiting_task(const std::chrono::milliseconds millisecs)
+  template<class Task>
+  void threading_models_performance_test::test_waiting_task(const std::chrono::milliseconds millisecs,
+                                                            const std::string_view tasksDescription)
   {
-    {
-      waiting_task_with_baseline<wait, thread_pool<void>>        threadPoolTask{2u, millisecs, 2u};
-      waiting_task_with_baseline<wait, thread_pool<void, false>> threadPoolMonoTask{2u, millisecs, 2u};
-      waiting_task_with_baseline<wait, serial<void>>             nullThreadTask{2u, millisecs};
-      waiting_task_with_baseline<wait, asynchronous<void>>       asyncTask{2u, millisecs};
+    using enum task_queue_arrangement;
+    using return_type                    = std::invoke_result_t<const Task&>;
+    using per_thread_queue_with_baseline = waiting_task_with_baseline<Task, thread_pool<return_type, one_per_thread>>;
+    using shared_queue_with_baseline     = waiting_task_with_baseline<Task, thread_pool<return_type, shared>>;
+    using serial_with_baseline           = waiting_task_with_baseline<Task, serial<return_type>>;
+    using asynchronous_with_baseline     = waiting_task_with_baseline<Task, asynchronous<return_type>>;
 
-      check_relative_performance("Two Waiting tasks; pool_2/null",
-                                 threadPoolTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{1.8}, .upper{2.1}}});
-      check_relative_performance("Two Waiting tasks; pool_2M/null",
-                                 threadPoolMonoTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{1.8}, .upper{2.1}}});
-      check_relative_performance("Two Waiting tasks; async/null",
-                                 asyncTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{1.8}, .upper{2.1}}});
-    }
+    auto checkSpeedupOverSerial{
+      [this, tasksDescription](auto& modelTask,
+                               serial_with_baseline& serialTask,
+                               const std::size_t numTasks,
+                               std::string_view model,
+                               const relative_performance_parameters& speedup) {
+        check_relative_performance(
+          std::format("{} {} on {}, against the serial model", numTasks, tasksDescription, model),
+          modelTask.by_reference(),
+          serialTask.by_reference(),
+          speedup
+        );
+      }
+    };
 
-    {
-      waiting_task_with_baseline<wait, thread_pool<void>>        threadPoolTask{4u, millisecs, 2u};
-      waiting_task_with_baseline<wait, thread_pool<void, false>> threadPoolMonoTask{4u, millisecs, 2u};
-      waiting_task_with_baseline<wait, serial<void>>             nullThreadTask{4u, millisecs};
+    auto checkPools{
+      [&checkSpeedupOverSerial, millisecs](const std::size_t numTasks,
+                                           const std::size_t numThreads,
+                                           const relative_performance_parameters& speedup) {
+        per_thread_queue_with_baseline perThreadQueueTask{numTasks, millisecs, numThreads};
+        shared_queue_with_baseline     sharedQueueTask   {numTasks, millisecs, numThreads};
+        serial_with_baseline           serialTask        {numTasks, millisecs};
 
-      check_relative_performance("Four Waiting tasks; pool_2/null",
-                                 threadPoolTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{1.8}, .upper{2.1}}});
-      check_relative_performance("Four Waiting tasks; pool_2M/null",
-                                 threadPoolMonoTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{1.8}, .upper{2.1}}});
-    }
+        checkSpeedupOverSerial(perThreadQueueTask,
+                               serialTask,
+                               numTasks,
+                               std::format("a {}-thread pool with a queue for each thread", numThreads),
+                               speedup);
+        checkSpeedupOverSerial(sharedQueueTask,
+                               serialTask,
+                               numTasks,
+                               std::format("a {}-thread pool with a shared queue", numThreads),
+                               speedup);
+      }
+    };
 
-    {
-      waiting_task_with_baseline<wait, thread_pool<void>>        threadPoolTask{4u, millisecs, 4u};
-      waiting_task_with_baseline<wait, thread_pool<void, false>> threadPoolMonoTask{4u, millisecs, 4u};
-      waiting_task_with_baseline<wait, serial<void>>             nullThreadTask{4u, millisecs};
+    checkPools(2, 2, two_thread_speedup);
+    checkPools(4, 2, two_thread_speedup);
+    checkPools(4, 4, four_thread_speedup);
 
-      check_relative_performance("Four Waiting tasks; pool_4/null",
-                                 threadPoolTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{3.5}, .upper{4.1}}});
-      check_relative_performance("Four Waiting tasks; pool_4M/null",
-                                 threadPoolMonoTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{3.5}, .upper{4.1}}});
-    }
-  }
+    constexpr std::size_t numAsynchronousTasks{2};
+    asynchronous_with_baseline asynchronousTask{numAsynchronousTasks, millisecs};
+    serial_with_baseline       serialTask      {numAsynchronousTasks, millisecs};
 
-  void threading_models_performance_test::test_waiting_task_return(const std::chrono::milliseconds millisecs)
-  {
-    {
-      waiting_task_with_baseline<wait_and_return, thread_pool<int>>        threadPoolTask{2u, millisecs, 2u};
-      waiting_task_with_baseline<wait_and_return, thread_pool<int, false>> threadPoolMonoTask{2u, millisecs, 2u};
-      waiting_task_with_baseline<wait_and_return, serial<int>>             nullThreadTask{2u, millisecs};
-      waiting_task_with_baseline<wait_and_return, asynchronous<int>>       asyncTask{2u, millisecs};
-
-      check_relative_performance("Two Waiting tasks; pool_2/null",
-                                 threadPoolTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{1.8}, .upper{2.1}}});
-      check_relative_performance("Two Waiting tasks; pool_2M/null",
-                                 threadPoolMonoTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{1.8}, .upper{2.1}}});
-      check_relative_performance("Two Waiting tasks; async/null",
-                                 asyncTask.by_reference(), nullThreadTask.by_reference(),
-                                 {.prediction{.lower{1.8}, .upper{2.1}}});
-    }
+    // libstdc++ and libc++ each defer a task only where no thread can be
+    // started, as read in the headers of gcc 16's and of llvm's libraries
+    checkSpeedupOverSerial(asynchronousTask,
+                           serialTask,
+                           numAsynchronousTasks,
+                           "the asynchronous model (a pin: the model may defer its tasks)",
+                           two_thread_speedup);
   }
 }

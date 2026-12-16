@@ -32,6 +32,13 @@ namespace sequoia::testing
     return message;
   }
 
+  /** \brief Returns a placeholder in place of any message. */
+  [[nodiscard]]
+  inline std::string elide_standard_library_message(const project_paths&, std::string)
+  {
+    return "[Message elided: its wording varies by standard library]";
+  }
+
   /** \brief A file with the given contents, which exists for precisely the lifetime of the object. */
   class transient_file
   {
@@ -103,7 +110,7 @@ namespace sequoia::testing
       , m_OpenFile{open_file_in(m_Dir)}
       , m_Permissions{std::filesystem::status(m_Dir).permissions()}
     {
-      std::filesystem::permissions(m_Dir, st_WritePermissions, std::filesystem::perm_options::remove);
+      std::filesystem::permissions(m_Dir, all_write_permissions, std::filesystem::perm_options::remove);
     }
 
     unremovable_directory(const unremovable_directory&) = delete;
@@ -119,7 +126,7 @@ namespace sequoia::testing
     [[nodiscard]]
     const std::filesystem::path& path() const noexcept { return m_Dir; }
   private:
-    constexpr static auto st_WritePermissions{
+    constexpr static auto all_write_permissions{
       std::filesystem::perms::owner_write | std::filesystem::perms::group_write | std::filesystem::perms::others_write
     };
 
@@ -138,7 +145,9 @@ namespace sequoia::testing
   class no_default_constructor
   {
   public:
-    constexpr explicit no_default_constructor(int i) : m_i{i} {}
+    constexpr explicit no_default_constructor(int i)
+      : m_i{i}
+    {}
 
     [[nodiscard]]
     constexpr int get() const noexcept { return m_i; }
