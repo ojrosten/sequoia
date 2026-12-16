@@ -42,6 +42,8 @@ namespace sequoia::testing
 
     void test_pushes_to_a_finished_queue_throw();
 
+    void test_concurrent_calls_each_have_a_thread_of_their_own();
+
     void test_thread_pools();
 
     template<class ThreadPool>
