@@ -344,6 +344,7 @@ namespace sequoia::testing
   {
     test_explicit_construction_from_a_thread_count();
     test_task_queues();
+    test_concurrent_calls_each_have_a_thread_of_their_own();
     test_thread_pools();
     test_exceptions_of_every_model();
     test_execution_of_every_model();
@@ -531,6 +532,35 @@ namespace sequoia::testing
     auto tryPushUntilLocked{[&tryPush](){ std::ignore = repeat_until_success(tryPush, deadline_for_a_hang); }};
     check_exception_thrown<refused_push>("A try-push to a finished queue throws once it takes the mutex",
                                          tryPushUntilLocked);
+  }
+
+  void threading_models_test::test_concurrent_calls_each_have_a_thread_of_their_own()
+  {
+    constexpr std::size_t numCalls{4};
+
+    // The calling thread counts the latch down and waits for it, as each call
+    // does, so that a call which runs on the calling thread, whether before or
+    // after `call_concurrently` returns, keeps the latch's counter above zero
+    // until the deadline
+    std::latch everyCallStarted{numCalls + 1};
+
+    auto awaitEveryCall{
+      [&everyCallStarted]() {
+        everyCallStarted.count_down();
+        return try_wait_for(everyCallStarted, deadline_for_a_hang) ? 1uz : 0uz;
+      }
+    };
+
+    auto calls{call_concurrently(numCalls, awaitEveryCall)};
+    everyCallStarted.count_down();
+    std::ignore = try_wait_for(everyCallStarted, deadline_for_a_hang);
+
+    check(equality,
+          std::format("Each of {} concurrent calls runs on a thread of its own, at once with the others "
+                      "and with the calling thread",
+                      numCalls),
+          sum_results(std::move(calls)),
+          numCalls);
   }
 
   void threading_models_test::test_thread_pools()
