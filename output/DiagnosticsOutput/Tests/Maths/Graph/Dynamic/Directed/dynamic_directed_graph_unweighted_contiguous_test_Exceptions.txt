@@ -84,7 +84,7 @@ swapping nodes throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-swap_nodes: at least one node index [0, 0] out of range - graph order is 0
+swap_nodes: at least one of node indices 0 and 0 out of range - graph order is 0
 
 =======================================
 
@@ -102,7 +102,7 @@ joining nodes throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-join: at least one node index [0, 0] out of range - graph order is 0
+join: at least one of node indices 0 and 0 out of range - graph order is 0
 
 =======================================
 
@@ -165,7 +165,7 @@ swapping nodes throws if first index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-swap_nodes: at least one node index [1, 0] out of range - graph order is 1
+swap_nodes: at least one of node indices 1 and 0 out of range - graph order is 1
 
 =======================================
 
@@ -174,7 +174,7 @@ swapping nodes throws if second index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-swap_nodes: at least one node index [0, 1] out of range - graph order is 1
+swap_nodes: at least one of node indices 0 and 1 out of range - graph order is 1
 
 =======================================
 
@@ -183,7 +183,7 @@ joining nodes throws if first index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-join: at least one node index [1, 0] out of range - graph order is 1
+join: at least one of node indices 1 and 0 out of range - graph order is 1
 
 =======================================
 
@@ -192,7 +192,7 @@ joining nodes throws if second index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-join: at least one node index [0, 1] out of range - graph order is 1
+join: at least one of node indices 0 and 1 out of range - graph order is 1
 
 =======================================
 

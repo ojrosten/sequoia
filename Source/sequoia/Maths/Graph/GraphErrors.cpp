@@ -41,7 +41,7 @@ namespace sequoia::maths::graph_errors
   [[nodiscard]]
   std::string node_index_range_message(std::string_view method, const std::size_t order, const std::size_t node1, const std::size_t node2)
   {
-    return std::format("{}at least one node index [{}, {}] out of range - graph order is {}",
+    return std::format("{}at least one of node indices {} and {} out of range - graph order is {}",
                        error_prefix(method),
                        node1,
                        node2,
