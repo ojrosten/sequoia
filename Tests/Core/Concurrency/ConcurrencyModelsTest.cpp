@@ -560,15 +560,20 @@ namespace sequoia::testing
                                          tryPushUntilLocked);
   }
 
+  /** A test of this file's `concurrent_calls`, not of a threading model: the
+      tests that use `concurrent_calls` rely on each of its calls running on a
+      new thread of its own, at once with the others.
+   */
   void threading_models_test::test_concurrent_calls_each_have_a_thread_of_their_own()
   {
-    constexpr std::size_t numCalls{4};
+    constexpr std::size_t numNewThreads{4};
 
-    // Each call of `calls` uses the latch, so the latch outlives `calls`. The
-    // test's thread makes the same call, and the check counts that call's
-    // result too, so that a call of `calls` run on the test's thread fails
-    // the check, whether it runs within the constructor or after it.
-    std::latch everyCallRunning{numCalls + 1};
+    // Every call of `awaitEveryCallRunning` uses the latch, so the latch is
+    // declared before `calls`, whose destructor waits for those calls to end.
+    // The test's thread calls `awaitEveryCallRunning` too, and the check counts
+    // that call's result, so that the check fails where `calls` runs one of its
+    // calls on the test's thread, whether within its constructor or after it.
+    std::latch everyCallRunning{numNewThreads + 1};
 
     auto awaitEveryCallRunning{
       [&everyCallRunning]() {
@@ -577,15 +582,15 @@ namespace sequoia::testing
       }
     };
 
-    concurrent_calls calls{numCalls, awaitEveryCallRunning};
+    concurrent_calls calls{numNewThreads, awaitEveryCallRunning};
     const auto testThreadResult{awaitEveryCallRunning()};
 
     check(equality,
-          std::format("Each of {} concurrent calls runs on a thread of its own, at once with the others "
-                      "and with the thread that makes them",
-                      numCalls),
+          std::format("Each of {} calls of concurrent_calls runs on a new thread of its own, at once with the others "
+                      "and with the test's thread",
+                      numNewThreads),
           testThreadResult + sum_results(calls.futures()),
-          numCalls + 1);
+          numNewThreads + 1);
   }
 
   void threading_models_test::test_thread_pools()
