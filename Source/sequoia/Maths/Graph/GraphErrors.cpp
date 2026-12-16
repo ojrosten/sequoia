@@ -110,7 +110,7 @@ namespace sequoia::maths::graph_errors
                                          const std::size_t reciprocatedIndex,
                                          const std::size_t index)
   {
-    return std::format("{}Reciprocated {} index {} does not match {}",
+    return std::format("{}reciprocated {} index {} does not match {}",
                        error_prefix(method, edgeIndices),
                        indexName,
                        reciprocatedIndex,
@@ -129,7 +129,7 @@ namespace sequoia::maths::graph_errors
   [[nodiscard]]
   std::string odd_num_loops_message(std::string_view method, const std::size_t nodeIndex)
   {
-    return std::format("{}Odd number of loop edges for node {}", error_prefix(method), nodeIndex);
+    return std::format("{}odd number of loop edges for node {}", error_prefix(method), nodeIndex);
   }
 
   [[nodiscard]]
@@ -138,7 +138,7 @@ namespace sequoia::maths::graph_errors
                                                const std::size_t target,
                                                const std::size_t compIndex)
   {
-    return std::format("{}Indices [target: {}, complementary index: {}] are self-referential",
+    return std::format("{}indices [target: {}, complementary index: {}] are self-referential",
                        error_prefix(method, edgeIndices),
                        target,
                        compIndex);
@@ -147,7 +147,7 @@ namespace sequoia::maths::graph_errors
   [[nodiscard]]
   std::string mismatched_weights_message(std::string_view method, const edge_indices edgeIndices)
   {
-    return std::format("{}Mismatch between weights", error_prefix(method, edgeIndices));
+    return std::format("{}mismatch between weights", error_prefix(method, edgeIndices));
   }
 
   [[nodiscard]]
@@ -163,14 +163,14 @@ namespace sequoia::maths::graph_errors
     {
       if(counts.to_target == 1)
       {
-        return std::format("{}Node {}'s edge to node {} has no reciprocal{}",
+        return std::format("{}node {}'s edge to node {} has no reciprocal{}",
                            error_prefix(method),
                            counts.node,
                            counts.target,
                            ofEqualWeight);
       }
 
-      return std::format("{}Node {}'s {} edges{} to node {} have no reciprocal{}",
+      return std::format("{}node {}'s {} edges{} to node {} have no reciprocal{}",
                          error_prefix(method),
                          counts.node,
                          counts.to_target,
@@ -188,7 +188,7 @@ namespace sequoia::maths::graph_errors
 
     const auto& [node, target, toTarget, fromTarget]{(counts.to_target > counts.from_target) ? counts : reversed};
 
-    return std::format("{}Node {} has {} edges{} to node {}, but node {} has {}{} to node {}",
+    return std::format("{}node {} has {} edges{} to node {}, but node {} has {}{} to node {}",
                        error_prefix(method),
                        node,
                        toTarget,
@@ -203,7 +203,7 @@ namespace sequoia::maths::graph_errors
   [[nodiscard]]
   std::string absent_partner_weight_message(std::string_view method, const edge_indices edgeIndices)
   {
-    return std::format("{}Partner weight not found", error_prefix(method, edgeIndices));
+    return std::format("{}partner weight not found", error_prefix(method, edgeIndices));
   }
 
   [[nodiscard]]

@@ -21,7 +21,7 @@ Self-referential complementary index
 
 Expected Exception Type:
 [std::logic_error]
-validate [node: 0, edge: 0]: Indices [target: 0, complementary index: 0] are self-referential
+validate [node: 0, edge: 0]: indices [target: 0, complementary index: 0] are self-referential
 
 =======================================
 
@@ -30,7 +30,7 @@ Mismatched complementary indices
 
 Expected Exception Type:
 [std::logic_error]
-validate [node: 0, edge: 0]: Reciprocated complementary index 1 does not match 0
+validate [node: 0, edge: 0]: reciprocated complementary index 1 does not match 0
 
 =======================================
 
@@ -39,7 +39,7 @@ Mismatched complementary indices
 
 Expected Exception Type:
 [std::logic_error]
-validate [node: 0, edge: 0]: Reciprocated complementary index 2 does not match 0
+validate [node: 0, edge: 0]: reciprocated complementary index 2 does not match 0
 
 =======================================
 
@@ -48,7 +48,7 @@ Mismatched complementary indices
 
 Expected Exception Type:
 [std::logic_error]
-validate [node: 0, edge: 0]: Reciprocated complementary index 1 does not match 0
+validate [node: 0, edge: 0]: reciprocated complementary index 1 does not match 0
 
 =======================================
 
@@ -57,7 +57,7 @@ Mismatched reciprocated target index
 
 Expected Exception Type:
 [std::logic_error]
-validate [node: 2, edge: 0]: Reciprocated target index 1 does not match 2
+validate [node: 2, edge: 0]: reciprocated target index 1 does not match 2
 
 =======================================
 
@@ -84,7 +84,7 @@ Self-referential complementary index
 
 Expected Exception Type:
 [std::logic_error]
-validate [node: 0, edge: 0]: Indices [target: 0, complementary index: 0] are self-referential
+validate [node: 0, edge: 0]: indices [target: 0, complementary index: 0] are self-referential
 
 =======================================
 
@@ -93,7 +93,7 @@ Mismatched complementary indices
 
 Expected Exception Type:
 [std::logic_error]
-validate [node: 0, edge: 0]: Reciprocated complementary index 1 does not match 0
+validate [node: 0, edge: 0]: reciprocated complementary index 1 does not match 0
 
 =======================================
 
@@ -102,7 +102,7 @@ Mismatched complementary indices
 
 Expected Exception Type:
 [std::logic_error]
-validate [node: 0, edge: 0]: Reciprocated complementary index 2 does not match 0
+validate [node: 0, edge: 0]: reciprocated complementary index 2 does not match 0
 
 =======================================
 
@@ -111,7 +111,7 @@ Mismatched complementary indices
 
 Expected Exception Type:
 [std::logic_error]
-validate [node: 0, edge: 0]: Reciprocated complementary index 1 does not match 0
+validate [node: 0, edge: 0]: reciprocated complementary index 1 does not match 0
 
 =======================================
 
@@ -120,7 +120,7 @@ Mismatched reciprocated target index
 
 Expected Exception Type:
 [std::logic_error]
-validate [node: 2, edge: 0]: Reciprocated target index 1 does not match 2
+validate [node: 2, edge: 0]: reciprocated target index 1 does not match 2
 
 =======================================
 
