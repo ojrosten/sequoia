@@ -571,8 +571,8 @@ namespace sequoia
 
       [[nodiscard]]
       constexpr static const edges_initializer& check_initialization(const edges_initializer& edges,
-                                                                     std::size_t numNodes,
-                                                                     std::size_t edgePartitions)
+                                                                     const std::size_t numNodes,
+                                                                     const std::size_t edgePartitions)
       {
         if(numNodes != edgePartitions)
         {
