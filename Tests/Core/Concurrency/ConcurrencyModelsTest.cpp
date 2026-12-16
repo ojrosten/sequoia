@@ -92,9 +92,9 @@ namespace sequoia::testing
         m_Threads.reserve(n);
         for([[maybe_unused]] const auto i : std::views::iota(0uz, n))
         {
-          std::packaged_task<result_type()> call{fn};
-          m_Futures.push_back(call.get_future());
-          m_Threads.emplace_back(std::move(call));
+          std::packaged_task<result_type()> packagedCall{fn};
+          m_Futures.push_back(packagedCall.get_future());
+          m_Threads.emplace_back(std::move(packagedCall));
         }
       }
 
@@ -633,8 +633,8 @@ namespace sequoia::testing
         auto pushTask{[&pool](){ return pool.push([](){ return 1uz; }); }};
         startingGate.count_down();
         std::ignore = try_wait_for(startingGate, deadline_for_a_hang);
-        auto pushResults{call_repeatedly(pushesPerPusher, pushTask)};
-        return sum_results(pushResults);
+        auto pushedTaskResults{call_repeatedly(pushesPerPusher, pushTask)};
+        return sum_results(pushedTaskResults);
       }
     };
 
