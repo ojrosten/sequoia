@@ -252,6 +252,12 @@ namespace sequoia::testing
 
       // Two nodes
       t.check_exception_thrown<std::logic_error>("Mismatched complimentary indices", [](){ return graph_type{{{1, 0}, {0, 2}, {0, 1}}, {{0, 1}}}; });
+
+      // Three nodes
+      t.check_exception_thrown<std::logic_error>(
+        "Mismatched reciprocated target index",
+        [](){ return graph_type{{{1, 0}}, {{0, 0}}, {{0, 0}}}; }
+      );
     }
 
     [[nodiscard]]

@@ -52,6 +52,15 @@ validate [node: 0, edge: 0]: Reciprocated complementary index 1 does not match 0
 
 =======================================
 
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 105
+Mismatched reciprocated target index
+
+Expected Exception Type:
+[std::logic_error]
+validate [node: 2, edge: 0]: Reciprocated target index 1 does not match 2
+
+=======================================
+
 Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 94
 Target index of edge out of range
 
@@ -103,6 +112,15 @@ Mismatched complimentary indices
 Expected Exception Type:
 [std::logic_error]
 validate [node: 0, edge: 0]: Reciprocated complementary index 1 does not match 0
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 105
+Mismatched reciprocated target index
+
+Expected Exception Type:
+[std::logic_error]
+validate [node: 2, edge: 0]: Reciprocated target index 1 does not match 2
 
 =======================================
 
