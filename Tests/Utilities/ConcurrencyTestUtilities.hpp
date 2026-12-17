@@ -31,14 +31,14 @@ namespace sequoia::testing
   inline constexpr std::chrono::seconds deadline_for_a_hang{5};
 
   /** \brief Waits at most `deadline` for `f`'s result, and returns whether
-             `f` is valid and its `get` then waits on no other thread: its
-             result is ready, or its function is deferred.
+             `f` is valid and its result is ready, so `false` for a
+             deferred function that has not run.
    */
   template<class T>
   [[nodiscard]]
   bool try_wait_for_result(const std::future<T>& f, const std::chrono::seconds deadline)
   {
-    return f.valid() && (f.wait_for(deadline) != std::future_status::timeout);
+    return f.valid() && (f.wait_for(deadline) == std::future_status::ready);
   }
 
   /** \brief Calls `fn` `n` times, and returns the results. */

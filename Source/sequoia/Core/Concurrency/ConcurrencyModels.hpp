@@ -28,6 +28,7 @@
 #include <tuple>
 #include <mutex>
 #include <condition_variable>
+#include <functional>
 #include <future>
 #include <stdexcept>
 #include <type_traits>
@@ -193,9 +194,9 @@ namespace sequoia::concurrency
   /** \brief Tasks may be `push`ed, upon which each runs on a new thread of its
              own.
 
-      Several threads may call `push` concurrently, the model's own tasks
-      among them. Only the model's destructor joins the tasks' threads, so
-      each thread that the model starts holds its resources until then.
+      Several threads may call `push` concurrently, the threads of the
+      model's own tasks among them. Each push adds a thread that the model
+      holds, finished or not, until the model is destroyed.
    */
 
   template<class R>
@@ -222,8 +223,8 @@ namespace sequoia::concurrency
     asynchronous& operator=(const asynchronous&) = delete;
     asynchronous& operator=(asynchronous&&)      = delete;
 
-    /** Pushes a task that calls `fn` with copies of `args`, as `std::async`
-        does.
+    /** Pushes a task that invokes decay-copies of `fn` and `args`, each as
+        an rvalue.
 
         \throws std::system_error if a thread cannot be started; the task
                 does not run
@@ -232,11 +233,17 @@ namespace sequoia::concurrency
     [[nodiscard]]
     std::future<R> push(Fn&& fn, Args&&... args)
     {
-      std::packaged_task<R(std::decay_t<Args>...)> task{std::forward<Fn>(fn)};
+      // The copies are made before the lock is taken, so that a copy that
+      // pushes to the model cannot deadlock
+      std::packaged_task<R()> task{
+        [fn = std::forward<Fn>(fn), ...args = std::forward<Args>(args)]() mutable {
+          return std::invoke(std::move(fn), std::move(args)...);
+        }
+      };
       std::future<R> f{task.get_future()};
 
       std::scoped_lock<std::mutex> lock{m_Mutex};
-      m_Threads.emplace_back(std::move(task), std::forward<Args>(args)...);
+      m_Threads.emplace_back(std::move(task));
       return f;
     }
   private:
