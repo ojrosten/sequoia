@@ -336,7 +336,7 @@ Sorting a range which ends beyond the last node throws
 
 Expected Exception Type:
 [std::out_of_range]
-node index 3 out of range - graph order is 3
+range end 4 exceeds graph order 3
 
 =======================================
 

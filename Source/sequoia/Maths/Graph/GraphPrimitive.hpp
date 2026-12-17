@@ -209,7 +209,7 @@ namespace sequoia
         if(last <= first)
           return;
 
-        graph_errors::check_node_index_range(Connectivity::order(), last - 1uz);
+        graph_errors::check_node_range_end(Connectivity::order(), last);
 
         const auto sortedNodes{
           [first, last, &c]() {
