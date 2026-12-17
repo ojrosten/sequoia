@@ -267,34 +267,34 @@ namespace sequoia::testing
           {
             graph_description::empty,
             t.report(""),
-            [&t](const graph_type& g) -> const graph_type& {
-              t.check_exception_thrown<std::out_of_range>("swapping nodes throws for empty graph", [g{g}]() mutable { g.swap_nodes(0, 0); });
+            [&t](graph_type g) -> graph_type {
+              t.check_exception_thrown<std::out_of_range>("swapping nodes throws for empty graph", [&g]() { g.swap_nodes(0, 0); });
               return g;
             }
           },
           {
             graph_description::empty,
             t.report(""),
-            [&t](const graph_type& g) -> const graph_type& {
-              t.check_exception_thrown<std::out_of_range>("swapping edges throws for empty graph", [g{g}]() mutable { g.swap_edges(0, 0, 0); });
+            [&t](graph_type g) -> graph_type {
+              t.check_exception_thrown<std::out_of_range>("swapping edges throws for empty graph", [&g]() { g.swap_edges(0, 0, 0); });
               return g;
             }
           },
           {
             graph_description::empty,
             t.report(""),
-            [&t](const graph_type& g) -> const graph_type& {
-              t.check_exception_thrown<std::out_of_range>("joining nodes throws for empty graph", [g{g}]() mutable { g.join(0, 0); });
+            [&t](graph_type g) -> graph_type {
+              t.check_exception_thrown<std::out_of_range>("joining nodes throws for empty graph", [&g]() { g.join(0, 0); });
               return g;
             }
           },
           {
             graph_description::empty,
             t.report(""),
-            [&t](const graph_type& g) -> const graph_type& {
+            [&t](graph_type g) -> graph_type {
               t.check_exception_thrown<std::out_of_range>(
                 "erasing a node throws for empty graph",
-                [g{g}]() mutable { g.erase_node(0); }
+                [&g]() { g.erase_node(0); }
               );
               return g;
             }
@@ -368,32 +368,32 @@ namespace sequoia::testing
           {
             graph_description::node,
             t.report(""),
-            [&t](const graph_type& g) -> const graph_type& {
-              t.check_exception_thrown<std::out_of_range>("swapping nodes throws if first index out of range", [g{g}]() mutable { g.swap_nodes(1, 0); });
+            [&t](graph_type g) -> graph_type {
+              t.check_exception_thrown<std::out_of_range>("swapping nodes throws if first index out of range", [&g]() { g.swap_nodes(1, 0); });
               return g;
             }
           },
           {
             graph_description::node,
             t.report(""),
-            [&t](const graph_type& g) -> const graph_type& {
-              t.check_exception_thrown<std::out_of_range>("swapping nodes throws if second index out of range", [g{g}]() mutable { g.swap_nodes(0, 1); });
+            [&t](graph_type g) -> graph_type {
+              t.check_exception_thrown<std::out_of_range>("swapping nodes throws if second index out of range", [&g]() { g.swap_nodes(0, 1); });
               return g;
             }
           },
           {
             graph_description::node,
             t.report(""),
-            [&t](const graph_type& g) -> const graph_type& {
-              t.check_exception_thrown<std::out_of_range>("joining nodes throws if first index out of range", [g{g}]() mutable { g.join(1, 0); });
+            [&t](graph_type g) -> graph_type {
+              t.check_exception_thrown<std::out_of_range>("joining nodes throws if first index out of range", [&g]() { g.join(1, 0); });
               return g;
             }
           },
           {
             graph_description::node,
             t.report(""),
-            [&t](const graph_type& g) -> const graph_type& {
-              t.check_exception_thrown<std::out_of_range>("joining nodes throws if second index out of range", [g{g}]() mutable { g.join(0, 1); });
+            [&t](graph_type g) -> graph_type {
+              t.check_exception_thrown<std::out_of_range>("joining nodes throws if second index out of range", [&g]() { g.join(0, 1); });
               return g;
             }
           },
@@ -546,18 +546,18 @@ namespace sequoia::testing
           {
             graph_description::node_0,
             t.report(""),
-            [&t](const graph_type& g) -> const graph_type& {
-              t.check_exception_thrown<std::out_of_range>("swapping edges throws for first edge index out of range", [g{g}]() mutable { g.swap_edges(0, 2, 0); });
+            [&t](graph_type g) -> graph_type {
+              t.check_exception_thrown<std::out_of_range>("swapping edges throws for first edge index out of range", [&g]() { g.swap_edges(0, 2, 0); });
               return g;
             }
           },
           {
             graph_description::node_0,
             t.report(""),
-            [&t](const graph_type& g) -> const graph_type& {
+            [&t](graph_type g) -> graph_type {
               t.check_exception_thrown<std::out_of_range>(
                 "swapping edges throws for second edge index out of range",
-                [g{g}]() mutable { g.swap_edges(0, 0, 3); }
+                [&g]() { g.swap_edges(0, 0, 3); }
               );
               return g;
             }
@@ -565,8 +565,8 @@ namespace sequoia::testing
           {
             graph_description::node_0,
             t.report(""),
-            [&t](const graph_type& g) -> const graph_type& {
-              t.check_exception_thrown<std::out_of_range>("swapping edges throws for node index out of range", [g{g}]() mutable { g.swap_edges(1, 0, 0); });
+            [&t](graph_type g) -> graph_type {
+              t.check_exception_thrown<std::out_of_range>("swapping edges throws for node index out of range", [&g]() { g.swap_edges(1, 0, 0); });
               return g;
             }
           }
