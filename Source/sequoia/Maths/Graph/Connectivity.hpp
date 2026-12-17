@@ -1158,7 +1158,7 @@ namespace sequoia
             };
             const auto target{edge.target_node()};
             const auto complementaryIndex{edge.complementary_index()};
-            // In bounds only because make_edges calls validate_target_ranges first
+            // In bounds, since make_edges calls validate_target_ranges first
             const auto& targetEdges{edges.begin()[target]};
             graph_errors::check_edge_complementary_index_range(
               edgeIndices,
@@ -1393,7 +1393,7 @@ namespace sequoia
                 }()
               };
 
-              // In bounds only because make_edges calls validate_target_ranges first
+              // In bounds, since make_edges calls validate_target_ranges first
               auto eqrange{std::ranges::equal_range(orderedEdges.partition(target), comparisonEdge, graph_impl::edge_comparer{})};
 
               if constexpr(clusterEdges)

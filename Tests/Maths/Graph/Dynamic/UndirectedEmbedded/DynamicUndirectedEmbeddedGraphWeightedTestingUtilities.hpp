@@ -152,6 +152,7 @@ namespace sequoia::testing
         [](){ return graph_type{{{1, 0, 1.0}}, {{0, 0, 2.0}}}; }
       );
 
+      // A count of node weights other than the count of lists of edges
       t.check_exception_thrown<std::logic_error>(
         "Mismatched edge/node initialization",
         [](){ return graph_type{{}, nodes{1.0}}; }
