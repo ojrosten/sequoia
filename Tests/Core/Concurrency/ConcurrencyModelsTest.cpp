@@ -607,9 +607,12 @@ namespace sequoia::testing
   template<class ThreadPool>
   void threading_models_test::test_pool_kind(std::string_view poolKind)
   {
-    test_every_task_pushed_from_several_threads_runs<ThreadPool>(std::format("a 2-thread pool with {}", poolKind),
+    constexpr std::size_t numThreads{2};
+    test_every_task_pushed_from_several_threads_runs<ThreadPool>(std::format("a {}-thread pool with {}",
+                                                                             numThreads,
+                                                                             poolKind),
                                                                  100,
-                                                                 2u);
+                                                                 numThreads);
     test_each_task_runs_without_join<ThreadPool>(poolKind);
     test_a_new_pools_first_tasks_each_have_a_thread_of_their_own<ThreadPool>(poolKind);
     test_every_push_during_join_runs_or_throws<ThreadPool>(poolKind);
@@ -1002,6 +1005,8 @@ namespace sequoia::testing
   void threading_models_test::test_asynchronous_model()
   {
     test_the_asynchronous_models_tasks_each_have_a_thread_of_their_own();
+    // Fewer pushes than a pool's, since each push holds a thread until the
+    // model is destroyed
     test_every_task_pushed_from_several_threads_runs<asynchronous<std::size_t>>("the asynchronous model", 25);
     test_the_asynchronous_models_destructor_waits_for_every_task();
   }
@@ -1010,10 +1015,7 @@ namespace sequoia::testing
   {
     constexpr std::size_t numTasks{4};
 
-    // The model's tasks use the latch, so the latch outlives the model. The
-    // test's thread waits for the latch too, and the check counts that wait's
-    // result, so that the check fails where a task runs only when its future
-    // is read.
+    // The model's tasks use the latch, so the latch outlives the model
     std::latch everyTaskRunning{numTasks + 1};
     asynchronous<std::size_t> model{};
 
@@ -1049,9 +1051,9 @@ namespace sequoia::testing
       [&tasksMayPush]() {
         asynchronous<std::size_t> model{};
 
-        // The guard, declared after the model, counts the latch down just
-        // before the model's destructor runs, so that each task pushes a task
-        // of its own as the model's destruction begins
+        // The guard, declared after the model, counts the latch down as the
+        // model's scope ends, so that each task pushes a task of its own just
+        // before or during the model's destruction
         const scoped_count_down tasksPushAtScopeEnd{tasksMayPush};
 
         auto pushTask{
@@ -1073,8 +1075,8 @@ namespace sequoia::testing
     };
 
     check(equality,
-          std::format("Each of {} tasks pushed to the asynchronous model, and the task that each pushes as the "
-                      "model's destruction begins, has finished by the time the model is destroyed",
+          std::format("Each of {} tasks pushed to the asynchronous model, and the task that each pushes once the "
+                      "model's scope ends, has finished by the time the model is destroyed",
                       numTasks),
           sum_results(taskResults, std::chrono::seconds{}),
           numTasks);

@@ -223,8 +223,8 @@ namespace sequoia::concurrency
     asynchronous& operator=(const asynchronous&) = delete;
     asynchronous& operator=(asynchronous&&)      = delete;
 
-    /** Pushes a task that invokes decay-copies of `fn` and `args`, each as
-        an rvalue.
+    /** Pushes a task that invokes a decay-copy of `fn` with decay-copies of
+        `args`, each as an rvalue.
 
         \throws std::system_error if a thread cannot be started; the task
                 does not run
@@ -233,8 +233,8 @@ namespace sequoia::concurrency
     [[nodiscard]]
     std::future<R> push(Fn&& fn, Args&&... args)
     {
-      // The copies are made before the lock is taken, so that a copy that
-      // pushes to the model cannot deadlock
+      // The copies are made before the lock is taken, so that a copy or move
+      // constructor of `fn` or `args` that calls `push` cannot deadlock
       std::packaged_task<R()> task{
         [fn = std::forward<Fn>(fn), ...args = std::forward<Args>(args)]() mutable {
           return std::invoke(std::move(fn), std::move(args)...);
