@@ -1614,11 +1614,12 @@ namespace sequoia
           }
           else
           {
-            // Every edge's partner is found above, unless the edge's weight
-            // compares unequal to itself, as a NaN does. The branch for a
-            // loop compares whole edges, but a loop's halves differ in no
-            // meta data: an undirected graph whose partners hold weights of
-            // their own has none (edge_storage_generator).
+            // The searches above find the partner of the edge at citer,
+            // unless the edge's weight compares unequal to itself, as a NaN
+            // does. The branch for a loop compares whole edges, meta data
+            // included; but this function runs only for a non-empty weight
+            // that each half holds by value, and edge_storage_generator's
+            // static_assert gives such an undirected graph no meta data.
             throw std::logic_error{graph_errors::unmatched_edge_message(edge_indices_of(citer), partner)};
           }
         }
