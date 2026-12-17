@@ -319,16 +319,6 @@ namespace sequoia
         , Nodes(nodeWeights, nodeAlloc)
       {}
 
-      template
-      <
-        alloc EdgeAllocator,
-        alloc EdgePartitionsAllocator,
-        alloc NodeAllocator
-      >
-        requires enable_node_allocation_v<node_weight_type>
-      constexpr graph_primitive(edges_initializer edges,
-                                const EdgeAllocator& edgeAlloc,
-                                const EdgePartitionsAllocator& edgePartitionsAlloc,
       /** \brief Builds the graph that the constructor without allocators
                  builds from `edges` and `nodeWeights`, with the allocators
                  given.
@@ -342,22 +332,22 @@ namespace sequoia
           \throws std::logic_error if the edges that `edges` lists are
           inconsistent, as that constructor documents.
        */
+      template
+      <
+        alloc EdgeAllocator,
+        alloc EdgePartitionsAllocator,
+        alloc NodeAllocator
+      >
+        requires enable_node_allocation_v<node_weight_type>
+      constexpr graph_primitive(edges_initializer edges,
+                                const EdgeAllocator& edgeAlloc,
+                                const EdgePartitionsAllocator& edgePartitionsAlloc,
                                 std::initializer_list<node_weight_type> nodeWeights,
                                 const NodeAllocator& nodeAlloc)
         : Connectivity{validate_node_weight_count(edges, nodeWeights.size()), edgeAlloc, edgePartitionsAlloc}
         , Nodes(nodeWeights, nodeAlloc)
       {}
 
-      template
-      <
-        alloc EdgeAllocator,
-        alloc EdgePartitionsAllocator,
-        class... NodeWeights
-      >
-        requires heterogeneous_nodes<graph_primitive>
-      constexpr graph_primitive(edges_initializer edges,
-                                const EdgeAllocator& edgeAlloc,
-                                const EdgePartitionsAllocator& edgePartitionsAlloc,
       /** \brief Builds the graph that the constructor without allocators
                  builds from `edges` and `nodeWeights`, with the allocators
                  given.
@@ -371,6 +361,16 @@ namespace sequoia
           \throws std::logic_error if the edges that `edges` lists are
           inconsistent, as that constructor documents.
        */
+      template
+      <
+        alloc EdgeAllocator,
+        alloc EdgePartitionsAllocator,
+        class... NodeWeights
+      >
+        requires heterogeneous_nodes<graph_primitive>
+      constexpr graph_primitive(edges_initializer edges,
+                                const EdgeAllocator& edgeAlloc,
+                                const EdgePartitionsAllocator& edgePartitionsAlloc,
                                 NodeWeights&&... nodeWeights)
         : Connectivity{validate_node_weight_count(edges, sizeof...(NodeWeights)), edgeAlloc, edgePartitionsAlloc}
         , Nodes{std::forward<NodeWeights>(nodeWeights)...}
