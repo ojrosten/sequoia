@@ -582,8 +582,8 @@ namespace sequoia
 
           Where the graph has node weights, `args` make the node's weight.
           Each node whose index was at least `pos` moves up one index, with
-          its weight and its edges. Every edge to such a node targets the
-          node's new index.
+          its edges and, where the graph has node weights, its weight. Every
+          edge to such a node targets the node's new index.
 
           \throws std::out_of_range if `pos` exceeds `order()`. A refusal
           leaves the graph unchanged.
@@ -599,11 +599,12 @@ namespace sequoia
         return Connectivity::insert_node(pos);
       }
 
-      /** \brief Erases `node`, with its weight and every edge to or from it.
+      /** \brief Erases `node`, with every edge to or from it and, where the
+                 graph has node weights, its weight.
 
           Each node whose index exceeded `node` moves down one index, with
-          its weight and its edges. Every edge to such a node targets the
-          node's new index.
+          its remaining edges and, where the graph has node weights, its
+          weight. Every edge to such a node targets the node's new index.
 
           \throws std::out_of_range if `node` is not less than `order()`. A
           refusal leaves the graph unchanged.
