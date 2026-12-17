@@ -67,7 +67,7 @@ namespace sequoia
       using edge_index_type   = Connectivity::edge_index_type;
       using size_type         = std::common_type_t<typename Connectivity::size_type, typename Nodes::size_type>;
 
-      using edges_initializer = std::initializer_list<std::initializer_list<edge_init_type>>;
+      using edges_initializer = Connectivity::edges_initializer;
 
       constexpr graph_primitive() = default;
 
