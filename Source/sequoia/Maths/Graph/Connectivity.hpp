@@ -190,7 +190,7 @@ namespace sequoia
 
           \throws std::logic_error if, for an undirected graph that is not
           embedded, a node either:
-          - lists an odd number of loops of equal weight;
+          - lists an odd number of loop partial edges of equal weight;
           - lists a number of edges of equal weight to another node that
             differs from the number of such edges that the other node lists
             back.
@@ -1219,12 +1219,16 @@ namespace sequoia
         using range_t = partition_iterator_range<IntermediateEdges>;
         using namespace graph_errors;
 
+        constexpr auto edgeWeighting{
+          std::is_empty_v<edge_weight_type> ? edge_weighting::unweighted : edge_weighting::weighted
+        };
+
         visit_edges(
           edges,
           []() {},
           [](edge_index_type i, range_t hostRange) {
             if(std::ranges::distance(hostRange) % 2)
-              throw std::logic_error{odd_num_loops_message(i)};
+              throw std::logic_error{odd_num_loops_message(i, edgeWeighting)};
           },
           [](edge_index_type i, edge_index_type target, range_t hostRange, range_t targetRange) {
             const partial_edge_counts counts{
@@ -1236,9 +1240,6 @@ namespace sequoia
 
             if(counts.to_target != counts.from_target)
             {
-              constexpr auto edgeWeighting{
-                std::is_empty_v<edge_weight_type> ? edge_weighting::unweighted : edge_weighting::weighted
-              };
               throw std::logic_error{
                 absent_reciprocated_partial_edge_message(counts, edgeWeighting)
               };

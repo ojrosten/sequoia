@@ -12,7 +12,7 @@ Mismatched loop
 
 Expected Exception Type:
 [std::logic_error]
-odd number of loop edges for node 0
+odd number of loop partial edges for node 0
 
 =======================================
 
@@ -39,7 +39,7 @@ Mismatched loop
 
 Expected Exception Type:
 [std::logic_error]
-odd number of loop edges for node 1
+odd number of loop partial edges for node 1
 
 =======================================
 
