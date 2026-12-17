@@ -34,15 +34,6 @@ namespace sequoia::maths::graph_errors
   }
 
   [[nodiscard]]
-  std::string node_index_range_message(const std::size_t order, const std::size_t node1, const std::size_t node2)
-  {
-    return std::format("at least one of node indices {} and {} out of range - graph order is {}",
-                       node1,
-                       node2,
-                       order);
-  }
-
-  [[nodiscard]]
   std::string node_insertion_position_message(const std::size_t order, const std::size_t pos)
   {
     return std::format("insertion position {} out of range - graph order is {}", pos, order);

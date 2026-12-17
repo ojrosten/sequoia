@@ -38,9 +38,6 @@ namespace sequoia::maths::graph_errors
   std::string node_index_range_message(std::size_t order, std::size_t node);
 
   [[nodiscard]]
-  std::string node_index_range_message(std::size_t order, std::size_t node1, std::size_t node2);
-
-  [[nodiscard]]
   std::string node_insertion_position_message(std::size_t order, std::size_t pos);
 
   [[nodiscard]]
@@ -105,8 +102,8 @@ namespace sequoia::maths::graph_errors
 
   constexpr void check_node_index_range(const std::size_t order, const std::size_t node1, const std::size_t node2)
   {
-    if((node1 >= order) || (node2 >= order))
-      throw std::out_of_range{node_index_range_message(order, node1, node2)};
+    check_node_index_range(order, node1);
+    check_node_index_range(order, node2);
   }
 
   constexpr void check_node_insertion_position(const std::size_t order, const std::size_t pos)
