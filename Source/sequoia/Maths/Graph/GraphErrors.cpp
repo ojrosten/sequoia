@@ -200,7 +200,7 @@ namespace sequoia::maths::graph_errors
   std::string inconsistent_initialization_message(const std::size_t numNodes,
                                                   const std::size_t edgePartitions)
   {
-    return std::format("{} node weight(s), but {} edge partition(s)",
+    return std::format("{} node weight(s), but {} list(s) of edges",
                        numNodes,
                        edgePartitions);
   }

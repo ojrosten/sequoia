@@ -85,14 +85,14 @@ namespace sequoia
 
       constexpr graph_primitive(edges_initializer edges, std::initializer_list<node_weight_type> nodeWeights)
         requires (!std::is_empty_v<node_weight_type> && !heterogeneous_nodes<graph_primitive>)
-        : Connectivity{check_initialization(edges, nodeWeights.size(), edges.size())}
+        : Connectivity{validate_node_weight_count(edges, nodeWeights.size())}
         , Nodes(nodeWeights)
       {}
 
       template<class... NodeWeights>
         requires heterogeneous_nodes<graph_primitive>
       constexpr graph_primitive(edges_initializer edges, NodeWeights&&... nodeWeights)
-        : Connectivity{check_initialization(edges, sizeof...(NodeWeights), edges.size())}
+        : Connectivity{validate_node_weight_count(edges, sizeof...(NodeWeights))}
         , Nodes{std::forward<NodeWeights>(nodeWeights)...}
       {}
 
@@ -570,14 +570,13 @@ namespace sequoia
       friend insertion_sentinel;
 
       [[nodiscard]]
-      constexpr static const edges_initializer& check_initialization(const edges_initializer& edges,
-                                                                     const std::size_t numNodes,
-                                                                     const std::size_t edgePartitions)
+      constexpr static const edges_initializer& validate_node_weight_count(const edges_initializer& edges,
+                                                                           const std::size_t numNodeWeights)
       {
-        if(numNodes != edgePartitions)
+        if(numNodeWeights != edges.size())
         {
           throw std::logic_error{
-            graph_errors::inconsistent_initialization_message(numNodes, edgePartitions)
+            graph_errors::inconsistent_initialization_message(numNodeWeights, edges.size())
           };
         }
 
