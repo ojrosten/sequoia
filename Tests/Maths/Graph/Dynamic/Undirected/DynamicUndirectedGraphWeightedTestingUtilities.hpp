@@ -890,7 +890,13 @@ namespace sequoia::testing
           g.set_edge_weight(g.cbegin_edges(0) + 2 , 0.0);
 
           for(auto i : std::views::iota(0uz, 2uz))
-            g.sort_edges(g.cbegin_edges(i), g.cend_edges(i), [](const auto& lhs, const auto& rhs) { return lhs.weight() < rhs.weight(); });
+          {
+            g.sort_edges(
+              g.cbegin_edges(i),
+              g.cend_edges(i),
+              [](const auto& lhs, const auto& rhs) { return lhs.weight() < rhs.weight(); }
+            );
+          }
 
           return g;
         }
@@ -906,7 +912,13 @@ namespace sequoia::testing
           g.mutate_edge_weight(g.cbegin_edges(0) + 2, [](double& x){ x -= 2.0; });
 
           for(auto i : std::views::iota(0uz, 2uz))
-            g.sort_edges(g.cbegin_edges(i), g.cend_edges(i), [](const auto& lhs, const auto& rhs) { return lhs.weight() < rhs.weight(); });
+          {
+            g.sort_edges(
+              g.cbegin_edges(i),
+              g.cend_edges(i),
+              [](const auto& lhs, const auto& rhs) { return lhs.weight() < rhs.weight(); }
+            );
+          }
 
           return g;
         }
