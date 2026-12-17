@@ -42,7 +42,7 @@ namespace sequoia::maths::graph_errors
   }
 
   [[nodiscard]]
-  std::string node_insertion_index_message(const std::size_t order, const std::size_t pos)
+  std::string node_insertion_position_message(const std::size_t order, const std::size_t pos)
   {
     return std::format("insertion position {} out of range - graph order is {}", pos, order);
   }
@@ -60,25 +60,25 @@ namespace sequoia::maths::graph_errors
 
   [[nodiscard]]
   std::string edge_complementary_index_range_message(const edge_indices edgeIndices,
-                                                     const std::size_t node,
+                                                     const std::size_t target,
                                                      const std::size_t numEdges,
-                                                     const std::size_t index)
+                                                     const std::size_t complementaryIndex)
   {
     return std::format("{}complementary index {} out of range - node {} has {} edge(s)",
                        error_prefix(edgeIndices),
-                       index,
-                       node,
+                       complementaryIndex,
+                       target,
                        numEdges);
   }
 
   [[nodiscard]]
-  std::string edge_insertion_index_message(const std::size_t node,
-                                           const std::size_t sizeAfterFirstInsertion,
-                                           const std::size_t index)
+  std::string edge_insertion_position_message(const std::size_t node,
+                                              const std::size_t sizeAfterFirstInsertion,
+                                              const std::size_t pos)
   {
     return std::format("insertion position {} out of range - node {} has {} edge(s) "
                        "once the loop's first half is inserted",
-                       index,
+                       pos,
                        node,
                        sizeAfterFirstInsertion);
   }
@@ -189,11 +189,11 @@ namespace sequoia::maths::graph_errors
   }
 
   [[nodiscard]]
-  std::string inconsistent_initialization_message(const std::size_t numNodes,
-                                                  const std::size_t edgePartitions)
+  std::string inconsistent_initialization_message(const std::size_t numNodeWeights,
+                                                  const std::size_t numEdgeLists)
   {
     return std::format("{} node weight(s), but {} list(s) of edges",
-                       numNodes,
-                       edgePartitions);
+                       numNodeWeights,
+                       numEdgeLists);
   }
 }

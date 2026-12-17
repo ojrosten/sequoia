@@ -40,7 +40,7 @@ namespace sequoia::maths::graph_errors
   std::string node_index_range_message(std::size_t order, std::size_t node1, std::size_t node2);
 
   [[nodiscard]]
-  std::string node_insertion_index_message(std::size_t order, std::size_t pos);
+  std::string node_insertion_position_message(std::size_t order, std::size_t pos);
 
   [[nodiscard]]
   std::string edge_target_index_range_message(edge_indices edgeIndices,
@@ -49,14 +49,14 @@ namespace sequoia::maths::graph_errors
 
   [[nodiscard]]
   std::string edge_complementary_index_range_message(edge_indices edgeIndices,
-                                                     std::size_t node,
+                                                     std::size_t target,
                                                      std::size_t numEdges,
-                                                     std::size_t index);
+                                                     std::size_t complementaryIndex);
 
   [[nodiscard]]
-  std::string edge_insertion_index_message(std::size_t node,
-                                           std::size_t sizeAfterFirstInsertion,
-                                           std::size_t index);
+  std::string edge_insertion_position_message(std::size_t node,
+                                              std::size_t sizeAfterFirstInsertion,
+                                              std::size_t pos);
 
   [[nodiscard]]
   std::string edge_index_range_message(std::size_t node,
@@ -64,8 +64,8 @@ namespace sequoia::maths::graph_errors
                                        std::size_t index);
 
   [[nodiscard]]
-  std::string inconsistent_initialization_message(std::size_t numNodes,
-                                                  std::size_t edgePartitions);
+  std::string inconsistent_initialization_message(std::size_t numNodeWeights,
+                                                  std::size_t numEdgeLists);
 
   constexpr void check_node_index_range(const std::size_t order, const std::size_t node)
   {
@@ -79,10 +79,10 @@ namespace sequoia::maths::graph_errors
       throw std::out_of_range{node_index_range_message(order, node1, node2)};
   }
 
-  constexpr void check_node_insertion_index(const std::size_t order, const std::size_t pos)
+  constexpr void check_node_insertion_position(const std::size_t order, const std::size_t pos)
   {
     if(pos > order)
-      throw std::out_of_range{node_insertion_index_message(order, pos)};
+      throw std::out_of_range{node_insertion_position_message(order, pos)};
   }
 
   constexpr void check_edge_target_index_range(const edge_indices edgeIndices,
@@ -94,18 +94,24 @@ namespace sequoia::maths::graph_errors
   }
 
   constexpr void check_edge_complementary_index_range(const edge_indices edgeIndices,
-                                                      const std::size_t node,
+                                                      const std::size_t target,
                                                       const std::size_t numEdges,
-                                                      const std::size_t index)
+                                                      const std::size_t complementaryIndex)
   {
-    if(index >= numEdges)
-      throw std::out_of_range{edge_complementary_index_range_message(edgeIndices, node, numEdges, index)};
+    if(complementaryIndex >= numEdges)
+    {
+      throw std::out_of_range{
+        edge_complementary_index_range_message(edgeIndices, target, numEdges, complementaryIndex)
+      };
+    }
   }
 
-  constexpr void check_edge_insertion_index(const std::size_t node, const std::size_t sizeAfterFirstInsertion, const std::size_t index)
+  constexpr void check_edge_insertion_position(const std::size_t node,
+                                              const std::size_t sizeAfterFirstInsertion,
+                                              const std::size_t pos)
   {
-    if(index > sizeAfterFirstInsertion)
-      throw std::out_of_range{edge_insertion_index_message(node, sizeAfterFirstInsertion, index)};
+    if(pos > sizeAfterFirstInsertion)
+      throw std::out_of_range{edge_insertion_position_message(node, sizeAfterFirstInsertion, pos)};
   }
 
   constexpr void check_edge_index_range(const std::size_t node,

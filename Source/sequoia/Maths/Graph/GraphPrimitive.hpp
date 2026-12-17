@@ -495,7 +495,7 @@ namespace sequoia
       template<class... Args>
       size_type insert_node(const size_type pos, Args&&... args)
       {
-        graph_errors::check_node_insertion_index(this->order(), pos);
+        graph_errors::check_node_insertion_position(this->order(), pos);
 
         insertion_sentinel sentinel{*this, pos};
         insert_node_weight(pos, std::forward<Args>(args)...);
