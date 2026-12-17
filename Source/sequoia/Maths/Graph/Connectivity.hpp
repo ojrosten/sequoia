@@ -1141,6 +1141,11 @@ namespace sequoia
         return edges;
       }
 
+      /** \brief Returns `edges`, having checked that each edge and the edge
+                 that its target and complementary index name are partners.
+
+          \pre Every edge's target is less than `edges.size()`.
+       */
       [[nodiscard]]
       constexpr static const edges_initializer& validate(const edges_initializer& edges)
         requires (is_embedded(flavour))
@@ -1155,7 +1160,7 @@ namespace sequoia
             };
             const auto target{edge.target_node()};
             const auto complementaryIndex{edge.complementary_index()};
-            // In bounds, since make_edges calls validate_target_indices first
+            // In bounds, by the precondition.
             const auto& targetEdges{edges.begin()[target]};
             graph_errors::check_edge_complementary_index_range(
               edgeIndices,
@@ -1356,6 +1361,17 @@ namespace sequoia
         return storage;
       }
 
+      /** \brief Visits each node in turn: calls `perNode`, then calls, for
+                 each cluster of the node's edges, either:
+                 - `perLoop`, for a cluster of loops;
+                 - `perLink`, for a cluster of edges to another node.
+
+          A cluster holds edges with one target and, where edges cluster,
+          one weight.
+
+          \pre Every edge's target is less than
+               `orderedEdges.num_partitions()`.
+       */
       template<class Edges,
                std::invocable PerNodeFn,
                std::invocable<edge_index_type, partition_iterator_range<Edges>> PerLoopFn,
@@ -1391,7 +1407,7 @@ namespace sequoia
                 }()
               };
 
-              // In bounds, since make_edges calls validate_target_indices first
+              // In bounds, by the precondition.
               auto eqrange{std::ranges::equal_range(orderedEdges.partition(target), comparisonEdge, graph_impl::edge_comparer{})};
 
               if constexpr(clusterEdges)
