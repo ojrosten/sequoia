@@ -55,7 +55,7 @@ namespace sequoia::maths::graph_errors
                                                      std::size_t complementaryIndex);
 
   [[nodiscard]]
-  std::string edge_insertion_position_message(std::size_t node,
+  std::string loop_insertion_position_message(std::size_t node,
                                               std::size_t sizeAfterFirstInsertion,
                                               std::size_t pos);
 
@@ -134,12 +134,12 @@ namespace sequoia::maths::graph_errors
     }
   }
 
-  constexpr void check_edge_insertion_position(const std::size_t node,
+  constexpr void check_loop_insertion_position(const std::size_t node,
                                               const std::size_t sizeAfterFirstInsertion,
                                               const std::size_t pos)
   {
     if(pos > sizeAfterFirstInsertion)
-      throw std::out_of_range{edge_insertion_position_message(node, sizeAfterFirstInsertion, pos)};
+      throw std::out_of_range{loop_insertion_position_message(node, sizeAfterFirstInsertion, pos)};
   }
 
   constexpr void check_edge_index_range(const std::size_t node,

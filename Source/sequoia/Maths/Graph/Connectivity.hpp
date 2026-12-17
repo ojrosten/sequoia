@@ -847,7 +847,7 @@ namespace sequoia
         insert_join(const_edge_iterator citer1, const edge_index_type pos2, Args&&... args)
       {
         const auto node{citer1.partition_index()};
-        graph_errors::check_edge_insertion_position(node, std::ranges::size(cedges(node)) + 1, pos2);
+        graph_errors::check_loop_insertion_position(node, std::ranges::size(cedges(node)) + 1, pos2);
 
         citer1 = insert_to_partition(citer1, node, pos2, std::forward<Args>(args)...);
 
@@ -871,7 +871,7 @@ namespace sequoia
         insert_join(const_edge_iterator citer1, const edge_index_type pos2, edge_meta_data_type meta1, edge_meta_data_type meta2, Args&&... args)
       {
         const auto node{citer1.partition_index()};
-        graph_errors::check_edge_insertion_position(node, std::ranges::size(cedges(node)) + 1, pos2);
+        graph_errors::check_loop_insertion_position(node, std::ranges::size(cedges(node)) + 1, pos2);
 
         citer1 = insert_to_partition(citer1, node, pos2, std::move(meta1), std::forward<Args>(args)...);
 

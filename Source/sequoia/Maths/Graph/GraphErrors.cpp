@@ -73,7 +73,7 @@ namespace sequoia::maths::graph_errors
   }
 
   [[nodiscard]]
-  std::string edge_insertion_position_message(const std::size_t node,
+  std::string loop_insertion_position_message(const std::size_t node,
                                               const std::size_t sizeAfterFirstInsertion,
                                               const std::size_t pos)
   {
