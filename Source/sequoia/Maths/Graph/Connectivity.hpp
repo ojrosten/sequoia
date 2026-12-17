@@ -1170,14 +1170,14 @@ namespace sequoia
             if((target == edgeIndices.node) && (complementaryIndex == edgeIndices.edge))
               throw std::logic_error{graph_errors::self_referential_indices_message(edgeIndices)};
 
-            const graph_errors::edge_indices partner{target, complementaryIndex};
+            const graph_errors::edge_indices partnerIndices{target, complementaryIndex};
             const auto& partnerEdge{targetEdges.begin()[complementaryIndex]};
             if(partnerEdge.complementary_index() != edgeIndices.edge)
             {
               throw std::logic_error{
                 graph_errors::mismatched_complementary_index_message(
                   edgeIndices,
-                  partner,
+                  partnerIndices,
                   partnerEdge.complementary_index()
                 )
               };
@@ -1186,14 +1186,14 @@ namespace sequoia
             if(partnerEdge.target_node() != edgeIndices.node)
             {
               throw std::logic_error{
-                graph_errors::mismatched_target_message(edgeIndices, partner, partnerEdge.target_node())
+                graph_errors::mismatched_target_message(edgeIndices, partnerIndices, partnerEdge.target_node())
               };
             }
 
             if constexpr(!std::is_empty_v<edge_weight_type>)
             {
               if(edge.weight() != partnerEdge.weight())
-                throw std::logic_error{graph_errors::mismatched_weights_message(edgeIndices, partner)};
+                throw std::logic_error{graph_errors::mismatched_weights_message(edgeIndices, partnerIndices)};
             }
           }
         }

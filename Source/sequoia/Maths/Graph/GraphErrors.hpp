@@ -75,14 +75,16 @@ namespace sequoia::maths::graph_errors
 
   [[nodiscard]]
   std::string mismatched_complementary_index_message(edge_indices edgeIndices,
-                                                     edge_indices partner,
+                                                     edge_indices partnerIndices,
                                                      std::size_t partnerComplementaryIndex);
 
   [[nodiscard]]
-  std::string mismatched_target_message(edge_indices edgeIndices, edge_indices partner, std::size_t partnerTarget);
+  std::string mismatched_target_message(edge_indices edgeIndices,
+                                        edge_indices partnerIndices,
+                                        std::size_t partnerTarget);
 
   [[nodiscard]]
-  std::string mismatched_weights_message(edge_indices edgeIndices, edge_indices partner);
+  std::string mismatched_weights_message(edge_indices edgeIndices, edge_indices partnerIndices);
 
   /** \pre `counts.to_target` is non-zero and differs from
            `counts.from_target`

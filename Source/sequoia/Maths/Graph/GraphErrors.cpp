@@ -115,32 +115,34 @@ namespace sequoia::maths::graph_errors
 
   [[nodiscard]]
   std::string mismatched_complementary_index_message(const edge_indices edgeIndices,
-                                                     const edge_indices partner,
+                                                     const edge_indices partnerIndices,
                                                      const std::size_t partnerComplementaryIndex)
   {
     return std::format("{}its partner, {}, has complementary index {}, not {}",
                        location_prefix(edgeIndices),
-                       to_string(partner),
+                       to_string(partnerIndices),
                        partnerComplementaryIndex,
                        edgeIndices.edge);
   }
 
   [[nodiscard]]
   std::string mismatched_target_message(const edge_indices edgeIndices,
-                                        const edge_indices partner,
+                                        const edge_indices partnerIndices,
                                         const std::size_t partnerTarget)
   {
     return std::format("{}its partner, {}, targets node {}, not {}",
                        location_prefix(edgeIndices),
-                       to_string(partner),
+                       to_string(partnerIndices),
                        partnerTarget,
                        edgeIndices.node);
   }
 
   [[nodiscard]]
-  std::string mismatched_weights_message(const edge_indices edgeIndices, const edge_indices partner)
+  std::string mismatched_weights_message(const edge_indices edgeIndices, const edge_indices partnerIndices)
   {
-    return std::format("{}its partner, {}, has another weight", location_prefix(edgeIndices), to_string(partner));
+    return std::format("{}its partner, {}, has another weight",
+                       location_prefix(edgeIndices),
+                       to_string(partnerIndices));
   }
 
   [[nodiscard]]
