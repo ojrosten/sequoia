@@ -21,7 +21,7 @@ Self-referential complementary index
 
 Expected Exception Type:
 [std::logic_error]
-edge 0 of node 0: its partner is itself
+edge 0 of node 0: it names itself
 
 =======================================
 
@@ -30,7 +30,7 @@ Mismatched complementary indices
 
 Expected Exception Type:
 [std::logic_error]
-edge 0 of node 0: its partner, edge 1 of node 0, has complementary index 1, not 0
+edge 0 of node 0: the edge it names, edge 1 of node 0, has complementary index 1, not 0
 
 =======================================
 
@@ -39,7 +39,7 @@ Mismatched complementary indices
 
 Expected Exception Type:
 [std::logic_error]
-edge 0 of node 0: its partner, edge 1 of node 0, has complementary index 2, not 0
+edge 0 of node 0: the edge it names, edge 1 of node 0, has complementary index 2, not 0
 
 =======================================
 
@@ -57,7 +57,7 @@ Mismatched complementary indices
 
 Expected Exception Type:
 [std::logic_error]
-edge 0 of node 0: its partner, edge 0 of node 1, has complementary index 1, not 0
+edge 0 of node 0: the edge it names, edge 0 of node 1, has complementary index 1, not 0
 
 =======================================
 
@@ -66,7 +66,7 @@ Mismatched target indices
 
 Expected Exception Type:
 [std::logic_error]
-edge 0 of node 2: its partner, edge 0 of node 0, targets node 1, not 2
+edge 0 of node 2: the edge it names, edge 0 of node 0, targets node 1, not 2
 
 =======================================
 

@@ -119,7 +119,7 @@ namespace sequoia::maths::graph_errors
   [[nodiscard]]
   std::string self_referential_indices_message(const edge_indices edgeIndices)
   {
-    return std::format("{}its partner is itself", location_prefix(edgeIndices));
+    return std::format("{}it names itself", location_prefix(edgeIndices));
   }
 
   [[nodiscard]]
@@ -127,7 +127,7 @@ namespace sequoia::maths::graph_errors
                                                      const edge_indices partnerIndices,
                                                      const std::size_t partnerComplementaryIndex)
   {
-    return std::format("{}its partner, {}, has complementary index {}, not {}",
+    return std::format("{}the edge it names, {}, has complementary index {}, not {}",
                        location_prefix(edgeIndices),
                        to_string(partnerIndices),
                        partnerComplementaryIndex,
@@ -139,7 +139,7 @@ namespace sequoia::maths::graph_errors
                                         const edge_indices partnerIndices,
                                         const std::size_t partnerTarget)
   {
-    return std::format("{}its partner, {}, targets node {}, not {}",
+    return std::format("{}the edge it names, {}, targets node {}, not {}",
                        location_prefix(edgeIndices),
                        to_string(partnerIndices),
                        partnerTarget,
@@ -149,7 +149,7 @@ namespace sequoia::maths::graph_errors
   [[nodiscard]]
   std::string mismatched_weights_message(const edge_indices edgeIndices, const edge_indices partnerIndices)
   {
-    return std::format("{}its partner, {}, has another weight",
+    return std::format("{}the edge it names, {}, has another weight",
                        location_prefix(edgeIndices),
                        to_string(partnerIndices));
   }

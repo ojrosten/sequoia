@@ -18,7 +18,7 @@ Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphUnweigh
 
 Expected Exception Type:
 [std::logic_error]
-edge 0 of node 0: its partner is itself
+edge 0 of node 0: it names itself
 
 =======================================
 

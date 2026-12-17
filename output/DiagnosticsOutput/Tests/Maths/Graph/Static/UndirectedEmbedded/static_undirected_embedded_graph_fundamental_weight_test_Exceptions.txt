@@ -50,7 +50,7 @@ Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundame
 
 Expected Exception Type:
 [std::logic_error]
-edge 0 of node 0: its partner is itself
+edge 0 of node 0: it names itself
 
 =======================================
 
@@ -58,7 +58,7 @@ Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundame
 
 Expected Exception Type:
 [std::logic_error]
-edge 0 of node 0: its partner, edge 1 of node 0, has another weight
+edge 0 of node 0: the edge it names, edge 1 of node 0, has another weight
 
 =======================================
 
@@ -74,7 +74,7 @@ Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundame
 
 Expected Exception Type:
 [std::logic_error]
-edge 0 of node 0: its partner is itself
+edge 0 of node 0: it names itself
 
 =======================================
 
@@ -82,7 +82,7 @@ Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundame
 
 Expected Exception Type:
 [std::logic_error]
-edge 0 of node 0: its partner, edge 1 of node 0, has another weight
+edge 0 of node 0: the edge it names, edge 1 of node 0, has another weight
 
 =======================================
 
