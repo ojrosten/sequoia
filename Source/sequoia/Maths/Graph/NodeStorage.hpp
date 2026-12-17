@@ -301,7 +301,7 @@ namespace sequoia::maths
      */
     const_iterator erase_nodes(const_iterator first, const_iterator last)
     {
-      graph_errors::check_node_range_ends(index_of(first), index_of(last));
+      graph_errors::check_node_range_start(index_of(first), index_of(last));
 
       return const_iterator{m_NodeWeights.erase(first, last)};
     }
