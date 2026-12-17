@@ -580,6 +580,9 @@ namespace sequoia
       /** \brief Inserts a node at `pos`, and returns `pos`.
 
           Where the graph has node weights, `args` make the node's weight.
+          Each node whose index was at least `pos` moves up one index, with
+          its weight and its edges. Every edge to such a node targets the
+          node's new index.
 
           \throws std::out_of_range if `pos` exceeds `order()`. A refusal
           leaves the graph unchanged.
@@ -596,6 +599,10 @@ namespace sequoia
       }
 
       /** \brief Erases `node`, with its weight and every edge to or from it.
+
+          Each node whose index exceeded `node` moves down one index, with
+          its weight and its edges. Every edge to such a node targets the
+          node's new index.
 
           \throws std::out_of_range if `node` is not less than `order()`. A
           refusal leaves the graph unchanged.

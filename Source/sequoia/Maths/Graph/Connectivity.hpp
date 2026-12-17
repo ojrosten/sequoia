@@ -699,6 +699,9 @@ namespace sequoia
 
       /** \brief Erases `node`, with every edge to or from it.
 
+          Each node whose index exceeded `node` moves down one index, with
+          its edges. Every edge to such a node targets the node's new index.
+
           \throws std::out_of_range if `node` is not less than `order()`. A
           refusal leaves the connectivity unchanged.
        */
