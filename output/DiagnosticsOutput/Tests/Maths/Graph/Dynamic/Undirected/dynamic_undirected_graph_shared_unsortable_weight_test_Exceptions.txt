@@ -192,7 +192,7 @@ swapping nodes throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-node_storage::swap - index out of range
+at least one of node indices 0 and 0 out of range - graph order is 0
 
 =======================================
 
@@ -273,7 +273,7 @@ swapping nodes throws if first index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-node_storage::swap - index out of range
+at least one of node indices 1 and 0 out of range - graph order is 1
 
 =======================================
 
@@ -282,7 +282,7 @@ swapping nodes throws if second index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-node_storage::swap - index out of range
+at least one of node indices 0 and 1 out of range - graph order is 1
 
 =======================================
 

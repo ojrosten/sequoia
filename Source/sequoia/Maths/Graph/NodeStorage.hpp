@@ -21,6 +21,7 @@
 #include "sequoia/Core/ContainerUtilities/Iterator.hpp"
 #include "sequoia/Core/Numeric/IntegerConversions.hpp"
 #include "sequoia/Maths/Graph/EdgesAndNodesUtilities.hpp"
+#include "sequoia/Maths/Graph/GraphErrors.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -129,9 +130,9 @@ namespace sequoia::maths
     template<class W>
     constexpr void set_node_weight(const_iterator pos, W w)
     {
-      if(pos == cend_node_weights()) throw std::out_of_range("node_storage::set_node_weight - index out of range!\n");
+      const auto index{index_of(pos)};
+      graph_errors::check_node_index_range(size(), index);
 
-      const auto index{numeric::unchecked_conversion_to<size_type>(std::ranges::distance(cbegin_node_weights(), pos))};
       m_NodeWeights[index] = std::move(w);
     }
 
@@ -143,9 +144,9 @@ namespace sequoia::maths
       requires std::invocable<Fn&, weight_type&>
     constexpr std::invoke_result_t<Fn&, weight_type&> mutate_node_weight(const_iterator pos, Fn fn)
     {
-      if(pos == cend_node_weights()) throw std::out_of_range("node_storage::mutate_node_weight - index out of range!\n");
+      const auto index{index_of(pos)};
+      graph_errors::check_node_index_range(size(), index);
 
-      const auto index{numeric::unchecked_conversion_to<size_type>(std::ranges::distance(cbegin_node_weights(), pos))};
       return std::invoke(fn, m_NodeWeights[index]);
     }
 
@@ -215,8 +216,7 @@ namespace sequoia::maths
     // TODO: consider throwing semantics
     constexpr void swap_nodes(const size_type i, const size_type j)
     {
-      if((i >= size()) || (j >= size()))
-        throw std::out_of_range("node_storage::swap - index out of range");
+      graph_errors::check_node_index_range(size(), i, j);
 
       std::ranges::swap(m_NodeWeights[i], m_NodeWeights[j]);
     }
@@ -272,7 +272,7 @@ namespace sequoia::maths
 
     const_iterator erase_node(const_iterator pos)
     {
-      if(pos == cend_node_weights()) throw std::out_of_range("Attempting to erase a node which does not exist");
+      graph_errors::check_node_index_range(size(), index_of(pos));
 
       return const_iterator{m_NodeWeights.erase(pos)};
     }
@@ -291,6 +291,12 @@ namespace sequoia::maths
 
   private:
     node_weight_container_type m_NodeWeights;
+
+    [[nodiscard]]
+    constexpr size_type index_of(const_iterator pos) const
+    {
+      return numeric::unchecked_conversion_to<size_type>(std::ranges::distance(cbegin_node_weights(), pos));
+    }
   };
 
   template<class Weight, class Container = std::vector<Weight>>

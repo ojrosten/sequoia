@@ -10,7 +10,7 @@ Tests/Maths/Graph/Components/Nodes/NodeStorageTest.cpp, Line 103
 
 Expected Exception Type:
 [std::out_of_range]
-Attempting to erase a node which does not exist
+node index 2 out of range - graph order is 2
 
 =======================================
 
