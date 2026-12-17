@@ -410,11 +410,11 @@ namespace sequoia
       // TODO: change semantics to non-throwing?
       constexpr void swap_edges(edge_index_type node, edge_index_type i, edge_index_type j)
       {
-        graph_errors::check_edge_swap_indices(
+        graph_errors::check_edge_index_range(
           node,
+          static_cast<std::size_t>(std::ranges::distance(cedges(node))),
           i,
-          j,
-          static_cast<std::size_t>(std::ranges::distance(cedges(node)))
+          j
         );
 
         std::ranges::iter_swap(begin_edges(node) + numeric::unchecked_conversion_to<std::ptrdiff_t>(i),

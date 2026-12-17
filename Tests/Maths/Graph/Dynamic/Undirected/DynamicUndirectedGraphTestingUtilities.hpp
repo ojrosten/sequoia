@@ -554,7 +554,10 @@ namespace sequoia::testing
             graph_description::node_0,
             t.report(""),
             [&t](const graph_type& g) -> const graph_type& {
-              t.check_exception_thrown<std::out_of_range>("swapping edges throws for second edge index out of range", [g{g}]() mutable { g.swap_edges(0, 0, 2); });
+              t.check_exception_thrown<std::out_of_range>(
+                "swapping edges throws for second edge index out of range",
+                [g{g}]() mutable { g.swap_edges(0, 0, 3); }
+              );
               return g;
             }
           },

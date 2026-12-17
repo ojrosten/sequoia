@@ -64,7 +64,7 @@ namespace sequoia::maths::graph_errors
                                                      const std::size_t numEdges,
                                                      const std::size_t index)
   {
-    return std::format("{}complementary index {} out of range for node {}, which has {} edge(s)",
+    return std::format("{}complementary index {} out of range - node {} has {} edge(s)",
                        error_prefix(edgeIndices),
                        index,
                        node,
@@ -72,20 +72,23 @@ namespace sequoia::maths::graph_errors
   }
 
   [[nodiscard]]
-  std::string edge_insertion_index_message(const std::size_t node, const std::size_t sizeAfterFirstInsertion, const std::size_t index)
+  std::string edge_insertion_index_message(const std::size_t node,
+                                           const std::size_t sizeAfterFirstInsertion,
+                                           const std::size_t index)
   {
-    return std::format("insertion position {} out of range for node {} - max index is {}",
+    return std::format("insertion position {} out of range - node {} has {} edge(s) "
+                       "once the loop's first half is inserted",
                        index,
                        node,
                        sizeAfterFirstInsertion);
   }
 
   [[nodiscard]]
-  std::string edge_swap_indices_message(const std::size_t node,
-                                        const std::size_t index,
-                                        const std::size_t numEdges)
+  std::string edge_index_range_message(const std::size_t node,
+                                       const std::size_t numEdges,
+                                       const std::size_t index)
   {
-    return std::format("edge index {} out of range for node {}, which has {} edge(s)",
+    return std::format("edge index {} out of range - node {} has {} edge(s)",
                        index,
                        node,
                        numEdges);

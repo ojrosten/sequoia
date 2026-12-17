@@ -59,9 +59,9 @@ namespace sequoia::maths::graph_errors
                                            std::size_t index);
 
   [[nodiscard]]
-  std::string edge_swap_indices_message(std::size_t node,
-                                        std::size_t index,
-                                        std::size_t numEdges);
+  std::string edge_index_range_message(std::size_t node,
+                                       std::size_t numEdges,
+                                       std::size_t index);
 
   [[nodiscard]]
   std::string inconsistent_initialization_message(std::size_t numNodes,
@@ -108,15 +108,15 @@ namespace sequoia::maths::graph_errors
       throw std::out_of_range{edge_insertion_index_message(node, sizeAfterFirstInsertion, index)};
   }
 
-  constexpr void check_edge_swap_indices(const std::size_t node,
-                                         const std::size_t i,
-                                         const std::size_t j,
-                                         const std::size_t numEdges)
+  constexpr void check_edge_index_range(const std::size_t node,
+                                        const std::size_t numEdges,
+                                        const std::size_t i,
+                                        const std::size_t j)
   {
     auto check{
       [node, numEdges](const std::size_t index){
         if(index >= numEdges)
-          throw std::out_of_range{edge_swap_indices_message(node, index, numEdges)};
+          throw std::out_of_range{edge_index_range_message(node, numEdges, index)};
       }
     };
 

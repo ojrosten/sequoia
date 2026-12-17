@@ -246,20 +246,20 @@ swapping edges throws for first edge index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-edge index 2 out of range for node 0, which has 2 edge(s)
+edge index 2 out of range - node 0 has 2 edge(s)
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 557
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 558
 swapping edges throws for second edge index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-edge index 2 out of range for node 0, which has 2 edge(s)
+edge index 3 out of range - node 0 has 2 edge(s)
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 565
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 568
 swapping edges throws for node index out of range
 
 Expected Exception Type:

@@ -12,7 +12,7 @@ Complementary index of edge out of range
 
 Expected Exception Type:
 [std::out_of_range]
-edge 0 of node 0: complementary index 1 out of range for node 0, which has 1 edge(s)
+edge 0 of node 0: complementary index 1 out of range - node 0 has 1 edge(s)
 
 =======================================
 
@@ -300,7 +300,7 @@ inserting join throws if second index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-insertion position 2 out of range for node 0 - max index is 1
+insertion position 2 out of range - node 0 has 1 edge(s) once the loop's first half is inserted
 
 =======================================
 
