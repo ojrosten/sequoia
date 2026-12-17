@@ -304,7 +304,7 @@ namespace sequoia::testing
       [[nodiscard]]
       std::size_t file_count() const noexcept { return m_Graph.order(); }
 
-      /// \throws std::out_of_range for a node the graph does not have
+      /// \pre `i < g.order()`
       [[nodiscard]]
       static const file_info& node_of(const graph_type& g, node_index i)
       {
