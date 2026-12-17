@@ -125,7 +125,7 @@ namespace sequoia::maths::graph_errors
   }
 
   [[nodiscard]]
-  std::string absent_partner_message(std::size_t partner, edge_indices indices);
+  std::string absent_partner_message(edge_indices edgeIndices, std::size_t partnerNode);
 
   [[nodiscard]]
   std::string odd_num_loops_message(std::size_t nodeIndex);
@@ -148,7 +148,4 @@ namespace sequoia::maths::graph_errors
   [[nodiscard]]
   std::string absent_reciprocated_partial_edge_message(partial_edge_counts counts,
                                                        edge_weighting weighting);
-
-  [[nodiscard]]
-  std::string absent_partner_weight_message(edge_indices edgeIndices);
 }

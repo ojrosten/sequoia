@@ -800,6 +800,9 @@ namespace sequoia
           const auto source{citer.partition_index()};
           const auto partner{citer->target_node()};
 
+          // Every edge's partner satisfies pred, except where pred compares
+          // weights by value and the edge's weight compares unequal to itself,
+          // as a NaN does: only then do the throws below find no partner.
           auto pred{
             [=](const edge_type& potentialPartner){
               if(potentialPartner.target_node() == source)
@@ -837,8 +840,8 @@ namespace sequoia
               {
                 throw std::logic_error{
                   graph_errors::absent_partner_message(
-                    partner,
-                    {source, static_cast<edge_index_type>(std::ranges::distance(cbegin_edges(source), citer))}
+                    {source, static_cast<std::size_t>(std::ranges::distance(cbegin_edges(source), citer))},
+                    partner
                   )
                 };
               }
@@ -898,8 +901,8 @@ namespace sequoia
               {
                 throw std::logic_error{
                   graph_errors::absent_partner_message(
-                    source,
-                    {source, static_cast<edge_index_type>(std::ranges::distance(cbegin_edges(source), citer))}
+                    {source, static_cast<std::size_t>(std::ranges::distance(cbegin_edges(source), citer))},
+                    source
                   )
                 };
               }
@@ -1481,9 +1484,11 @@ namespace sequoia
           }
           else
           {
+            // Every edge's partner is found above, unless the edge's weight
+            // compares unequal to itself, as a NaN does.
             const auto node{citer.partition_index()};
             const auto edgeIndex{static_cast<std::size_t>(std::ranges::distance(cbegin_edges(node), citer))};
-            throw std::logic_error{ graph_errors::absent_partner_weight_message({node, edgeIndex}) };
+            throw std::logic_error{graph_errors::absent_partner_message({node, edgeIndex}, partner)};
           }
         }
       }

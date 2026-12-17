@@ -95,11 +95,9 @@ namespace sequoia::maths::graph_errors
   }
 
   [[nodiscard]]
-  std::string absent_partner_message(const std::size_t partner, const edge_indices indices)
+  std::string absent_partner_message(const edge_indices edgeIndices, const std::size_t partnerNode)
   {
-    return std::format("partner in partition {} not found for {}",
-                       partner,
-                       to_string(indices));
+    return std::format("{}its partner is absent from node {}'s edges", error_prefix(edgeIndices), partnerNode);
   }
 
   [[nodiscard]]
@@ -188,12 +186,6 @@ namespace sequoia::maths::graph_errors
                        fromTarget,
                        ofThatWeight,
                        node);
-  }
-
-  [[nodiscard]]
-  std::string absent_partner_weight_message(const edge_indices edgeIndices)
-  {
-    return std::format("{}partner weight not found", error_prefix(edgeIndices));
   }
 
   [[nodiscard]]
