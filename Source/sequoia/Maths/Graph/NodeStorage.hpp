@@ -277,9 +277,15 @@ namespace sequoia::maths
       return const_iterator{m_NodeWeights.erase(pos)};
     }
 
+    /** \brief Erases the node weights from `first` up to, but not
+               including, `last`.
+
+        \throws std::out_of_range if `first` is beyond `last`. A refusal
+        leaves the weights unchanged.
+     */
     const_iterator erase_nodes(const_iterator first, const_iterator last)
     {
-      if(first > last) throw std::out_of_range("Attempting to erase a range of nodes with first > last");
+      graph_errors::check_node_range_ends(index_of(first), index_of(last));
 
       return const_iterator{m_NodeWeights.erase(first, last)};
     }

@@ -46,6 +46,12 @@ namespace sequoia::maths::graph_errors
   }
 
   [[nodiscard]]
+  std::string node_range_ends_message(const std::size_t first, const std::size_t last)
+  {
+    return std::format("range start {} exceeds range end {}", first, last);
+  }
+
+  [[nodiscard]]
   std::string edge_target_index_range_message(const edge_indices edgeIndices,
                                               const std::size_t order,
                                               const std::size_t target)
