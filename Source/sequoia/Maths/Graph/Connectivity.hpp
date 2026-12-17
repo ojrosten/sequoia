@@ -176,20 +176,21 @@ namespace sequoia
       /** \brief Builds the connectivity whose edges `edges` lists, the `i`th
                  list holding node `i`'s edges.
 
-          \throws std::out_of_range if either:
+          \throws std::out_of_range if one or more of these holds:
           - an edge's target is not less than `edges.size()`;
           - for an embedded graph, an edge's complementary index is not less
             than the number of edges that its target's list holds.
 
           \throws std::logic_error if, for an embedded graph, an edge's
-          target and complementary index name either:
-          - the edge itself;
-          - an edge whose own target and complementary index do not name the
-            edge back;
-          - an edge of another weight.
+          target and complementary index name an edge that does one or more
+          of these:
+          - is the edge itself;
+          - does not name the edge back by its own target and complementary
+            index;
+          - has another weight.
 
           \throws std::logic_error if, for an undirected graph that is not
-          embedded, a node either:
+          embedded, a node does one or more of these:
           - lists, for some weight, an odd number of loop partial edges of
             that weight;
           - lists a number of edges of equal weight to another node that
@@ -464,7 +465,7 @@ namespace sequoia
       // TODO: change semantics to non-throwing?
       /** \brief Swaps the `i`th and the `j`th of `node`'s edges.
 
-          \throws std::out_of_range if either:
+          \throws std::out_of_range if one or more of these holds:
           - `node` is not less than `order()`;
           - `i` or `j` is not less than the number of `node`'s edges.
 
@@ -485,7 +486,7 @@ namespace sequoia
 
       /** \brief Swaps nodes `i` and `j`, each with its edges.
 
-          \throws std::out_of_range if either `i` or `j` is not less than
+          \throws std::out_of_range if `i`, `j` or both are not less than
           `order()`. A refusal leaves the connectivity unchanged.
        */
       // TODO: change semantics to non-throwing?
@@ -770,7 +771,7 @@ namespace sequoia
       /** \brief Joins `node1` to `node2`; for a graph that is not directed,
                  the edge's partner joins `node2` to `node1`.
 
-          \throws std::out_of_range if either `node1` or `node2` is not less
+          \throws std::out_of_range if `node1`, `node2` or both are not less
           than `order()`. A refusal leaves the graph unchanged.
        */
       template<class... Args>
@@ -791,7 +792,7 @@ namespace sequoia
       /** \brief Joins `node1` to `node2`; for a graph that is not directed,
                  the edge's partner joins `node2` to `node1`.
 
-          \throws std::out_of_range if either `node1` or `node2` is not less
+          \throws std::out_of_range if `node1`, `node2` or both are not less
           than `order()`. A refusal leaves the graph unchanged.
        */
       template<class... Args>

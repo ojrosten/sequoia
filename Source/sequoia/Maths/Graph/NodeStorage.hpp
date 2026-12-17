@@ -221,7 +221,7 @@ namespace sequoia::maths
 
     /** \brief Swaps the weights of nodes `i` and `j`.
 
-        \throws std::out_of_range if either `i` or `j` is not less than
+        \throws std::out_of_range if `i`, `j` or both are not less than
         `size()`. A refusal leaves the weights unchanged.
      */
     // TODO: consider throwing semantics

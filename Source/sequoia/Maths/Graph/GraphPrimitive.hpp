@@ -166,7 +166,7 @@ namespace sequoia
 
       /** \brief Swaps nodes `i` and `j`, each with its weight and its edges.
 
-          \throws std::out_of_range if either `i` or `j` is not less than
+          \throws std::out_of_range if `i`, `j` or both are not less than
           `order()`. A refusal leaves the graph unchanged.
        */
       constexpr void swap_nodes(edge_index_type i, edge_index_type j)
