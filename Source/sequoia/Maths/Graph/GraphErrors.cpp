@@ -107,9 +107,10 @@ namespace sequoia::maths::graph_errors
   [[nodiscard]]
   std::string odd_num_loops_message(const std::size_t node, const edge_weighting weighting)
   {
-    return std::format("odd number of loop partial edges{} for node {}",
-                       (weighting == edge_weighting::weighted) ? " of equal weight" : "",
-                       node);
+    if(weighting == edge_weighting::weighted)
+      return std::format("node {} lists a loop partial edge with no other half of equal weight", node);
+
+    return std::format("odd number of loop partial edges for node {}", node);
   }
 
   [[nodiscard]]

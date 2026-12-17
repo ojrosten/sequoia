@@ -12,7 +12,7 @@ Mismatched loop
 
 Expected Exception Type:
 [std::logic_error]
-odd number of loop partial edges of equal weight for node 0
+node 0 lists a loop partial edge with no other half of equal weight
 
 =======================================
 
@@ -39,7 +39,7 @@ Mismatched loop
 
 Expected Exception Type:
 [std::logic_error]
-odd number of loop partial edges of equal weight for node 1
+node 1 lists a loop partial edge with no other half of equal weight
 
 =======================================
 
@@ -84,7 +84,7 @@ Mismatched loop weights
 
 Expected Exception Type:
 [std::logic_error]
-odd number of loop partial edges of equal weight for node 0
+node 0 lists a loop partial edge with no other half of equal weight
 
 =======================================
 

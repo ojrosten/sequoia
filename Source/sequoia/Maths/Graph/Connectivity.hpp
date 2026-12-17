@@ -190,7 +190,8 @@ namespace sequoia
 
           \throws std::logic_error if, for an undirected graph that is not
           embedded, a node either:
-          - lists an odd number of loop partial edges of equal weight;
+          - lists, for some weight, an odd number of loop partial edges of
+            that weight;
           - lists a number of edges of equal weight to another node that
             differs from the number of such edges that the other node lists
             back.
