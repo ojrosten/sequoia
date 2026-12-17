@@ -905,9 +905,10 @@ namespace sequoia
           const auto source{citer.partition_index()};
           const auto partner{citer->target_node()};
 
-          // Every edge's partner satisfies pred, except where pred compares
-          // weights by value and the edge's weight compares unequal to itself,
-          // as a NaN does: only then do the throws below find no match.
+          // The partner of the edge at citer satisfies pred, unless pred
+          // compares weights by value and the edge's weight compares unequal
+          // to itself, as a NaN does. Only then do the searches below find no
+          // edge, and throw.
           auto pred{
             [=](const edge_type& potentialPartner){
               if(potentialPartner.target_node() == source)
