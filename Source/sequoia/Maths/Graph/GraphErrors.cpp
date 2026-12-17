@@ -102,9 +102,9 @@ namespace sequoia::maths::graph_errors
   }
 
   [[nodiscard]]
-  std::string odd_num_loops_message(const std::size_t nodeIndex)
+  std::string odd_num_loops_message(const std::size_t node)
   {
-    return std::format("odd number of loop edges for node {}", nodeIndex);
+    return std::format("odd number of loop edges for node {}", node);
   }
 
   [[nodiscard]]
