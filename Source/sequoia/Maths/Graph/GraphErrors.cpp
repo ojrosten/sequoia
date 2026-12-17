@@ -99,9 +99,12 @@ namespace sequoia::maths::graph_errors
   }
 
   [[nodiscard]]
-  std::string unmatched_edge_message(const edge_indices edgeIndices, const std::size_t partnerNode)
+  std::string unmatched_edge_message(const edge_indices edgeIndices, const std::size_t target)
   {
-    return std::format("{}no edge of node {} matches it", location_prefix(edgeIndices), partnerNode);
+    return std::format("{}no other edge of node {} targets node {} with a weight equal to this edge's",
+                       location_prefix(edgeIndices),
+                       target,
+                       edgeIndices.node);
   }
 
   [[nodiscard]]
