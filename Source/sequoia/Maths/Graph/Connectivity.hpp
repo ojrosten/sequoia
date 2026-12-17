@@ -1161,8 +1161,14 @@ namespace sequoia
         return edges;
       }
 
-      /** \brief Returns `edges`, having checked that each edge and the edge
-                 that its target and complementary index name are partners.
+      /** \brief Returns `edges`, having checked that each edge's target and
+                 complementary index name an edge that:
+                 - is not the edge itself;
+                 - names the edge back by its own target and complementary
+                   index;
+                 - has the edge's weight.
+
+          A failed check throws, as the constructor from `edges` documents.
 
           \pre Every edge's target is less than `edges.size()`.
        */
