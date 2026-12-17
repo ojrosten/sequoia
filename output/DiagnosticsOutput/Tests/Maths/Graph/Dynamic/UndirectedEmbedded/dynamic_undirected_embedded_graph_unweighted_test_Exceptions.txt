@@ -12,7 +12,7 @@ Complementary index of edge out of range
 
 Expected Exception Type:
 [std::out_of_range]
-edge 0 of node 0: complementary index 1 out of range - node 0 has 1 edge(s)
+edge 0 of node 0: complementary index 1 out of range - its target, node 0, has 1 edge(s)
 
 =======================================
 
@@ -43,7 +43,16 @@ edge 0 of node 0: its partner, edge 1 of node 0, has complementary index 2, not 
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 270
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 271
+Complementary index of edge out of range, for an edge to another node
+
+Expected Exception Type:
+[std::out_of_range]
+edge 0 of node 0: complementary index 2 out of range - its target, node 1, has 2 edge(s)
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 275
 Mismatched complementary indices
 
 Expected Exception Type:
@@ -52,7 +61,7 @@ edge 0 of node 0: its partner, edge 0 of node 1, has complementary index 1, not 
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 277
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 282
 Mismatched reciprocated target index
 
 Expected Exception Type:
@@ -61,7 +70,7 @@ edge 0 of node 2: its partner, edge 0 of node 0, targets node 1, not 2
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 296
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 301
 cbegin_edges throws for empty graph
 
 Expected Exception Type:
@@ -70,7 +79,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 304
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 309
 cend_edges throws for empty graph
 
 Expected Exception Type:
@@ -79,7 +88,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 312
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 317
 crbegin_edges throws for empty graph
 
 Expected Exception Type:
@@ -88,7 +97,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 320
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 325
 crend_edges throws for empty graph
 
 Expected Exception Type:
@@ -97,7 +106,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 328
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 333
 cedges throws for empty graph
 
 Expected Exception Type:
@@ -106,7 +115,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 336
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 341
 swapping nodes throws for empty graph
 
 Expected Exception Type:
@@ -115,7 +124,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 344
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 349
 joining nodes throws for empty graph
 
 Expected Exception Type:
@@ -124,7 +133,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 353
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 358
 erasing a node throws for empty graph
 
 Expected Exception Type:
@@ -133,7 +142,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 389
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 394
 cbegin_edges throws when index is out of range
 
 Expected Exception Type:
@@ -142,7 +151,7 @@ node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 397
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 402
 cend_edges throws when index is out of range
 
 Expected Exception Type:
@@ -151,7 +160,7 @@ node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 405
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 410
 crbegin_edges throws when index is out of range
 
 Expected Exception Type:
@@ -160,7 +169,7 @@ node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 413
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 418
 crend_edges throws when index is out of range
 
 Expected Exception Type:
@@ -169,7 +178,7 @@ node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 421
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 426
 cedges throws when index is out of range
 
 Expected Exception Type:
@@ -178,7 +187,7 @@ node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 429
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 434
 swapping nodes throws if first index out of range
 
 Expected Exception Type:
@@ -187,7 +196,7 @@ node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 437
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 442
 swapping nodes throws if second index out of range
 
 Expected Exception Type:
@@ -196,7 +205,7 @@ node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 445
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 450
 joining nodes throws if first index out of range
 
 Expected Exception Type:
@@ -205,7 +214,7 @@ node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 453
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 458
 joining nodes throws if second index out of range
 
 Expected Exception Type:
@@ -214,7 +223,7 @@ node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 461
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 466
 inserting join throws if second index out of range
 
 Expected Exception Type:
@@ -223,7 +232,7 @@ insertion position 2 out of range - node 0 has 1 edge(s) once the loop's first h
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 1555
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 1560
 Sorting a range which ends beyond the last node throws
 
 Expected Exception Type:
@@ -232,7 +241,7 @@ node index 3 out of range - graph order is 3
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 1642
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 1647
 The comparator's exception escapes the sort
 
 Expected Exception Type:

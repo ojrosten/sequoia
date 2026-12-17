@@ -10,7 +10,7 @@ Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphUnweigh
 
 Expected Exception Type:
 [std::logic_error]
-edge 0 of node 0: complementary index 1 out of range - node 0 has 1 edge(s)
+edge 0 of node 0: complementary index 1 out of range - its target, node 0, has 1 edge(s)
 
 =======================================
 
