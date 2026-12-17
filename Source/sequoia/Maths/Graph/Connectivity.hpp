@@ -195,7 +195,7 @@ namespace sequoia
             differs from the number of such edges that the other node lists
             back.
        */
-      constexpr connectivity_base(std::initializer_list<std::initializer_list<edge_init_type>> edges)
+      constexpr connectivity_base(edges_initializer edges)
         : m_Edges{make_edges(edges)}
       {}
 
