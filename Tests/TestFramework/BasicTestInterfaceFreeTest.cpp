@@ -412,13 +412,14 @@ namespace sequoia::testing
       discarded_materials_remover remover{};
       auto removalFailureFuture{remover.enqueue_removal(unremovable.path())};
 
-      const auto removalFailure{
-        try_wait_for_result(removalFailureFuture, deadline_for_a_hang) ? removalFailureFuture.get() : std::nullopt
-      };
-      check(equality,
-            "The directory which could not be removed is the failure",
-            removalFailure.transform([](const removal_failure& failure){ return failure.dir; }),
-            std::optional{unremovable.path()});
+      if(check("A wait for the future of an unremovable directory's removal ends before the deadline",
+               try_wait_for_result(removalFailureFuture, deadline_for_a_hang)))
+      {
+        check(equality,
+              "The directory which could not be removed is the failure",
+              removalFailureFuture.get().transform([](const removal_failure& failure){ return failure.dir; }),
+              std::optional{unremovable.path()});
+      }
     }
   }
 }

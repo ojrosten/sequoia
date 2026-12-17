@@ -26,6 +26,7 @@
 #include <span>
 #include <stdexcept>
 #include <stop_token>
+#include <string_view>
 #include <thread>
 #include <tuple>
 #include <type_traits>
@@ -555,7 +556,7 @@ namespace sequoia::testing
                                          [&q](){ q.push(int_task{[](){ return 1; }}); });
 
     auto tryPush{[&q](){ return q.push(int_task{[](){ return 2; }}, std::try_to_lock); }};
-    auto tryPushUntilLocked{[&tryPush](){ std::ignore = repeat_until_success(tryPush, deadline_for_a_hang); }};
+    auto tryPushUntilLocked{[&tryPush](){ return repeat_until_success(tryPush, deadline_for_a_hang); }};
     check_exception_thrown<refused_push>("A try-push to a finished queue throws once it takes the mutex",
                                          tryPushUntilLocked);
   }
@@ -910,17 +911,21 @@ namespace sequoia::testing
 
     concurrent_calls joiners{numJoiners, joinThenCount};
 
-    // This check sees a join that returns before a task finishes, or that
+    // These checks see a join that returns before a task finishes, or that
     // throws; a race between the calls of `join` is ThreadSanitizer's to see
+    const auto concurrentJoins{
+      std::format("{} concurrent joins of a {}-thread pool with {}", numJoiners, numThreads, poolKind)
+    };
     for(auto& count : joiners.futures())
     {
-      check(equality,
-            std::format("Each of {} concurrent joins of a {}-thread pool with {} returns once every task has run",
-                        numJoiners,
-                        numThreads,
-                        poolKind),
-            try_wait_for_result(count, deadline_for_a_hang) ? count.get() : 0uz,
-            numTasks);
+      if(check(std::format("A wait for each of {} ends before the deadline", concurrentJoins),
+               try_wait_for_result(count, deadline_for_a_hang)))
+      {
+        check(equality,
+              std::format("Each of {} returns once every task has run", concurrentJoins),
+              count.get(),
+              numTasks);
+      }
     }
   }
 
@@ -930,13 +935,16 @@ namespace sequoia::testing
     ThreadPool pool{2u}, otherPool{2u};
     auto ownJoinFuture{pool.push([&pool](){ pool.join(); return 1uz; })};
 
-    check_exception_thrown<std::logic_error>(
-      std::format("A task's call of join on its own pool with {} throws", poolKind),
-      [&ownJoinFuture]() {
-        if(try_wait_for_result(ownJoinFuture, deadline_for_a_hang))
-          std::ignore = ownJoinFuture.get();
-      }
-    );
+    if(check(std::format("A wait for the future of a task that calls join on its own pool with {} "
+                         "ends before the deadline",
+                         poolKind),
+             try_wait_for_result(ownJoinFuture, deadline_for_a_hang)))
+    {
+      check_exception_thrown<std::logic_error>(
+        std::format("A task's call of join on its own pool with {} throws", poolKind),
+        [&ownJoinFuture]() { return ownJoinFuture.get(); }
+      );
+    }
 
     auto otherJoinFuture{pool.push([&otherPool](){ otherPool.join(); return 1uz; })};
 
@@ -1005,18 +1013,22 @@ namespace sequoia::testing
   {
     ThreadModel model{std::forward<Args>(args)...};
     using R = ThreadModel::return_type;
+    constexpr std::string_view resultKind{std::is_void_v<R> ? "no result" : "a result"};
 
     auto fut{model.push([]() -> R { throw std::runtime_error{"Error!"}; })};
 
-    check_exception_thrown<std::runtime_error>(
-      std::format("The future of a task with {} rethrows the task's exception, where {} runs the task",
-                  std::is_void_v<R> ? "no result" : "a result",
-                  modelKind),
-      [&fut]() {
-        if(try_wait_for_result(fut, deadline_for_a_hang))
-          static_cast<void>(fut.get());
-      }
-    );
+    if(check(std::format("A wait for the future of a task with {} ends before the deadline, where {} runs the task",
+                         resultKind,
+                         modelKind),
+             try_wait_for_result(fut, deadline_for_a_hang)))
+    {
+      check_exception_thrown<std::runtime_error>(
+        std::format("The future of a task with {} rethrows the task's exception, where {} runs the task",
+                    resultKind,
+                    modelKind),
+        [&fut]() { return fut.get(); }
+      );
+    }
   }
 
   void threading_models_test::test_execution_of_every_model()
@@ -1037,17 +1049,21 @@ namespace sequoia::testing
   {
     ThreadModel model{std::forward<Args>(args)...};
     auto fut{model.push([](){ return 42; })};
-    check(equality,
-          std::format("The future of a task yields the task's result, where {} runs the task", modelKind),
-          try_wait_for_result(fut, deadline_for_a_hang) ? fut.get() : 0,
-          42);
+    if(check(std::format("A wait for the future of a task ends before the deadline, where {} runs the task", modelKind),
+             try_wait_for_result(fut, deadline_for_a_hang)))
+    {
+      check(equality,
+            std::format("The future of a task yields the task's result, where {} runs the task", modelKind),
+            fut.get(),
+            42);
+    }
   }
 
   void threading_models_test::test_serial_exceptions()
   {
     check_exception_thrown<std::runtime_error>(
       "",
-      [](){ serial<void>{}.push([]() { throw std::runtime_error{"Error!"}; }); });
+      [](){ return serial<void>{}.push([]() { throw std::runtime_error{"Error!"}; }); });
 
     check_exception_thrown<std::runtime_error>(
       "",
