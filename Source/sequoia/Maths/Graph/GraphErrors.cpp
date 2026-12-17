@@ -8,6 +8,7 @@
 #include "sequoia/Maths/Graph/GraphErrors.hpp"
 
 #include <format>
+#include <string_view>
 
 namespace sequoia::maths::graph_errors
 {
@@ -16,122 +17,145 @@ namespace sequoia::maths::graph_errors
     [[nodiscard]]
     std::string to_string(const edge_indices& indices)
     {
-      return std::format("[node: {}, edge: {}]", indices.node, indices.edge);
+      return std::format("edge {} of node {}", indices.edge, indices.node);
     }
 
     [[nodiscard]]
-    std::string prefix(std::string_view method)
+    std::string location_prefix(const edge_indices indices)
     {
-      return std::string{"connectivity::"}.append(method);
-    }
-
-    [[nodiscard]]
-    std::string error_prefix(std::string_view method)
-    {
-      return prefix(method).append(": ");
-    }
-
-    [[nodiscard]]
-    std::string error_prefix(std::string_view method, const edge_indices indices)
-    {
-      return std::format("{} {}: ", prefix(method), to_string(indices));
+      return std::format("{}: ", to_string(indices));
     }
   }
 
   [[nodiscard]]
-  std::string node_index_range_message (std::string_view method, const std::size_t order, const std::size_t node)
+  std::string node_index_range_message(const std::size_t order, const std::size_t node)
   {
-    return std::format("{}node index {} out of range - graph order is {}", error_prefix(method), node, order);
+    return std::format("node index {} out of range - graph order is {}", node, order);
   }
 
   [[nodiscard]]
-  std::string node_index_range_message(std::string_view method, const std::size_t order, const std::size_t node1, const std::size_t node2)
+  std::string node_insertion_position_message(const std::size_t order, const std::size_t pos)
   {
-    return std::format("{}at least one node index [{}, {}] out of range - graph order is {}",
-                       error_prefix(method),
-                       node1,
-                       node2,
+    return std::format("insertion position {} out of range - graph order is {}", pos, order);
+  }
+
+  [[nodiscard]]
+  std::string node_range_end_message(const std::size_t order, const std::size_t last)
+  {
+    return std::format("range end {} exceeds graph order {}", last, order);
+  }
+
+  [[nodiscard]]
+  std::string reversed_node_range_message(const std::size_t first, const std::size_t last)
+  {
+    return std::format("range start {} exceeds range end {}", first, last);
+  }
+
+  [[nodiscard]]
+  std::string edge_target_index_range_message(const edge_indices edgeIndices,
+                                              const std::size_t order,
+                                              const std::size_t target)
+  {
+    return std::format("{}target index {} out of range - graph order is {}",
+                       location_prefix(edgeIndices),
+                       target,
                        order);
   }
 
   [[nodiscard]]
-  std::string node_insertion_index_message(std::string_view method, const std::size_t order, const std::size_t pos)
+  std::string edge_complementary_index_range_message(const edge_indices edgeIndices,
+                                                     const std::size_t target,
+                                                     const std::size_t numEdges,
+                                                     const std::size_t complementaryIndex)
   {
-    return std::format("{}insertion position {} out of range - graph order is {}", error_prefix(method), pos, order);
+    return std::format("{}complementary index {} out of range - the edge's target, node {}, has {} edge(s)",
+                       location_prefix(edgeIndices),
+                       complementaryIndex,
+                       target,
+                       numEdges);
   }
 
   [[nodiscard]]
-  std::string edge_index_range_message(std::string_view method, const edge_indices edgeIndices, std::string_view indexName, const std::size_t size, const std::size_t index)
+  std::string loop_insertion_position_message(const std::size_t node,
+                                              const std::size_t sizeAfterFirstInsertion,
+                                              const std::size_t pos)
   {
-    return std::format("{}{} index {} out of range - max index is {}",
-                       error_prefix(method, edgeIndices),
-                       indexName,
-                       index,
-                       size);
-  }
-
-  [[nodiscard]]
-  std::string edge_insertion_index_message(std::string_view method, const std::size_t node, const std::size_t sizeAfterFirstInsertion, const std::size_t index)
-  {
-    return std::format("{}insertion position {} out of range for node {} - max index is {}",
-                       error_prefix(method),
-                       index,
+    return std::format("insertion position {} out of range - node {} has {} edge(s) "
+                       "once the loop's first half is inserted",
+                       pos,
                        node,
                        sizeAfterFirstInsertion);
   }
 
   [[nodiscard]]
-  std::string edge_swap_indices_message(std::size_t node, std::size_t index, std::size_t numEdges)
+  std::string edge_index_range_message(const std::size_t node,
+                                       const std::size_t numEdges,
+                                       const std::size_t index)
   {
-    return std::format("swap_edges: edge index {} out of range for node {}, which has {} edge(s)",
+    return std::format("edge index {} out of range - node {} has {} edge(s)",
                        index,
                        node,
                        numEdges);
   }
 
   [[nodiscard]]
-  std::string reciprocated_error_message(const edge_indices edgeIndices, const std::string_view indexName, const std::size_t reciprocatedIndex, const std::size_t index)
+  std::string unmatched_edge_message(const edge_indices edgeIndices, const std::size_t target)
   {
-    return std::format("{}Reciprocated {} index {} does not match {}",
-                       error_prefix("process_complementary_edges", edgeIndices),
-                       indexName,
-                       reciprocatedIndex,
-                       index);
-  }
-
-  [[nodiscard]]
-  std::string erase_edge_error(const std::size_t partner, const edge_indices indices)
-  {
-    return std::format("{}partner in partition {} not found for edge {}",
-                       error_prefix("erase_edge"),
-                       partner,
-                       to_string(indices));
-  }
-
-  [[nodiscard]]
-  std::string odd_num_loops_error(std::string_view method, std::size_t nodeIndex)
-  {
-    return std::format("{}Odd number of loop edges for node {}", error_prefix(method), nodeIndex);
-  }
-
-  [[nodiscard]]
-  std::string self_referential_error(const edge_indices edgeIndices, const std::size_t target, const std::size_t compIndex)
-  {
-    return std::format("{}Indices [target: {}, comp: {}] are self-referential",
-                       error_prefix("process_complementary_edges", edgeIndices),
+    return std::format("{}no other edge of node {} targets node {} with a weight equal to this edge's",
+                       location_prefix(edgeIndices),
                        target,
-                       compIndex);
+                       edgeIndices.node);
   }
 
   [[nodiscard]]
-  std::string mismatched_weights_message(std::string_view method, edge_indices edgeIndices)
+  std::string odd_num_loops_message(const std::size_t node, const edge_weighting weighting)
   {
-    return error_prefix(method, edgeIndices).append("Mismatch between weights");
+    if(weighting == edge_weighting::weighted)
+      return std::format("node {} lists a loop partial edge with no other half of equal weight", node);
+
+    return std::format("odd number of loop partial edges for node {}", node);
   }
 
   [[nodiscard]]
-  std::string absent_reciprocated_partial_edge_message(std::string_view method,
-                                                       const partial_edge_counts counts,
+  std::string self_referential_indices_message(const edge_indices edgeIndices)
+  {
+    return std::format("{}it names itself", location_prefix(edgeIndices));
+  }
+
+  [[nodiscard]]
+  std::string mismatched_complementary_index_message(const edge_indices edgeIndices,
+                                                     const edge_indices partnerIndices,
+                                                     const std::size_t partnerComplementaryIndex)
+  {
+    return std::format("{}the edge it names, {}, has complementary index {}, not {}",
+                       location_prefix(edgeIndices),
+                       to_string(partnerIndices),
+                       partnerComplementaryIndex,
+                       edgeIndices.edge);
+  }
+
+  [[nodiscard]]
+  std::string mismatched_target_message(const edge_indices edgeIndices,
+                                        const edge_indices partnerIndices,
+                                        const std::size_t partnerTarget)
+  {
+    return std::format("{}the edge it names, {}, targets node {}, not {}",
+                       location_prefix(edgeIndices),
+                       to_string(partnerIndices),
+                       partnerTarget,
+                       edgeIndices.node);
+  }
+
+  [[nodiscard]]
+  std::string mismatched_weights_message(const edge_indices edgeIndices, const edge_indices partnerIndices)
+  {
+    return std::format("{}the edge it names, {}, has another weight",
+                       location_prefix(edgeIndices),
+                       to_string(partnerIndices));
+  }
+
+  [[nodiscard]]
+  std::string absent_reciprocated_partial_edge_message(const partial_edge_counts counts,
                                                        const edge_weighting weighting)
   {
     const bool weighted{weighting == edge_weighting::weighted};
@@ -141,14 +165,14 @@ namespace sequoia::maths::graph_errors
     if(!counts.from_target)
     {
       if(counts.to_target == 1)
-        return std::format("{}Node {}'s edge to node {} has no reciprocal{}",
-                           error_prefix(method),
+      {
+        return std::format("node {}'s edge to node {} has no reciprocal{}",
                            counts.node,
                            counts.target,
                            ofEqualWeight);
+      }
 
-      return std::format("{}Node {}'s {} edges{} to node {} have no reciprocal{}",
-                         error_prefix(method),
+      return std::format("node {}'s {} edges{} to node {} have no reciprocal{}",
                          counts.node,
                          counts.to_target,
                          ofEqualWeight,
@@ -165,8 +189,7 @@ namespace sequoia::maths::graph_errors
 
     const auto& [node, target, toTarget, fromTarget]{(counts.to_target > counts.from_target) ? counts : reversed};
 
-    return std::format("{}Node {} has {} edges{} to node {}, but node {} has {}{} to node {}",
-                       error_prefix(method),
+    return std::format("node {} has {} edges{} to node {}, but node {} has {}{} to node {}",
                        node,
                        toTarget,
                        ofEqualWeight,
@@ -178,19 +201,11 @@ namespace sequoia::maths::graph_errors
   }
 
   [[nodiscard]]
-  std::string absent_partner_weight_message(std::string_view method, edge_indices edgeIndices)
+  std::string inconsistent_initialization_message(const std::size_t numNodeWeights,
+                                                  const std::size_t numEdgeLists)
   {
-    return error_prefix(method, edgeIndices).append("Partner weight not found");
-  }
-
-  [[nodiscard]]
-  std::string inconsistent_initialization_message(std::size_t numNodes, std::size_t edgeParitions)
-  {
-    return std::format("Error initializing graph\n"
-                       "Number of node weights:    {}\n"
-                       "Number of edge paritions:  {}\n"
-                       "Please ensure these numbers are the same",
-                       numNodes,
-                       edgeParitions);
+    return std::format("{} node weight(s), but {} list(s) of edges",
+                       numNodeWeights,
+                       numEdgeLists);
   }
 }
