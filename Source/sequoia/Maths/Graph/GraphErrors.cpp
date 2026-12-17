@@ -68,7 +68,7 @@ namespace sequoia::maths::graph_errors
                                                      const std::size_t numEdges,
                                                      const std::size_t complementaryIndex)
   {
-    return std::format("{}complementary index {} out of range - its target, node {}, has {} edge(s)",
+    return std::format("{}complementary index {} out of range - the edge's target, node {}, has {} edge(s)",
                        location_prefix(edgeIndices),
                        complementaryIndex,
                        target,

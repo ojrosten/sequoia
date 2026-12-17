@@ -12,7 +12,7 @@ Complementary index of edge out of range
 
 Expected Exception Type:
 [std::out_of_range]
-edge 0 of node 0: complementary index 1 out of range - its target, node 0, has 1 edge(s)
+edge 0 of node 0: complementary index 1 out of range - the edge's target, node 0, has 1 edge(s)
 
 =======================================
 
@@ -48,7 +48,7 @@ Complementary index of edge out of range, for an edge to another node
 
 Expected Exception Type:
 [std::out_of_range]
-edge 0 of node 0: complementary index 2 out of range - its target, node 1, has 2 edge(s)
+edge 0 of node 0: complementary index 2 out of range - the edge's target, node 1, has 2 edge(s)
 
 =======================================
 
