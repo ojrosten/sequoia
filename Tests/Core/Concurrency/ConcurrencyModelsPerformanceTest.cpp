@@ -282,12 +282,10 @@ namespace sequoia::testing
     asynchronous_with_baseline asynchronousTask{numAsynchronousTasks, millisecs};
     serial_with_baseline       serialTask      {numAsynchronousTasks, millisecs};
 
-    // libstdc++ and libc++ each defer a task only where no thread can be
-    // started, as read in the headers of gcc 16's and of llvm's libraries
     checkSpeedupOverSerial(asynchronousTask,
                            serialTask,
                            numAsynchronousTasks,
-                           "the asynchronous model (a pin: the model may defer its tasks)",
+                           "the asynchronous model",
                            two_thread_speedup);
   }
 }

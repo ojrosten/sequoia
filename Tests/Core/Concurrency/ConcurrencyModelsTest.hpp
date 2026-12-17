@@ -78,6 +78,14 @@ namespace sequoia::testing
     template<class ThreadPool>
     void test_the_destructor_waits_for_every_task(std::string_view poolKind);
 
+    void test_asynchronous_model();
+
+    void test_the_asynchronous_models_tasks_each_have_a_thread_of_their_own();
+
+    void test_every_task_pushed_to_the_asynchronous_model_from_several_threads_runs();
+
+    void test_the_asynchronous_models_destructor_waits_for_every_task();
+
     void test_exceptions_of_every_model();
 
     template<class ThreadModel, class... Args>

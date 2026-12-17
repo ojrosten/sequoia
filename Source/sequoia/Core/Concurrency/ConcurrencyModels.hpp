@@ -190,10 +190,12 @@ namespace sequoia::concurrency
 
   //==================================Asynchronous Execution==================================//
 
-  /** \brief Tasks may be `push`ed, upon which each runs either on a thread of
-             its own or, deferred, on the first thread to call `get` or `wait`
-             on its future. A deferred task whose future no thread calls `get`
-             or `wait` on never runs.
+  /** \brief Tasks may be `push`ed, upon which each runs on a new thread of its
+             own.
+
+      Several threads may call `push` concurrently, the model's own tasks
+      among them. Only the model's destructor joins the tasks' threads, so
+      each thread that the model starts holds its resources until then.
    */
 
   template<class R>
@@ -203,18 +205,49 @@ namespace sequoia::concurrency
     using return_type = R;
 
     asynchronous() = default;
-    asynchronous(const asynchronous&)     = delete;
-    asynchronous(asynchronous&&) noexcept = default;
-    ~asynchronous() = default;
+    asynchronous(const asynchronous&) = delete;
+    asynchronous(asynchronous&&)      = delete;
 
-    asynchronous& operator=(const asynchronous&)     = delete;
-    asynchronous& operator=(asynchronous&&) noexcept = default;
+    /** Waits until every task that `push` started has finished, including
+        each task that a task pushes while the destructor waits.
+     */
+    ~asynchronous()
+    {
+      for(auto threads{take_threads()}; !threads.empty(); threads = take_threads())
+      {
+        threads.clear();
+      }
+    }
 
+    asynchronous& operator=(const asynchronous&) = delete;
+    asynchronous& operator=(asynchronous&&)      = delete;
+
+    /** Pushes a task that calls `fn` with copies of `args`, as `std::async`
+        does.
+
+        \throws std::system_error if a thread cannot be started; the task
+                does not run
+     */
     template<class Fn, class... Args>
     [[nodiscard]]
     std::future<R> push(Fn&& fn, Args&&... args)
     {
-      return std::async(std::launch::async | std::launch::deferred, std::forward<Fn>(fn), std::forward<Args>(args)...);
+      std::packaged_task<R(std::decay_t<Args>...)> task{std::forward<Fn>(fn)};
+      std::future<R> f{task.get_future()};
+
+      std::scoped_lock<std::mutex> lock{m_Mutex};
+      m_Threads.emplace_back(std::move(task), std::forward<Args>(args)...);
+      return f;
+    }
+  private:
+    std::vector<std::jthread> m_Threads{};
+    std::mutex m_Mutex{};
+
+    [[nodiscard]]
+    std::vector<std::jthread> take_threads()
+    {
+      std::scoped_lock<std::mutex> lock{m_Mutex};
+      return std::exchange(m_Threads, {});
     }
   };
 

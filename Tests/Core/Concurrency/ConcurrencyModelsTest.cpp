@@ -42,15 +42,15 @@ namespace sequoia::testing
     using int_task = std::packaged_task<int()>;
 
     /** \brief Returns the sum of the futures' values; a future whose value
-               is not ready by `deadline_for_a_hang`, or whose task was
-               destroyed unrun, adds nothing.
+               is not ready by `deadline`, or whose task was destroyed unrun,
+               adds nothing.
      */
     [[nodiscard]]
-    std::size_t sum_results(std::span<std::future<std::size_t>> futures)
+    std::size_t sum_results(std::span<std::future<std::size_t>> futures, const std::chrono::seconds deadline)
     {
       auto resultOrZero{
-        [](std::future<std::size_t>& f) -> std::size_t {
-          if(!try_wait_for_result(f, deadline_for_a_hang))
+        [deadline](std::future<std::size_t>& f) -> std::size_t {
+          if(!try_wait_for_result(f, deadline))
             return 0;
 
           try
@@ -373,6 +373,7 @@ namespace sequoia::testing
     test_task_queues();
     test_concurrent_calls_each_have_a_thread_of_their_own();
     test_thread_pools();
+    test_asynchronous_model();
     test_exceptions_of_every_model();
     test_execution_of_every_model();
   }
@@ -590,7 +591,7 @@ namespace sequoia::testing
           std::format("Each of {} calls of concurrent_calls runs on a new thread of its own, at once with the others "
                       "and with the test's thread",
                       numNewThreads),
-          testThreadResult + sum_results(calls.futures()),
+          testThreadResult + sum_results(calls.futures(), deadline_for_a_hang),
           numNewThreads + 1);
   }
 
@@ -642,7 +643,7 @@ namespace sequoia::testing
         startingGate.count_down();
         std::ignore = try_wait_for(startingGate, deadline_for_a_hang);
         auto pushedTaskResults{call_repeatedly(pushesPerPusher, pushTask)};
-        return sum_results(pushedTaskResults);
+        return sum_results(pushedTaskResults, deadline_for_a_hang);
       }
     };
 
@@ -656,7 +657,7 @@ namespace sequoia::testing
                       pushesPerPusher,
                       numThreads,
                       poolKind),
-          sum_results(pushers.futures()),
+          sum_results(pushers.futures(), deadline_for_a_hang),
           numPushers * pushesPerPusher);
   }
 
@@ -730,7 +731,7 @@ namespace sequoia::testing
                       numThreads,
                       numThreads,
                       poolKind),
-          sum_results(firstTaskResults),
+          sum_results(firstTaskResults, deadline_for_a_hang),
           numThreads);
   }
 
@@ -815,7 +816,7 @@ namespace sequoia::testing
     pool.join();
     pushingStopSource.request_stop();
 
-    const auto acceptedTotal{sum_results(pushers.futures())};
+    const auto acceptedTotal{sum_results(pushers.futures(), deadline_for_a_hang)};
 
     check(equality,
           std::format("While {} threads push to a {}-thread pool with {} and it joins, "
@@ -990,6 +991,116 @@ namespace sequoia::testing
                       numThreads,
                       poolKind),
           runCount.load(),
+          numTasks);
+  }
+
+  void threading_models_test::test_asynchronous_model()
+  {
+    test_the_asynchronous_models_tasks_each_have_a_thread_of_their_own();
+    test_every_task_pushed_to_the_asynchronous_model_from_several_threads_runs();
+    test_the_asynchronous_models_destructor_waits_for_every_task();
+  }
+
+  void threading_models_test::test_the_asynchronous_models_tasks_each_have_a_thread_of_their_own()
+  {
+    constexpr std::size_t numTasks{4};
+
+    // The model's tasks use the latch, so the latch outlives the model. The
+    // test's thread waits for the latch too, and the check counts that wait's
+    // result, so that a task that runs only once its future is read fails the
+    // check.
+    std::latch everyTaskRunning{numTasks + 1};
+    asynchronous<std::size_t> model{};
+
+    auto awaitEveryTaskRunning{
+      [&everyTaskRunning]() {
+        everyTaskRunning.count_down();
+        return try_wait_for(everyTaskRunning, deadline_for_a_hang) ? 1uz : 0uz;
+      }
+    };
+
+    auto pushTask{[&model, &awaitEveryTaskRunning](){ return model.push(awaitEveryTaskRunning); }};
+
+    auto taskResults{call_repeatedly(numTasks, pushTask)};
+    const auto testThreadResult{awaitEveryTaskRunning()};
+
+    check(equality,
+          std::format("Each of {} tasks pushed to the asynchronous model runs on a new thread of its own, "
+                      "at once with the others and with the test's thread",
+                      numTasks),
+          testThreadResult + sum_results(taskResults, deadline_for_a_hang),
+          numTasks + 1);
+  }
+
+  void threading_models_test::test_every_task_pushed_to_the_asynchronous_model_from_several_threads_runs()
+  {
+    constexpr std::size_t numPushers{4}, pushesPerPusher{25};
+
+    asynchronous<std::size_t> model{};
+    std::latch startingGate{numPushers};
+
+    auto pushAndSum{
+      [&model, &startingGate]() {
+        auto pushTask{[&model](){ return model.push([](){ return 1uz; }); }};
+        startingGate.count_down();
+        if(!try_wait_for(startingGate, deadline_for_a_hang))
+          return 0uz;
+
+        auto pushedTaskResults{call_repeatedly(pushesPerPusher, pushTask)};
+        return sum_results(pushedTaskResults, deadline_for_a_hang);
+      }
+    };
+
+    concurrent_calls pushers{numPushers, pushAndSum};
+
+    // This check sees a task that a push loses; a race between pushes that
+    // loses no task is ThreadSanitizer's to see
+    check(equality,
+          std::format("Each of {} threads pushes {} tasks at once to the asynchronous model, and every task runs",
+                      numPushers,
+                      pushesPerPusher),
+          sum_results(pushers.futures(), deadline_for_a_hang),
+          numPushers * pushesPerPusher);
+  }
+
+  void threading_models_test::test_the_asynchronous_models_destructor_waits_for_every_task()
+  {
+    constexpr std::size_t numTasks{4};
+
+    // The model's tasks use the latch, so the latch outlives the model
+    std::latch tasksMayPush{1};
+
+    // The lambda destroys the model before the check reads the futures. The
+    // guard, declared after the model, counts the latch down first, so that
+    // each task pushes a task of its own while the model's destructor runs.
+    auto futures{
+      [&tasksMayPush]() {
+        asynchronous<std::size_t> model{};
+        const scoped_count_down tasksPushAtScopeEnd{tasksMayPush};
+
+        auto pushTask{
+          [&model, &tasksMayPush]() {
+            return model.push(
+              [&model, &tasksMayPush]() {
+                if(!try_wait_for(tasksMayPush, deadline_for_a_hang))
+                  return 0uz;
+
+                auto pushedTaskResult{model.push([](){ return 1uz; })};
+                return try_wait_for_result(pushedTaskResult, deadline_for_a_hang) ? pushedTaskResult.get() : 0uz;
+              }
+            );
+          }
+        };
+
+        return call_repeatedly(numTasks, pushTask);
+      }()
+    };
+
+    check(equality,
+          std::format("Each of {} tasks pushed to the asynchronous model, and the task that each pushes during the "
+                      "model's destruction, has finished once the model is destroyed",
+                      numTasks),
+          sum_results(futures, std::chrono::seconds{}),
           numTasks);
   }
 
