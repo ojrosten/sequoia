@@ -26,6 +26,7 @@
 #include <span>
 #include <stdexcept>
 #include <stop_token>
+#include <string_view>
 #include <thread>
 #include <tuple>
 #include <type_traits>
@@ -930,13 +931,15 @@ namespace sequoia::testing
     ThreadPool pool{2u}, otherPool{2u};
     auto ownJoinFuture{pool.push([&pool](){ pool.join(); return 1uz; })};
 
-    check_exception_thrown<std::logic_error>(
-      std::format("A task's call of join on its own pool with {} throws", poolKind),
-      [&ownJoinFuture]() {
-        if(try_wait_for_result(ownJoinFuture, deadline_for_a_hang))
-          std::ignore = ownJoinFuture.get();
-      }
-    );
+    if(check(std::format("A wait for the future of a task that joins its own pool with {} ends before the deadline",
+                         poolKind),
+             try_wait_for_result(ownJoinFuture, deadline_for_a_hang)))
+    {
+      check_exception_thrown<std::logic_error>(
+        std::format("A task's call of join on its own pool with {} throws", poolKind),
+        [&ownJoinFuture]() { std::ignore = ownJoinFuture.get(); }
+      );
+    }
 
     auto otherJoinFuture{pool.push([&otherPool](){ otherPool.join(); return 1uz; })};
 
@@ -1007,16 +1010,20 @@ namespace sequoia::testing
     using R = ThreadModel::return_type;
 
     auto fut{model.push([]() -> R { throw std::runtime_error{"Error!"}; })};
+    const std::string_view resultKind{std::is_void_v<R> ? "no result" : "a result"};
 
-    check_exception_thrown<std::runtime_error>(
-      std::format("The future of a task with {} rethrows the task's exception, where {} runs the task",
-                  std::is_void_v<R> ? "no result" : "a result",
-                  modelKind),
-      [&fut]() {
-        if(try_wait_for_result(fut, deadline_for_a_hang))
-          static_cast<void>(fut.get());
-      }
-    );
+    if(check(std::format("A wait for the future of a task with {} ends before the deadline, where {} runs the task",
+                         resultKind,
+                         modelKind),
+             try_wait_for_result(fut, deadline_for_a_hang)))
+    {
+      check_exception_thrown<std::runtime_error>(
+        std::format("The future of a task with {} rethrows the task's exception, where {} runs the task",
+                    resultKind,
+                    modelKind),
+        [&fut]() { static_cast<void>(fut.get()); }
+      );
+    }
   }
 
   void threading_models_test::test_execution_of_every_model()
