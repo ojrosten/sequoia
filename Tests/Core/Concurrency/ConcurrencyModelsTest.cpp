@@ -556,7 +556,7 @@ namespace sequoia::testing
                                          [&q](){ q.push(int_task{[](){ return 1; }}); });
 
     auto tryPush{[&q](){ return q.push(int_task{[](){ return 2; }}, std::try_to_lock); }};
-    auto tryPushUntilLocked{[&tryPush](){ std::ignore = repeat_until_success(tryPush, deadline_for_a_hang); }};
+    auto tryPushUntilLocked{[&tryPush](){ return repeat_until_success(tryPush, deadline_for_a_hang); }};
     check_exception_thrown<refused_push>("A try-push to a finished queue throws once it takes the mutex",
                                          tryPushUntilLocked);
   }
@@ -942,7 +942,7 @@ namespace sequoia::testing
     {
       check_exception_thrown<std::logic_error>(
         std::format("A task's call of join on its own pool with {} throws", poolKind),
-        [&ownJoinFuture]() { std::ignore = ownJoinFuture.get(); }
+        [&ownJoinFuture]() { return ownJoinFuture.get(); }
       );
     }
 
@@ -1026,7 +1026,7 @@ namespace sequoia::testing
         std::format("The future of a task with {} rethrows the task's exception, where {} runs the task",
                     resultKind,
                     modelKind),
-        [&fut]() { static_cast<void>(fut.get()); }
+        [&fut]() { return fut.get(); }
       );
     }
   }
@@ -1063,7 +1063,7 @@ namespace sequoia::testing
   {
     check_exception_thrown<std::runtime_error>(
       "",
-      [](){ serial<void>{}.push([]() { throw std::runtime_error{"Error!"}; }); });
+      [](){ return serial<void>{}.push([]() { throw std::runtime_error{"Error!"}; }); });
 
     check_exception_thrown<std::runtime_error>(
       "",
