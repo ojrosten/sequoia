@@ -295,6 +295,19 @@ namespace sequoia
         : Connectivity(edgeAlloc, edgePartitionsAlloc)
       {}
 
+      /** \brief Builds the graph that the constructor without allocators
+                 builds from `edges` and `nodeWeights`, with the allocators
+                 given.
+
+          \throws std::logic_error if `nodeWeights.size()` differs
+          from `edges.size()`.
+
+          \throws std::out_of_range if `edges` holds an index out of range,
+          as the constructor without allocators documents.
+
+          \throws std::logic_error if the edges that `edges` lists are
+          inconsistent, as that constructor documents.
+       */
       template
       <
         alloc EdgeAllocator,
@@ -302,7 +315,7 @@ namespace sequoia
       >
         requires enable_node_allocation_v<node_weight_type>
       constexpr graph_primitive(edges_initializer edges, const EdgeAllocator& edgeAlloc, std::initializer_list<node_weight_type> nodeWeights, const NodeAllocator& nodeAlloc)
-        : Connectivity{edges, edgeAlloc}
+        : Connectivity{validate_node_weight_count(edges, nodeWeights.size()), edgeAlloc}
         , Nodes(nodeWeights, nodeAlloc)
       {}
 
@@ -316,9 +329,22 @@ namespace sequoia
       constexpr graph_primitive(edges_initializer edges,
                                 const EdgeAllocator& edgeAlloc,
                                 const EdgePartitionsAllocator& edgePartitionsAlloc,
+      /** \brief Builds the graph that the constructor without allocators
+                 builds from `edges` and `nodeWeights`, with the allocators
+                 given.
+
+          \throws std::logic_error if `nodeWeights.size()` differs
+          from `edges.size()`.
+
+          \throws std::out_of_range if `edges` holds an index out of range,
+          as the constructor without allocators documents.
+
+          \throws std::logic_error if the edges that `edges` lists are
+          inconsistent, as that constructor documents.
+       */
                                 std::initializer_list<node_weight_type> nodeWeights,
                                 const NodeAllocator& nodeAlloc)
-        : Connectivity{edges, edgeAlloc, edgePartitionsAlloc}
+        : Connectivity{validate_node_weight_count(edges, nodeWeights.size()), edgeAlloc, edgePartitionsAlloc}
         , Nodes(nodeWeights, nodeAlloc)
       {}
 
@@ -332,8 +358,21 @@ namespace sequoia
       constexpr graph_primitive(edges_initializer edges,
                                 const EdgeAllocator& edgeAlloc,
                                 const EdgePartitionsAllocator& edgePartitionsAlloc,
+      /** \brief Builds the graph that the constructor without allocators
+                 builds from `edges` and `nodeWeights`, with the allocators
+                 given.
+
+          \throws std::logic_error if the number of `nodeWeights` differs
+          from `edges.size()`.
+
+          \throws std::out_of_range if `edges` holds an index out of range,
+          as the constructor without allocators documents.
+
+          \throws std::logic_error if the edges that `edges` lists are
+          inconsistent, as that constructor documents.
+       */
                                 NodeWeights&&... nodeWeights)
-        : Connectivity{edges, edgeAlloc, edgePartitionsAlloc}
+        : Connectivity{validate_node_weight_count(edges, sizeof...(NodeWeights)), edgeAlloc, edgePartitionsAlloc}
         , Nodes{std::forward<NodeWeights>(nodeWeights)...}
       {}
 
