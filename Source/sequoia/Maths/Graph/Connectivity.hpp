@@ -173,6 +173,28 @@ namespace sequoia
     public:
       constexpr connectivity_base() = default;
 
+      /** \brief Builds the connectivity whose edges `edges` lists, the `i`th
+                 list holding node `i`'s edges.
+
+          \throws std::out_of_range if either:
+          - an edge's target is not less than `edges.size()`;
+          - for an embedded graph, an edge's complementary index is not less
+            than the number of edges that its target's list holds.
+
+          \throws std::logic_error if, for an embedded graph, an edge's
+          target and complementary index name either:
+          - the edge itself;
+          - an edge whose own target and complementary index do not name the
+            edge back;
+          - an edge of another weight.
+
+          \throws std::logic_error if, for an undirected graph that is not
+          embedded, a node either:
+          - lists an odd number of loops of equal weight;
+          - lists a number of edges of equal weight to another node that
+            differs from the number of such edges that the other node lists
+            back.
+       */
       constexpr connectivity_base(std::initializer_list<std::initializer_list<edge_init_type>> edges)
         : m_Edges{make_edges(edges)}
       {}
@@ -191,6 +213,10 @@ namespace sequoia
         return !is_directed(flavour) ? m_Edges.size() / 2 : m_Edges.size();
       }
 
+      /** \brief Returns an iterator to the first of `node`'s edges.
+
+          \throws std::out_of_range if `node` is not less than `order()`.
+       */
       [[nodiscard]]
       constexpr const_edge_iterator cbegin_edges(const edge_index_type node) const
       {
@@ -199,6 +225,10 @@ namespace sequoia
         return m_Edges.cbegin_partition(node);
       }
 
+      /** \brief Returns an iterator one past the last of `node`'s edges.
+
+          \throws std::out_of_range if `node` is not less than `order()`.
+       */
       [[nodiscard]]
       constexpr const_edge_iterator cend_edges(const edge_index_type node) const
       {
@@ -207,6 +237,10 @@ namespace sequoia
         return m_Edges.cend_partition(node);
       }
 
+      /** \brief Returns a reverse iterator to the last of `node`'s edges.
+
+          \throws std::out_of_range if `node` is not less than `order()`.
+       */
       [[nodiscard]]
       constexpr const_reverse_edge_iterator crbegin_edges(const edge_index_type node) const
       {
@@ -215,6 +249,11 @@ namespace sequoia
         return m_Edges.crbegin_partition(node);
       }
 
+      /** \brief Returns a reverse iterator one before the first of `node`'s
+                 edges.
+
+          \throws std::out_of_range if `node` is not less than `order()`.
+       */
       [[nodiscard]]
       constexpr const_reverse_edge_iterator crend_edges(const edge_index_type node) const
       {
@@ -223,6 +262,10 @@ namespace sequoia
         return m_Edges.crend_partition(node);
       }
 
+      /** \brief Returns the range of `node`'s edges.
+
+          \throws std::out_of_range if `node` is not less than `order()`.
+       */
       [[nodiscard]]
       constexpr const_edges_range cedges(const edge_index_type node) const
       {
@@ -341,6 +384,16 @@ namespace sequoia
         : m_Edges(as...)
       {}
 
+      /** \brief Builds the connectivity whose edges `edges` lists, as the
+                 constructor without allocators does, with the allocators
+                 `as`.
+
+          \throws std::out_of_range if `edges` holds an index out of range,
+          as the constructor without allocators documents.
+
+          \throws std::logic_error if the edges that `edges` lists are
+          inconsistent, as that constructor documents.
+       */
       template<alloc... Allocators>
         requires (sizeof...(Allocators) > 0)
       constexpr connectivity_base(edges_initializer edges, const Allocators&... as)
@@ -408,6 +461,14 @@ namespace sequoia
       }
 
       // TODO: change semantics to non-throwing?
+      /** \brief Swaps the `i`th and the `j`th of `node`'s edges.
+
+          \throws std::out_of_range if either:
+          - `node` is not less than `order()`;
+          - `i` or `j` is not less than the number of `node`'s edges.
+
+          A refusal leaves the graph unchanged.
+       */
       constexpr void swap_edges(edge_index_type node, edge_index_type i, edge_index_type j)
       {
         graph_errors::check_edge_index_range(
@@ -692,6 +753,12 @@ namespace sequoia
 	);
       }
 
+      /** \brief Joins `node1` to `node2`; for a graph that is not directed,
+                 the edge's partner joins `node2` to `node1`.
+
+          \throws std::out_of_range if either `node1` or `node2` is not less
+          than `order()`. A refusal leaves the graph unchanged.
+       */
       template<class... Args>
         requires (    std::is_empty_v<edge_meta_data_type>
                   && initializable_from<edge_weight_type, Args...>)
@@ -707,6 +774,12 @@ namespace sequoia
         }
       }
 
+      /** \brief Joins `node1` to `node2`; for a graph that is not directed,
+                 the edge's partner joins `node2` to `node1`.
+
+          \throws std::out_of_range if either `node1` or `node2` is not less
+          than `order()`. A refusal leaves the graph unchanged.
+       */
       template<class... Args>
         requires (   !std::is_empty_v<edge_meta_data_type>
                   && initializable_from<edge_weight_type, Args...>)
@@ -757,6 +830,15 @@ namespace sequoia
                                       std::move(meta2));
       }
 
+      /** \brief Inserts a loop at the node of `citer1`, one half at `citer1`
+                 and the other at position `pos2`.
+
+          `pos2` is a position among the node's edges with the first half
+          among them.
+
+          \throws std::out_of_range if `pos2` exceeds one more than the
+          number of the node's edges. A refusal leaves the graph unchanged.
+       */
       template<class... Args>
         requires (    std::is_empty_v<edge_meta_data_type>
                   && initializable_from<edge_weight_type, Args...>
@@ -772,6 +854,15 @@ namespace sequoia
         return insert_reciprocal_join(citer1, pos2);
       }
 
+      /** \brief Inserts a loop at the node of `citer1`, one half at `citer1`
+                 and the other at position `pos2`.
+
+          `pos2` is a position among the node's edges with the first half
+          among them.
+
+          \throws std::out_of_range if `pos2` exceeds one more than the
+          number of the node's edges. A refusal leaves the graph unchanged.
+       */
       template<class... Args>
         requires (   !std::is_empty_v<edge_meta_data_type>
                   && initializable_from<edge_weight_type, Args...>
