@@ -290,7 +290,7 @@ namespace sequoia::maths
     }
 
   private:
-    node_weight_container_type m_NodeWeights;
+    node_weight_container_type m_NodeWeights{};
 
     [[nodiscard]]
     constexpr size_type index_of(const_iterator pos) const
