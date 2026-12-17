@@ -486,6 +486,9 @@ namespace sequoia
 
       /** \brief Swaps nodes `i` and `j`, each with its edges.
 
+          Every edge that targeted `i` targets `j`, and every edge that
+          targeted `j` targets `i`.
+
           \throws std::out_of_range if `i`, `j` or both are not less than
           `order()`. A refusal leaves the connectivity unchanged.
        */

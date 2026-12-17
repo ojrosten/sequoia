@@ -164,7 +164,11 @@ namespace sequoia
         return connectivity_type::size();
       }
 
-      /** \brief Swaps nodes `i` and `j`, each with its weight and its edges.
+      /** \brief Swaps nodes `i` and `j`, each with its edges and, where the
+                 graph has node weights, its weight.
+
+          Every edge that targeted `i` targets `j`, and every edge that
+          targeted `j` targets `i`.
 
           \throws std::out_of_range if `i`, `j` or both are not less than
           `order()`. A refusal leaves the graph unchanged.
