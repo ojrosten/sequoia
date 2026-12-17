@@ -165,6 +165,73 @@ namespace sequoia::testing
       const auto canonicalRoot{fs::canonical(root)};
       return std::ranges::mismatch(canonicalRoot, fs::canonical(dir)).in1 == canonicalRoot.end();
     }
+
+    /** \brief Returns the path of the regular file that `utilitiesHeader`
+               names within the tests repository, by the rule and with the
+               refusals that `nascent_test_base::testing_utilities` states.
+     */
+    [[nodiscard]]
+    fs::path locate_testing_utilities(const fs::path& utilitiesHeader, const project_paths& projPaths)
+    {
+      const auto& repo    {projPaths.tests().repo()};
+      const auto  repoName{fs::relative(repo, projPaths.project_root()).generic_string()};
+      const auto  sought  {utilitiesHeader.lexically_normal()};
+
+      if(sought.empty())
+        throw std::runtime_error{"The testing utilities are named by an empty path"};
+
+      auto failureMessage{
+        [&sought, &repoName](std::string_view problem) {
+          return std::format("The testing utilities {} {} the tests repository {}",
+                             sought.generic_string(),
+                             problem,
+                             repoName);
+        }
+      };
+
+      const auto withinRepo{sought.is_absolute() ? sought.lexically_relative(repo) : sought};
+      if(withinRepo.empty() || (*withinRepo.begin() == ".."))
+        throw std::runtime_error{failureMessage("do not lie within")};
+
+      auto endsWithSought{
+        [&repo, suffix{withinRepo.generic_string()}](const fs::directory_entry& entry) {
+          const auto relative{entry.path().lexically_relative(repo).generic_string()};
+          return entry.is_regular_file() && ((relative == suffix) || relative.ends_with("/" + suffix));
+        }
+      };
+
+      auto candidates{
+          fs::recursive_directory_iterator{repo}
+        | std::views::filter(endsWithSought)
+        | std::views::transform(path_of)
+        | std::ranges::to<std::vector>()
+      };
+
+      if(candidates.empty())
+        throw std::runtime_error{failureMessage("cannot be found in")};
+
+      if(candidates.size() > 1)
+      {
+        std::ranges::sort(candidates);
+        auto relativeToRepo{[&repo](const fs::path& p) { return p.lexically_relative(repo).generic_string(); }};
+
+        const auto candidateList{
+            candidates
+          | std::views::transform(relativeToRepo)
+          | std::views::join_with('\n')
+          | std::ranges::to<std::string>()
+        };
+
+        throw std::runtime_error{
+          std::format("The testing utilities {} are ambiguous in the tests repository {}; they may be any of\n{}",
+                      sought.generic_string(),
+                      repoName,
+                      candidateList)
+        };
+      }
+
+      return candidates.front();
+    }
   }
 
   [[nodiscard]]
@@ -367,6 +434,11 @@ namespace sequoia::testing
     return to_camel_case(test_name());
   }
 
+  void nascent_test_base::testing_utilities(const fs::path& utilitiesHeader)
+  {
+    m_TestingUtilities = locate_testing_utilities(utilitiesHeader, m_Paths);
+  }
+
   [[nodiscard]]
   std::string nascent_test_base::testing_utilities_include() const
   {
@@ -374,70 +446,6 @@ namespace sequoia::testing
     const bool isWithin     {!withinHostDir.empty() && (*withinHostDir.begin() != "..")};
 
     return (isWithin ? withinHostDir : m_TestingUtilities.lexically_relative(m_Paths.tests().repo())).generic_string();
-  }
-
-  /** The given path is normalised, and made relative to the tests repository if it is absolute. So
-      `./Stuff/X.hpp`, `Stuff/../Maths/X.hpp` and a full path all find their file. The candidates are
-      the regular files whose paths end with the given path, sought anywhere within the repository; a
-      directory is never a candidate. Exactly one file must be a candidate.
-   */
-  void nascent_test_base::locate_testing_utilities()
-  {
-    const auto& repo    {m_Paths.tests().repo()};
-    const auto  repoName{fs::relative(repo, m_Paths.project_root()).generic_string()};
-    const auto  sought  {m_TestingUtilities.lexically_normal()};
-
-    auto failureMessage{
-      [&sought, &repoName](std::string_view problem) {
-        return std::format("The testing utilities {} {} the tests repository {}",
-                           sought.generic_string(),
-                           problem,
-                           repoName);
-      }
-    };
-
-    const auto withinRepo{sought.is_absolute() ? sought.lexically_relative(repo) : sought};
-    if(withinRepo.empty() || (*withinRepo.begin() == ".."))
-      throw std::runtime_error{failureMessage("do not lie within")};
-
-    auto endsWithSought{
-      [&repo, suffix{withinRepo.generic_string()}](const fs::directory_entry& entry) {
-        const auto relative{entry.path().lexically_relative(repo).generic_string()};
-        return entry.is_regular_file() && ((relative == suffix) || relative.ends_with("/" + suffix));
-      }
-    };
-
-    auto candidates{
-        fs::recursive_directory_iterator{repo}
-      | std::views::filter(endsWithSought)
-      | std::views::transform(path_of)
-      | std::ranges::to<std::vector>()
-    };
-
-    if(candidates.empty())
-      throw std::runtime_error{failureMessage("cannot be found in")};
-
-    if(candidates.size() > 1)
-    {
-      std::ranges::sort(candidates);
-      auto relativeToRepo{[&repo](const fs::path& p) { return p.lexically_relative(repo).generic_string(); }};
-
-      const auto candidateList{
-          candidates
-        | std::views::transform(relativeToRepo)
-        | std::views::join_with('\n')
-        | std::ranges::to<std::string>()
-      };
-
-      throw std::runtime_error{
-        std::format("The testing utilities {} are ambiguous in the tests repository {}; they may be any of\n{}",
-                    sought.generic_string(),
-                    repoName,
-                    candidateList)
-      };
-    }
-
-    m_TestingUtilities = candidates.front();
   }
 
   void nascent_test_base::check_full_name(std::span<const fs::path> companionFiles,
@@ -574,9 +582,6 @@ namespace sequoia::testing
                                    std::string_view nameStub,
                                    FileTransformer transformer)
   {
-    if(!m_TestingUtilities.empty())
-      locate_testing_utilities();
-
     stream() << "Creating files for new test:\n";
 
     const auto existingSource{build_source_path(m_Header)};

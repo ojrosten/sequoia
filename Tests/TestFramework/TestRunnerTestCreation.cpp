@@ -474,6 +474,8 @@ namespace sequoia::testing
             {"regular_test", "bar::things", "double", "--testing-utilities", "AbsentTestingUtilities.hpp"});
     refused("Testing utilities outside the tests repository",
             {"regular_test", "bar::things", "double", "--testing-utilities", "../TestSandbox/TestSandbox.cpp"});
+    refused("Testing utilities named by an empty path",
+            {"regular_test", "bar::things", "double", "--testing-utilities", ""});
 
     // A second file of the same name makes a bare name ambiguous; a directory of that name does not.
     fs::copy(project / "Tests/Stuff/WidgetTestingUtilities.hpp", project / "Tests/Utilities");
@@ -483,6 +485,15 @@ namespace sequoia::testing
     fs::create_directories(project / "Tests/Decoy/ProbabilityTestingUtilities.hpp");
     refused("Testing utilities found past a directory of their name, then a full name already registered",
             {"regular_test", "stuff::widget", "std::vector<int>",
+             "--testing-utilities", "ProbabilityTestingUtilities.hpp",
+             "--fullname", "widget_test"});
+
+    // A refusal deferred past the options would let the second
+    // --testing-utilities replace the first, and would refuse the full name,
+    // already registered, instead: the recorded message tells the two apart.
+    refused("Testing utilities absent, refused before a later option names present ones",
+            {"regular_test", "stuff::widget", "std::vector<int>",
+             "--testing-utilities", "AbsentTestingUtilities.hpp",
              "--testing-utilities", "ProbabilityTestingUtilities.hpp",
              "--fullname", "widget_test"});
 
