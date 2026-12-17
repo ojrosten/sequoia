@@ -1377,14 +1377,25 @@ namespace sequoia
 
       /** \brief Visits each node in turn: calls `perNode`, then calls, for
                  each cluster of the node's edges, either:
-                 - `perLoop`, for a cluster of loops;
-                 - `perLink`, for a cluster of edges to another node.
+                 - `perLoop`, for a cluster of loops, given the node and the
+                   cluster;
+                 - `perLink`, for a cluster of edges to another node, given
+                   the node, the target, the cluster and its reciprocal.
 
-          A cluster holds edges with one target and, where edges cluster,
-          one weight.
+          A cluster is a run of a node's edges with one target and, where
+          the graph is weighted, one weight. Where the weights are not
+          totally ordered, a cluster's edges compare equal to its first,
+          meta data included. A cluster's reciprocal is the target's
+          cluster of edges back to the node, of the cluster's weight where
+          the graph is weighted; the reciprocal is empty where the target
+          has no such edges.
 
           \pre Every edge's target is less than
                `orderedEdges.num_partitions()`.
+
+          \pre Each node's edges are sorted by `graph_impl::edge_comparer`
+               and, where the weights are not totally ordered, the edges of
+               equal weight to one target are adjacent.
        */
       template<class Edges,
                std::invocable PerNodeFn,
