@@ -2,6 +2,8 @@
 # demangler: GNU c++filt 2.46
 # tool: g++-15 15.2.0
 # tool: lcov: LCOV version 2.6-0
+Source/sequoia/Maths/Graph/Connectivity.hpp
+    sequoia::maths::connectivity_base::edge_indices_of
 Source/sequoia/Maths/Graph/GraphErrors.cpp
     sequoia::maths::graph_errors::unmatched_edge_message(sequoia::maths::graph_errors::edge_indices, unsigned long)
 Source/sequoia/TestFramework/FailureReporting.cpp
