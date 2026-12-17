@@ -265,8 +265,10 @@ namespace sequoia::testing
         [](){ return graph_type{{{0, 1}, {0, 2}, {0, 0}}}; }
       );
 
-      // Two nodes. Node 0's edge targets node 1, whose count of edges differs
-      // from node 0's.
+      // Two nodes.
+
+      // Node 0's edge targets node 1; the message names node 1's count of
+      // edges, which differs from node 0's.
       t.check_exception_thrown<std::out_of_range>(
         "Complementary index of edge out of range, for an edge to another node",
         [](){ return graph_type{{{1, 2}}, {{0, 0}, {0, 0}}}; }
