@@ -306,8 +306,7 @@ namespace sequoia::testing
 
       /** \pre `i < g.order()`, which every call in this class meets.
 
-          A breach throws std::out_of_range, as a guard only: no caller may
-          rely on the throw.
+          A breach throws std::out_of_range, which callers must not rely on.
        */
       [[nodiscard]]
       static const file_info& node_of(const graph_type& g, node_index i)
