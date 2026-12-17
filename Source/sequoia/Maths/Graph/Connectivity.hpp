@@ -929,12 +929,7 @@ namespace sequoia
 
               if(found == cend_edges(partner))
               {
-                throw std::logic_error{
-                  graph_errors::unmatched_edge_message(
-                    {source, static_cast<std::size_t>(std::ranges::distance(cbegin_edges(source), citer))},
-                    partner
-                  )
-                };
+                throw std::logic_error{graph_errors::unmatched_edge_message(edge_indices_of(citer), partner)};
               }
 
               const auto partnerDist{std::ranges::distance(cbegin_edges(partner), found)};
@@ -990,12 +985,7 @@ namespace sequoia
 
               if(found == cend_edges(source))
               {
-                throw std::logic_error{
-                  graph_errors::unmatched_edge_message(
-                    {source, static_cast<std::size_t>(std::ranges::distance(cbegin_edges(source), citer))},
-                    source
-                  )
-                };
+                throw std::logic_error{graph_errors::unmatched_edge_message(edge_indices_of(citer), source)};
               }
 
               auto dist{std::ranges::distance(cbegin_edges(source), citer)};
@@ -1057,6 +1047,13 @@ namespace sequoia
       edge_storage_type m_Edges;
 
       // helper methods
+
+      [[nodiscard]]
+      constexpr graph_errors::edge_indices edge_indices_of(const_edge_iterator citer) const
+      {
+        const auto node{citer.partition_index()};
+        return {node, numeric::unchecked_conversion_to<std::size_t>(std::ranges::distance(cbegin_edges(node), citer))};
+      }
 
       template<class Pred>
       void erase_from_partition_if(const edge_index_type partitionIndex, Pred pred)
@@ -1581,9 +1578,7 @@ namespace sequoia
             // compares whole edges, but a loop's halves differ in no meta
             // data: an undirected graph whose partners hold weights of their
             // own has none (edge_storage_generator).
-            const auto node{citer.partition_index()};
-            const auto edgeIndex{static_cast<std::size_t>(std::ranges::distance(cbegin_edges(node), citer))};
-            throw std::logic_error{graph_errors::unmatched_edge_message({node, edgeIndex}, partner)};
+            throw std::logic_error{graph_errors::unmatched_edge_message(edge_indices_of(citer), partner)};
           }
         }
       }
