@@ -104,7 +104,7 @@ namespace sequoia
                  weights that `nodeWeights` lists, the `i`th for node `i`.
 
           \throws std::logic_error if `nodeWeights.size()` differs from
-          `edges.size()`.
+          `edges.size()`. The count of node weights is checked first.
 
           \throws std::out_of_range if `edges` holds an index out of range,
           as the connectivity's constructor from `edges` documents.
@@ -122,7 +122,7 @@ namespace sequoia
                  weights `nodeWeights`, the `i`th for node `i`.
 
           \throws std::logic_error if the number of `nodeWeights` differs
-          from `edges.size()`.
+          from `edges.size()`. The count of node weights is checked first.
 
           \throws std::out_of_range if `edges` holds an index out of range,
           as the connectivity's constructor from `edges` documents.
@@ -299,7 +299,7 @@ namespace sequoia
                  `nodeWeights` alone builds, with the allocators given.
 
           \throws std::logic_error if `nodeWeights.size()` differs
-          from `edges.size()`.
+          from `edges.size()`. The count of node weights is checked first.
 
           \throws std::out_of_range if `edges` holds an index out of range,
           as the connectivity's constructor from `edges` documents.
@@ -322,7 +322,7 @@ namespace sequoia
                  `nodeWeights` alone builds, with the allocators given.
 
           \throws std::logic_error if `nodeWeights.size()` differs
-          from `edges.size()`.
+          from `edges.size()`. The count of node weights is checked first.
 
           \throws std::out_of_range if `edges` holds an index out of range,
           as the connectivity's constructor from `edges` documents.
@@ -350,7 +350,7 @@ namespace sequoia
                  `nodeWeights` alone builds, with the allocators given.
 
           \throws std::logic_error if the number of `nodeWeights` differs
-          from `edges.size()`.
+          from `edges.size()`. The count of node weights is checked first.
 
           \throws std::out_of_range if `edges` holds an index out of range,
           as the connectivity's constructor from `edges` documents.

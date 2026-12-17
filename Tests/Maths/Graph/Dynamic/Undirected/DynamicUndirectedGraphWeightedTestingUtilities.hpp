@@ -133,6 +133,13 @@ namespace sequoia::testing
       t.check_exception_thrown<std::logic_error>("Mismatched edge/node initialization", [](){ return graph_type{{{edge_init_type{0, 1.0}, edge_init_type{0, 1.0}}}, nodes{1.0, 2.0}}; });
       t.check_exception_thrown<std::logic_error>("Mismatched edge/node initialization", [](){ return graph_type{{{}, {}}, nodes{1.0}}; });
       t.check_exception_thrown<std::logic_error>("Mismatched edge/node initialization", [](){ return graph_type{{{edge_init_type{1}}, {edge_init_type{0}}}, nodes{1.0}}; });
+
+      // A count of node weights other than the count of lists of edges, and
+      // a target index out of range: the count is checked first.
+      t.check_exception_thrown<std::logic_error>(
+        "Mismatched edge/node initialization, with a target index out of range",
+        [](){ return graph_type{{{edge_init_type{1}}}, nodes{1.0, 2.0}}; }
+      );
     }
 
     [[nodiscard]]

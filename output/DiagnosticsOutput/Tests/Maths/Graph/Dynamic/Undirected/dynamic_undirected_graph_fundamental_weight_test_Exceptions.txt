@@ -142,6 +142,15 @@ Expected Exception Type:
 
 =======================================
 
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphWeightedTestingUtilities.hpp, Line 140
+Mismatched edge/node initialization, with a target index out of range
+
+Expected Exception Type:
+[std::logic_error]
+2 node weight(s), but 1 list(s) of edges
+
+=======================================
+
 Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 231
 cbegin_edges throws for empty graph
 
@@ -223,7 +232,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphWeightedTestingUtilities.hpp, Line 218
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphWeightedTestingUtilities.hpp, Line 225
 Attempt to set a node weight which does not exist
 
 Expected Exception Type:
@@ -232,7 +241,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphWeightedTestingUtilities.hpp, Line 228
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphWeightedTestingUtilities.hpp, Line 235
 Attempt to mutate a node weight which does not exist
 
 Expected Exception Type:
@@ -322,7 +331,7 @@ node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphWeightedTestingUtilities.hpp, Line 262
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphWeightedTestingUtilities.hpp, Line 269
 Attempt to set a node weight which does not exist
 
 Expected Exception Type:
@@ -331,7 +340,7 @@ node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphWeightedTestingUtilities.hpp, Line 272
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphWeightedTestingUtilities.hpp, Line 279
 Attempt to mutate a node weight which does not exist
 
 Expected Exception Type:
