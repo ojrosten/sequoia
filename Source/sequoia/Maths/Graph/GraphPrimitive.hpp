@@ -295,15 +295,14 @@ namespace sequoia
         : Connectivity(edgeAlloc, edgePartitionsAlloc)
       {}
 
-      /** \brief Builds the graph that the constructor without allocators
-                 builds from `edges` and `nodeWeights`, with the allocators
-                 given.
+      /** \brief Builds the graph that the constructor from `edges` and
+                 `nodeWeights` alone builds, with the allocators given.
 
           \throws std::logic_error if `nodeWeights.size()` differs
           from `edges.size()`.
 
           \throws std::out_of_range if `edges` holds an index out of range,
-          as the constructor without allocators documents.
+          as the connectivity's constructor from `edges` documents.
 
           \throws std::logic_error if the edges that `edges` lists are
           inconsistent, as that constructor documents.
@@ -319,15 +318,14 @@ namespace sequoia
         , Nodes(nodeWeights, nodeAlloc)
       {}
 
-      /** \brief Builds the graph that the constructor without allocators
-                 builds from `edges` and `nodeWeights`, with the allocators
-                 given.
+      /** \brief Builds the graph that the constructor from `edges` and
+                 `nodeWeights` alone builds, with the allocators given.
 
           \throws std::logic_error if `nodeWeights.size()` differs
           from `edges.size()`.
 
           \throws std::out_of_range if `edges` holds an index out of range,
-          as the constructor without allocators documents.
+          as the connectivity's constructor from `edges` documents.
 
           \throws std::logic_error if the edges that `edges` lists are
           inconsistent, as that constructor documents.
@@ -348,15 +346,14 @@ namespace sequoia
         , Nodes(nodeWeights, nodeAlloc)
       {}
 
-      /** \brief Builds the graph that the constructor without allocators
-                 builds from `edges` and `nodeWeights`, with the allocators
-                 given.
+      /** \brief Builds the graph that the constructor from `edges` and
+                 `nodeWeights` alone builds, with the allocators given.
 
           \throws std::logic_error if the number of `nodeWeights` differs
           from `edges.size()`.
 
           \throws std::out_of_range if `edges` holds an index out of range,
-          as the constructor without allocators documents.
+          as the connectivity's constructor from `edges` documents.
 
           \throws std::logic_error if the edges that `edges` lists are
           inconsistent, as that constructor documents.

@@ -386,11 +386,11 @@ namespace sequoia
       {}
 
       /** \brief Builds the connectivity whose edges `edges` lists, as the
-                 constructor without allocators does, with the allocators
+                 constructor from `edges` alone does, with the allocators
                  `as`.
 
           \throws std::out_of_range if `edges` holds an index out of range,
-          as the constructor without allocators documents.
+          as the constructor from `edges` alone documents.
 
           \throws std::logic_error if the edges that `edges` lists are
           inconsistent, as that constructor documents.
