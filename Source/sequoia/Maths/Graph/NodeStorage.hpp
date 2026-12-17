@@ -127,6 +127,11 @@ namespace sequoia::maths
       return node_weights();
     }
 
+    /** \brief Sets the node weight at `pos` to `w`.
+
+        \throws std::out_of_range if `pos` is `cend_node_weights()`. A
+        refusal leaves the weights unchanged.
+     */
     template<class W>
     constexpr void set_node_weight(const_iterator pos, W w)
     {
@@ -138,7 +143,7 @@ namespace sequoia::maths
 
     /** \brief Applies `fn` to the node weight at `pos`, and returns the result.
 
-        \throws std::out_of_range if `pos` is `cend_node_weights()`
+        \throws std::out_of_range if `pos` is `cend_node_weights()`.
      */
     template<class Fn>
       requires std::invocable<Fn&, weight_type&>
@@ -213,6 +218,11 @@ namespace sequoia::maths
       std::ranges::swap(m_NodeWeights, rhs.m_NodeWeights);
     }
 
+    /** \brief Swaps the weights of nodes `i` and `j`.
+
+        \throws std::out_of_range if either `i` or `j` is not less than
+        `size()`. A refusal leaves the weights unchanged.
+     */
     // TODO: consider throwing semantics
     constexpr void swap_nodes(const size_type i, const size_type j)
     {
@@ -270,6 +280,11 @@ namespace sequoia::maths
       return cbegin_node_weights() + std::ranges::distance(m_NodeWeights.begin(), iter);
     }
 
+    /** \brief Erases the node weight at `pos`.
+
+        \throws std::out_of_range if `pos` is `cend_node_weights()`. A
+        refusal leaves the weights unchanged.
+     */
     const_iterator erase_node(const_iterator pos)
     {
       graph_errors::check_node_index_range(size(), index_of(pos));

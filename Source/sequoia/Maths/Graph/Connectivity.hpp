@@ -482,6 +482,11 @@ namespace sequoia
                                begin_edges(node) + numeric::unchecked_conversion_to<std::ptrdiff_t>(j));
       }
 
+      /** \brief Swaps nodes `i` and `j`, each with its edges.
+
+          \throws std::out_of_range if either `i` or `j` is not less than
+          `order()`. A refusal leaves the connectivity unchanged.
+       */
       // TODO: change semantics to non-throwing?
       constexpr void swap_nodes(edge_index_type i, edge_index_type j)
       {
@@ -692,6 +697,11 @@ namespace sequoia
         return node;
       }
 
+      /** \brief Erases `node`, with every edge to or from it.
+
+          \throws std::out_of_range if `node` is not less than `order()`. A
+          refusal leaves the connectivity unchanged.
+       */
       void erase_node(const size_type node)
       {
         graph_errors::check_node_index_range(order(), node);
