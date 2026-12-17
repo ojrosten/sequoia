@@ -1069,11 +1069,11 @@ namespace sequoia
       [[nodiscard]]
       constexpr static edge_storage_type make_edges(edges_initializer edges, const Allocators&... as)
       {
-        return process_edges(validate(preprocess(validate_target_ranges(edges))), as...);
+        return process_edges(validate(preprocess(validate_target_indices(edges))), as...);
       }
 
       [[nodiscard]]
-      constexpr static const edges_initializer& validate_target_ranges(const edges_initializer& edges)
+      constexpr static const edges_initializer& validate_target_indices(const edges_initializer& edges)
       {
         for(const auto [nodeIndex, nodeEdges] : std::views::enumerate(edges))
         {
@@ -1158,7 +1158,7 @@ namespace sequoia
             };
             const auto target{edge.target_node()};
             const auto complementaryIndex{edge.complementary_index()};
-            // In bounds, since make_edges calls validate_target_ranges first
+            // In bounds, since make_edges calls validate_target_indices first
             const auto& targetEdges{edges.begin()[target]};
             graph_errors::check_edge_complementary_index_range(
               edgeIndices,
@@ -1393,7 +1393,7 @@ namespace sequoia
                 }()
               };
 
-              // In bounds, since make_edges calls validate_target_ranges first
+              // In bounds, since make_edges calls validate_target_indices first
               auto eqrange{std::ranges::equal_range(orderedEdges.partition(target), comparisonEdge, graph_impl::edge_comparer{})};
 
               if constexpr(clusterEdges)
