@@ -266,7 +266,7 @@ namespace sequoia::testing
       );
 
       // Two nodes. Node 0's edge targets node 1, whose count of edges differs
-      // from node 0's
+      // from node 0's.
       t.check_exception_thrown<std::out_of_range>(
         "Complementary index of edge out of range, for an edge to another node",
         [](){ return graph_type{{{1, 2}}, {{0, 0}, {0, 0}}}; }
@@ -277,9 +277,9 @@ namespace sequoia::testing
       );
 
       // Three nodes. Node 2's edge names node 0's edge as its partner, and
-      // the complementary indices agree, but node 0's edge targets node 1
+      // the complementary indices agree, but node 0's edge targets node 1.
       t.check_exception_thrown<std::logic_error>(
-        "Mismatched reciprocated target index",
+        "Mismatched target indices",
         [](){ return graph_type{{{1, 0}}, {{0, 0}}, {{0, 0}}}; }
       );
     }

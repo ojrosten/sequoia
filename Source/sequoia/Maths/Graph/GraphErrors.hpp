@@ -47,9 +47,7 @@ namespace sequoia::maths::graph_errors
   std::string node_range_ends_message(std::size_t first, std::size_t last);
 
   [[nodiscard]]
-  std::string edge_target_index_range_message(edge_indices edgeIndices,
-                                              std::size_t order,
-                                              std::size_t target);
+  std::string edge_target_index_range_message(edge_indices edgeIndices, std::size_t order, std::size_t target);
 
   [[nodiscard]]
   std::string edge_complementary_index_range_message(edge_indices edgeIndices,
@@ -58,14 +56,10 @@ namespace sequoia::maths::graph_errors
                                                      std::size_t complementaryIndex);
 
   [[nodiscard]]
-  std::string loop_insertion_position_message(std::size_t node,
-                                              std::size_t sizeAfterFirstInsertion,
-                                              std::size_t pos);
+  std::string loop_insertion_position_message(std::size_t node, std::size_t sizeAfterFirstInsertion, std::size_t pos);
 
   [[nodiscard]]
-  std::string edge_index_range_message(std::size_t node,
-                                       std::size_t numEdges,
-                                       std::size_t index);
+  std::string edge_index_range_message(std::size_t node, std::size_t numEdges, std::size_t index);
 
   [[nodiscard]]
   std::string unmatched_edge_message(edge_indices edgeIndices, std::size_t partnerNode);
@@ -93,12 +87,10 @@ namespace sequoia::maths::graph_errors
            `counts.from_target`
    */
   [[nodiscard]]
-  std::string absent_reciprocated_partial_edge_message(partial_edge_counts counts,
-                                                       edge_weighting weighting);
+  std::string absent_reciprocated_partial_edge_message(partial_edge_counts counts, edge_weighting weighting);
 
   [[nodiscard]]
-  std::string inconsistent_initialization_message(std::size_t numNodeWeights,
-                                                  std::size_t numEdgeLists);
+  std::string inconsistent_initialization_message(std::size_t numNodeWeights, std::size_t numEdgeLists);
 
   constexpr void check_node_index_range(const std::size_t order, const std::size_t node)
   {

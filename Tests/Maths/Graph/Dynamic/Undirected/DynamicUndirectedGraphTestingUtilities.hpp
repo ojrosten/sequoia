@@ -171,7 +171,7 @@ namespace sequoia::testing
       t.check_exception_thrown<std::logic_error>("Mismatched loop", [](){ return graph_type{{edge_init_type{0}}}; });
 
       // Two nodes. Node 0 lists the out-of-range edge first; sorting by
-      // target would put it second
+      // target would put it second.
       t.check_exception_thrown<std::out_of_range>(
         "Target index of edge out of range, for an edge listed before one in range",
         [](){ return graph_type{{edge_init_type{2}, edge_init_type{1}}, {edge_init_type{0}}}; }

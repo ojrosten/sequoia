@@ -119,9 +119,9 @@ namespace sequoia::testing
       );
 
       // Three nodes. Node 2's edge names node 0's edge as its partner, and
-      // the complementary indices agree, but node 0's edge targets node 1
+      // the complementary indices agree, but node 0's edge targets node 1.
       t.check_exception_thrown<std::logic_error>(
-        "Mismatched reciprocated target index",
+        "Mismatched target indices",
         [](){ return graph_type{{{1, 0, 0.5f}}, {{0, 0, 0.5f}}, {{0, 0, 0.5f}}}; }
       );
     }

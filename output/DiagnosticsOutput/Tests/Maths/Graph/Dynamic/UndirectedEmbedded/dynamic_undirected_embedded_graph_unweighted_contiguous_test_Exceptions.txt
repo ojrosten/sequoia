@@ -62,7 +62,7 @@ edge 0 of node 0: its partner, edge 0 of node 1, has complementary index 1, not 
 =======================================
 
 Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphTestingUtilities.hpp, Line 282
-Mismatched reciprocated target index
+Mismatched target indices
 
 Expected Exception Type:
 [std::logic_error]
