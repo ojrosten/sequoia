@@ -44,7 +44,7 @@ namespace sequoia::maths::graph_errors
   std::string node_range_end_message(std::size_t order, std::size_t last);
 
   [[nodiscard]]
-  std::string node_range_start_message(std::size_t first, std::size_t last);
+  std::string reversed_node_range_message(std::size_t first, std::size_t last);
 
   [[nodiscard]]
   std::string edge_target_index_range_message(edge_indices edgeIndices, std::size_t order, std::size_t target);
@@ -116,10 +116,10 @@ namespace sequoia::maths::graph_errors
       throw std::out_of_range{node_range_end_message(order, last)};
   }
 
-  constexpr void check_node_range_start(const std::size_t first, const std::size_t last)
+  constexpr void check_node_range_not_reversed(const std::size_t first, const std::size_t last)
   {
     if(first > last)
-      throw std::out_of_range{node_range_start_message(first, last)};
+      throw std::out_of_range{reversed_node_range_message(first, last)};
   }
 
   constexpr void check_edge_target_index_range(const edge_indices edgeIndices,

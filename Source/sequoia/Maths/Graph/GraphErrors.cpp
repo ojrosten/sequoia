@@ -46,7 +46,7 @@ namespace sequoia::maths::graph_errors
   }
 
   [[nodiscard]]
-  std::string node_range_start_message(const std::size_t first, const std::size_t last)
+  std::string reversed_node_range_message(const std::size_t first, const std::size_t last)
   {
     return std::format("range start {} exceeds range end {}", first, last);
   }
