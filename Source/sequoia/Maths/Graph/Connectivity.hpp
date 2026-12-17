@@ -173,8 +173,8 @@ namespace sequoia
     public:
       constexpr connectivity_base() = default;
 
-      /** \brief Builds the connectivity whose edges `edges` lists, the `i`th
-                 list holding node `i`'s edges.
+      /** \brief Builds the connectivity from `edges`, an adjacency list: the
+                 `i`th list holds node `i`'s edges.
 
           \throws std::out_of_range if one or more of these holds:
           - an edge's target is not less than `edges.size()`;
@@ -382,13 +382,13 @@ namespace sequoia
 
       template<alloc... Allocators>
         requires (sizeof...(Allocators) > 0)
-      constexpr connectivity_base(const Allocators&... as)
-        : m_Edges(as...)
+      constexpr connectivity_base(const Allocators&... allocs)
+        : m_Edges(allocs...)
       {}
 
       /** \brief Builds the connectivity whose edges `edges` lists, as the
                  constructor from `edges` alone does, with the allocators
-                 `as`.
+                 `allocs`.
 
           \throws std::out_of_range if `edges` holds an index out of range,
           as the constructor from `edges` alone documents.
@@ -398,21 +398,21 @@ namespace sequoia
        */
       template<alloc... Allocators>
         requires (sizeof...(Allocators) > 0)
-      constexpr connectivity_base(edges_initializer edges, const Allocators&... as)
-        : m_Edges{make_edges(edges, as...)}
+      constexpr connectivity_base(edges_initializer edges, const Allocators&... allocs)
+        : m_Edges{make_edges(edges, allocs...)}
       {}
 
       template<alloc... Allocators>
         requires ((sizeof...(Allocators) > 0) && std::is_copy_constructible_v<edge_type>)
-      constexpr connectivity_base(const connectivity_base& c, const Allocators&... as)
-        : m_Edges{copy_edges(c, as...)}
+      constexpr connectivity_base(const connectivity_base& c, const Allocators&... allocs)
+        : m_Edges{copy_edges(c, allocs...)}
       {}
 
       constexpr connectivity_base(connectivity_base&&) noexcept = default;
 
       template<alloc... Allocators>
-      constexpr connectivity_base(connectivity_base&& c, const Allocators&... as)
-        : m_Edges{std::move(c.m_Edges), as...}
+      constexpr connectivity_base(connectivity_base&& c, const Allocators&... allocs)
+        : m_Edges{std::move(c.m_Edges), allocs...}
       {}
 
       ~connectivity_base() = default;
@@ -1084,9 +1084,9 @@ namespace sequoia
 
       template<alloc... Allocators>
       [[nodiscard]]
-      constexpr static edge_storage_type make_edges(edges_initializer edges, const Allocators&... as)
+      constexpr static edge_storage_type make_edges(edges_initializer edges, const Allocators&... allocs)
       {
-        return process_edges(validate(preprocess(validate_target_indices(edges))), as...);
+        return process_edges(validate(preprocess(validate_target_indices(edges))), allocs...);
       }
 
       [[nodiscard]]
@@ -1286,18 +1286,18 @@ namespace sequoia
 
       template<class Edges, alloc... Allocators>
       [[nodiscard]]
-      constexpr static edge_storage_type process_edges(Edges&& orderedEdges, const Allocators&... as)
+      constexpr static edge_storage_type process_edges(Edges&& orderedEdges, const Allocators&... allocs)
         requires direct_init_v
       {
-        return {std::forward<Edges>(orderedEdges), as...};
+        return {std::forward<Edges>(orderedEdges), allocs...};
       }
 
       template<alloc... Allocators>
       [[nodiscard]]
-      constexpr static edge_storage_type process_edges(edges_initializer edges, const Allocators&... as)
+      constexpr static edge_storage_type process_edges(edges_initializer edges, const Allocators&... allocs)
         requires (!direct_init_v && !is_embedded(flavour))
       {
-        edge_storage_type storage(as...);
+        edge_storage_type storage(allocs...);
         storage.reserve_partitions(edges.size());
 
         for(auto nodeEdgesIter{edges.begin()}; nodeEdgesIter != edges.end(); ++nodeEdgesIter)
@@ -1317,10 +1317,10 @@ namespace sequoia
 
       template<alloc... Allocators>
       [[nodiscard]]
-      constexpr static edge_storage_type process_edges(edges_initializer edges, const Allocators&... as)
+      constexpr static edge_storage_type process_edges(edges_initializer edges, const Allocators&... allocs)
         requires (!direct_init_v && is_embedded(flavour))
       {
-        edge_storage_type storage(as...);
+        edge_storage_type storage(allocs...);
         storage.reserve_partitions(edges.size());
 
         for(auto nodeEdgesIter{edges.begin()}; nodeEdgesIter != edges.end(); ++nodeEdgesIter)
@@ -1340,12 +1340,12 @@ namespace sequoia
 
       template<class Edges, alloc... Allocators>
       [[nodiscard]]
-      constexpr static edge_storage_type process_edges(const Edges& orderedEdges, const Allocators&... as)
+      constexpr static edge_storage_type process_edges(const Edges& orderedEdges, const Allocators&... allocs)
         requires (!direct_init_v && !is_embedded(flavour) && !is_directed(flavour))
       {
         using range_t = partition_iterator_range<Edges>;
 
-        edge_storage_type storage(as...);
+        edge_storage_type storage(allocs...);
         storage.reserve_partitions(orderedEdges.num_partitions());
 
         auto addToStorage{
@@ -1463,10 +1463,10 @@ namespace sequoia
 
       template<alloc... Allocators>
       [[nodiscard]]
-      constexpr static edge_storage_type copy_edges(const connectivity_base& in, const Allocators&... as)
+      constexpr static edge_storage_type copy_edges(const connectivity_base& in, const Allocators&... allocs)
         requires direct_copy_v
       {
-        return edge_storage_type{in.m_Edges, as...};
+        return edge_storage_type{in.m_Edges, allocs...};
       }
 
       [[nodiscard]]
@@ -1485,10 +1485,10 @@ namespace sequoia
 
       template<alloc... Allocators>
       [[nodiscard]]
-      static edge_storage_type copy_edges(const connectivity_base& in, const Allocators&... as)
+      static edge_storage_type copy_edges(const connectivity_base& in, const Allocators&... allocs)
         requires (!direct_copy_v && (sizeof...(Allocators) > 0))
       {        
-        edge_storage_type storage({std::allocator_traits<Allocators>::select_on_container_copy_construction(as)}...);
+        edge_storage_type storage({std::allocator_traits<Allocators>::select_on_container_copy_construction(allocs)}...);
 
         if constexpr(edge_type::flavour == edge_flavour::partial)
         {
