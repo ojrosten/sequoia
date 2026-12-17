@@ -304,7 +304,11 @@ namespace sequoia::testing
       [[nodiscard]]
       std::size_t file_count() const noexcept { return m_Graph.order(); }
 
-      /// \pre `i < g.order()`
+      /** \pre `i < g.order()`, which every call in this class meets.
+
+          A breach throws std::out_of_range, as a guard only: no caller may
+          rely on the throw.
+       */
       [[nodiscard]]
       static const file_info& node_of(const graph_type& g, node_index i)
       {
