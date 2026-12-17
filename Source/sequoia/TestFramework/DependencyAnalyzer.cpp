@@ -221,8 +221,8 @@ namespace sequoia::testing
        */
       struct translation_unit
       {
-        fs::path source;
-        fs::file_time_type newest_modification;
+        fs::path source{};
+        fs::file_time_type newest_modification{};
       };
 
       /** Every file the build read is checked once against the executable's
@@ -273,14 +273,14 @@ namespace sequoia::testing
 
       struct files_read_by_build
       {
-        graph_type project_graph;
-        fs::file_time_type toolchain_newest_modification;
+        graph_type project_graph{};
+        fs::file_time_type toolchain_newest_modification{};
       };
 
-      fs::path m_TestsRepo;
-      graph_type m_Graph;
-      fs::file_time_type m_ToolchainNewestModification;
-      std::vector<translation_unit> m_TestTranslationUnits;
+      fs::path m_TestsRepo{};
+      graph_type m_Graph{};
+      fs::file_time_type m_ToolchainNewestModification{};
+      std::vector<translation_unit> m_TestTranslationUnits{};
 
       dependency_graph(const build_tree& tree,
                        const project_paths& projPaths,
@@ -615,10 +615,10 @@ namespace sequoia::testing
         return !passedSince;
       }
     private:
-      fs::path m_MaterialsRepo;
-      fs::file_time_type m_StalenessThreshold;
-      std::vector<prune_record> m_Passes;
-      std::optional<fs::file_time_type> m_PassesStamp;
+      fs::path m_MaterialsRepo{};
+      fs::file_time_type m_StalenessThreshold{};
+      std::vector<prune_record> m_Passes{};
+      std::optional<fs::file_time_type> m_PassesStamp{};
 
       [[nodiscard]]
       std::optional<fs::file_time_type> time_of_recorded_pass(const fs::path& relPath) const
