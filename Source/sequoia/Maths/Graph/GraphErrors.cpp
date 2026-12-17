@@ -21,7 +21,7 @@ namespace sequoia::maths::graph_errors
     }
 
     [[nodiscard]]
-    std::string error_prefix(const edge_indices indices)
+    std::string location_prefix(const edge_indices indices)
     {
       return std::format("{}: ", to_string(indices));
     }
@@ -54,7 +54,7 @@ namespace sequoia::maths::graph_errors
                                               const std::size_t target)
   {
     return std::format("{}target index {} out of range - graph order is {}",
-                       error_prefix(edgeIndices),
+                       location_prefix(edgeIndices),
                        target,
                        order);
   }
@@ -66,7 +66,7 @@ namespace sequoia::maths::graph_errors
                                                      const std::size_t complementaryIndex)
   {
     return std::format("{}complementary index {} out of range - node {} has {} edge(s)",
-                       error_prefix(edgeIndices),
+                       location_prefix(edgeIndices),
                        complementaryIndex,
                        target,
                        numEdges);
@@ -98,7 +98,7 @@ namespace sequoia::maths::graph_errors
   [[nodiscard]]
   std::string absent_partner_message(const edge_indices edgeIndices, const std::size_t partnerNode)
   {
-    return std::format("{}its partner is absent from node {}'s edges", error_prefix(edgeIndices), partnerNode);
+    return std::format("{}its partner is absent from node {}'s edges", location_prefix(edgeIndices), partnerNode);
   }
 
   [[nodiscard]]
@@ -110,7 +110,7 @@ namespace sequoia::maths::graph_errors
   [[nodiscard]]
   std::string self_referential_indices_message(const edge_indices edgeIndices)
   {
-    return std::format("{}its partner is itself", error_prefix(edgeIndices));
+    return std::format("{}its partner is itself", location_prefix(edgeIndices));
   }
 
   [[nodiscard]]
@@ -119,7 +119,7 @@ namespace sequoia::maths::graph_errors
                                                      const std::size_t partnerComplementaryIndex)
   {
     return std::format("{}its partner, {}, has complementary index {}, not {}",
-                       error_prefix(edgeIndices),
+                       location_prefix(edgeIndices),
                        to_string(partner),
                        partnerComplementaryIndex,
                        edgeIndices.edge);
@@ -131,7 +131,7 @@ namespace sequoia::maths::graph_errors
                                         const std::size_t partnerTarget)
   {
     return std::format("{}its partner, {}, targets node {}, not {}",
-                       error_prefix(edgeIndices),
+                       location_prefix(edgeIndices),
                        to_string(partner),
                        partnerTarget,
                        edgeIndices.node);
@@ -140,7 +140,7 @@ namespace sequoia::maths::graph_errors
   [[nodiscard]]
   std::string mismatched_weights_message(const edge_indices edgeIndices, const edge_indices partner)
   {
-    return std::format("{}its partner, {}, has another weight", error_prefix(edgeIndices), to_string(partner));
+    return std::format("{}its partner, {}, has another weight", location_prefix(edgeIndices), to_string(partner));
   }
 
   [[nodiscard]]
