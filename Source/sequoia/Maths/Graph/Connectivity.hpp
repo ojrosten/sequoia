@@ -893,7 +893,7 @@ namespace sequoia
 
           // Every edge's partner satisfies pred, except where pred compares
           // weights by value and the edge's weight compares unequal to itself,
-          // as a NaN does: only then do the throws below find no partner.
+          // as a NaN does: only then do the throws below find no match.
           auto pred{
             [=](const edge_type& potentialPartner){
               if(potentialPartner.target_node() == source)
@@ -930,7 +930,7 @@ namespace sequoia
               if(found == cend_edges(partner))
               {
                 throw std::logic_error{
-                  graph_errors::absent_partner_message(
+                  graph_errors::unmatched_edge_message(
                     {source, static_cast<std::size_t>(std::ranges::distance(cbegin_edges(source), citer))},
                     partner
                   )
@@ -991,7 +991,7 @@ namespace sequoia
               if(found == cend_edges(source))
               {
                 throw std::logic_error{
-                  graph_errors::absent_partner_message(
+                  graph_errors::unmatched_edge_message(
                     {source, static_cast<std::size_t>(std::ranges::distance(cbegin_edges(source), citer))},
                     source
                   )
@@ -1577,10 +1577,13 @@ namespace sequoia
           else
           {
             // Every edge's partner is found above, unless the edge's weight
-            // compares unequal to itself, as a NaN does.
+            // compares unequal to itself, as a NaN does. The loop branch
+            // compares whole edges, but a loop's halves differ in no meta
+            // data: an undirected graph whose partners hold weights of their
+            // own has none (edge_storage_generator).
             const auto node{citer.partition_index()};
             const auto edgeIndex{static_cast<std::size_t>(std::ranges::distance(cbegin_edges(node), citer))};
-            throw std::logic_error{graph_errors::absent_partner_message({node, edgeIndex}, partner)};
+            throw std::logic_error{graph_errors::unmatched_edge_message({node, edgeIndex}, partner)};
           }
         }
       }

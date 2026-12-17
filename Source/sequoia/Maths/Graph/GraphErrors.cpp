@@ -87,9 +87,9 @@ namespace sequoia::maths::graph_errors
   }
 
   [[nodiscard]]
-  std::string absent_partner_message(const edge_indices edgeIndices, const std::size_t partnerNode)
+  std::string unmatched_edge_message(const edge_indices edgeIndices, const std::size_t partnerNode)
   {
-    return std::format("{}its partner is absent from node {}'s edges", location_prefix(edgeIndices), partnerNode);
+    return std::format("{}no edge of node {} matches it", location_prefix(edgeIndices), partnerNode);
   }
 
   [[nodiscard]]

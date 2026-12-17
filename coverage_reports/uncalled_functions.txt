@@ -3,7 +3,7 @@
 # tool: g++-15 15.2.0
 # tool: lcov: LCOV version 2.6-0
 Source/sequoia/Maths/Graph/GraphErrors.cpp
-    sequoia::maths::graph_errors::absent_partner_message(sequoia::maths::graph_errors::edge_indices, unsigned long)
+    sequoia::maths::graph_errors::unmatched_edge_message(sequoia::maths::graph_errors::edge_indices, unsigned long)
 Source/sequoia/TestFramework/FailureReporting.cpp
     sequoia::testing::report_termination()
 Source/sequoia/TestFramework/TestRunner.cpp

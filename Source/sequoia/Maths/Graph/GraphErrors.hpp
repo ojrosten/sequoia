@@ -62,7 +62,7 @@ namespace sequoia::maths::graph_errors
                                        std::size_t index);
 
   [[nodiscard]]
-  std::string absent_partner_message(edge_indices edgeIndices, std::size_t partnerNode);
+  std::string unmatched_edge_message(edge_indices edgeIndices, std::size_t partnerNode);
 
   [[nodiscard]]
   std::string odd_num_loops_message(std::size_t node, edge_weighting weighting);
