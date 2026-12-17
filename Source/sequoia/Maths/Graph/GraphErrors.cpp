@@ -8,6 +8,7 @@
 #include "sequoia/Maths/Graph/GraphErrors.hpp"
 
 #include <format>
+#include <string_view>
 
 namespace sequoia::maths::graph_errors
 {

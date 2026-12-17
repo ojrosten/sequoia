@@ -8,14 +8,15 @@
 #pragma once
 
 /** \file
-    \brief Builders of graph error messages, and the checks that throw
-           exceptions holding them
+    \brief Builders of graph error messages, and range checks of indices
+           and positions
 
+    A range check that refuses throws `std::out_of_range`, holding the
+    message that the check's builder makes.
  */
 
 #include <cstddef>
 #include <string>
-#include <string_view>
 #include <stdexcept>
 
 namespace sequoia::maths::graph_errors
@@ -62,6 +63,33 @@ namespace sequoia::maths::graph_errors
   std::string edge_index_range_message(std::size_t node,
                                        std::size_t numEdges,
                                        std::size_t index);
+
+  [[nodiscard]]
+  std::string absent_partner_message(edge_indices edgeIndices, std::size_t partnerNode);
+
+  [[nodiscard]]
+  std::string odd_num_loops_message(std::size_t nodeIndex);
+
+  [[nodiscard]]
+  std::string self_referential_indices_message(edge_indices edgeIndices);
+
+  [[nodiscard]]
+  std::string mismatched_complementary_index_message(edge_indices edgeIndices,
+                                                     edge_indices partner,
+                                                     std::size_t partnerComplementaryIndex);
+
+  [[nodiscard]]
+  std::string mismatched_target_message(edge_indices edgeIndices, edge_indices partner, std::size_t partnerTarget);
+
+  [[nodiscard]]
+  std::string mismatched_weights_message(edge_indices edgeIndices, edge_indices partner);
+
+  /** \pre `counts.to_target` is non-zero and differs from
+           `counts.from_target`
+   */
+  [[nodiscard]]
+  std::string absent_reciprocated_partial_edge_message(partial_edge_counts counts,
+                                                       edge_weighting weighting);
 
   [[nodiscard]]
   std::string inconsistent_initialization_message(std::size_t numNodeWeights,
@@ -129,29 +157,4 @@ namespace sequoia::maths::graph_errors
     check(i);
     check(j);
   }
-
-  [[nodiscard]]
-  std::string absent_partner_message(edge_indices edgeIndices, std::size_t partnerNode);
-
-  [[nodiscard]]
-  std::string odd_num_loops_message(std::size_t nodeIndex);
-
-  [[nodiscard]]
-  std::string self_referential_indices_message(edge_indices edgeIndices);
-
-  [[nodiscard]]
-  std::string mismatched_complementary_index_message(edge_indices edgeIndices,
-                                                     edge_indices partner,
-                                                     std::size_t partnerComplementaryIndex);
-
-  [[nodiscard]]
-  std::string mismatched_target_message(edge_indices edgeIndices, edge_indices partner, std::size_t partnerTarget);
-
-  [[nodiscard]]
-  std::string mismatched_weights_message(edge_indices edgeIndices, edge_indices partner);
-
-  /** \pre `counts.to_target` is non-zero and differs from `counts.from_target` */
-  [[nodiscard]]
-  std::string absent_reciprocated_partial_edge_message(partial_edge_counts counts,
-                                                       edge_weighting weighting);
 }
