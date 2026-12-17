@@ -13,8 +13,11 @@
 
     These classes are designed to be inherited from publicly, in order that
     graphs may aggregate the interface of the node storage. For empty node
-    weights, the node storage specialization is itself empty, meaning that
-    empty base class optimization will ensure that no space is wasted.
+    weights, the node storage specialization is itself empty, so that the
+    empty base optimization can give it no space in a graph. MSVC does so
+    for an empty base that follows another base only where the deriving
+    class is declared with SEQUOIA_MSVC_EMPTY_BASE_HACK, as graph_primitive
+    is.
 
  */
 
