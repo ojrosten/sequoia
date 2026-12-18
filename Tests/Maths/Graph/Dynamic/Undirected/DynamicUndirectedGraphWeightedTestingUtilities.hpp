@@ -127,11 +127,19 @@ namespace sequoia::testing
       // Two nodes
       t.check_exception_thrown<std::logic_error>("Mismatched weights", [](){ return graph_type{{edge_init_type{1, 1.0}}, {edge_init_type{0, 2.0}}}; });
 
+      // A count of node weights other than the count of lists of edges
       t.check_exception_thrown<std::logic_error>("Mismatched edge/node initialization", [](){ return graph_type{{}, nodes{1.0}}; });
       t.check_exception_thrown<std::logic_error>("Mismatched edge/node initialization", [](){ return graph_type{{{}}, nodes{1.0, 2.0}}; });
       t.check_exception_thrown<std::logic_error>("Mismatched edge/node initialization", [](){ return graph_type{{{edge_init_type{0, 1.0}, edge_init_type{0, 1.0}}}, nodes{1.0, 2.0}}; });
       t.check_exception_thrown<std::logic_error>("Mismatched edge/node initialization", [](){ return graph_type{{{}, {}}, nodes{1.0}}; });
       t.check_exception_thrown<std::logic_error>("Mismatched edge/node initialization", [](){ return graph_type{{{edge_init_type{1}}, {edge_init_type{0}}}, nodes{1.0}}; });
+
+      // A count of node weights other than the count of lists of edges, and
+      // a target index out of range: the count is checked first.
+      t.check_exception_thrown<std::logic_error>(
+        "Mismatched edge/node initialization, with a target index out of range",
+        [](){ return graph_type{{{edge_init_type{1}}}, nodes{1.0, 2.0}}; }
+      );
     }
 
     [[nodiscard]]
@@ -882,7 +890,13 @@ namespace sequoia::testing
           g.set_edge_weight(g.cbegin_edges(0) + 2 , 0.0);
 
           for(auto i : std::views::iota(0uz, 2uz))
-            g.sort_edges(g.cbegin_edges(i), g.cend_edges(i), [](const auto& lhs, const auto& rhs) { return lhs.weight() < rhs.weight(); });
+          {
+            g.sort_edges(
+              g.cbegin_edges(i),
+              g.cend_edges(i),
+              [](const auto& lhs, const auto& rhs) { return lhs.weight() < rhs.weight(); }
+            );
+          }
 
           return g;
         }
@@ -891,14 +905,20 @@ namespace sequoia::testing
       trg.join(
         weighted_graph_description::node_1_1w_1x_node_0_0w_0x,
         weighted_graph_description::node_1_1w_1x_node_0_0w_0x,
-        t.report("Mutate mutliple edge weights and sort"),
+        t.report("Mutate multiple edge weights and sort"),
         [](graph_type g) -> graph_type {
           g.mutate_edge_weight(g.cbegin_edges(0),     [](double& x){ x += 1.0; });
           g.mutate_edge_weight(g.cbegin_edges(0) + 1, [](double& x){ x += 1.0; });
           g.mutate_edge_weight(g.cbegin_edges(0) + 2, [](double& x){ x -= 2.0; });
 
           for(auto i : std::views::iota(0uz, 2uz))
-            g.sort_edges(g.cbegin_edges(i), g.cend_edges(i), [](const auto& lhs, const auto& rhs) { return lhs.weight() < rhs.weight(); });
+          {
+            g.sort_edges(
+              g.cbegin_edges(i),
+              g.cend_edges(i),
+              [](const auto& lhs, const auto& rhs) { return lhs.weight() < rhs.weight(); }
+            );
+          }
 
           return g;
         }

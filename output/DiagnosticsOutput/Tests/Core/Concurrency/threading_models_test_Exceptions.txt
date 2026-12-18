@@ -1,5 +1,95 @@
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 338
-pool_2M
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 556
+A push to a finished queue throws
+
+Expected Exception Type:
+[sequoia::concurrency::refused_push]
+A task cannot be pushed to a finished task_queue
+
+=======================================
+
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 561
+A try-push to a finished queue throws once it takes the mutex
+
+Expected Exception Type:
+[sequoia::concurrency::refused_push]
+A task cannot be pushed to a finished task_queue
+
+=======================================
+
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 630
+A thread pool with a queue for each thread refuses zero threads
+
+Expected Exception Type:
+[std::invalid_argument]
+A thread pool requires at least one thread
+
+=======================================
+
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 633
+A thread pool with a shared queue refuses zero threads
+
+Expected Exception Type:
+[std::invalid_argument]
+A thread pool requires at least one thread
+
+=======================================
+
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 865
+A push after join to a pool with a queue for each thread throws
+
+Expected Exception Type:
+[sequoia::concurrency::refused_push]
+A task cannot be pushed to a finished task_queue
+
+=======================================
+
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 869
+A push of a function and its arguments after join to a pool with a queue for each thread throws
+
+Expected Exception Type:
+[sequoia::concurrency::refused_push]
+A task cannot be pushed to a finished task_queue
+
+=======================================
+
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 953
+A task's call of join on its own pool with a queue for each thread throws
+
+Expected Exception Type:
+[std::logic_error]
+A task of a thread pool cannot join the pool
+
+=======================================
+
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 865
+A push after join to a pool with a shared queue throws
+
+Expected Exception Type:
+[sequoia::concurrency::refused_push]
+A task cannot be pushed to a finished task_queue
+
+=======================================
+
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 869
+A push of a function and its arguments after join to a pool with a shared queue throws
+
+Expected Exception Type:
+[sequoia::concurrency::refused_push]
+A task cannot be pushed to a finished task_queue
+
+=======================================
+
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 953
+A task's call of join on its own pool with a shared queue throws
+
+Expected Exception Type:
+[std::logic_error]
+A task of a thread pool cannot join the pool
+
+=======================================
+
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 1115
+The future of a task with no result rethrows the task's exception, where a 2-thread pool with a queue for each thread runs the task
 
 Expected Exception Type:
 [std::runtime_error]
@@ -7,8 +97,8 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 338
-pool_2
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 1115
+The future of a task with no result rethrows the task's exception, where a 2-thread pool with a shared queue runs the task
 
 Expected Exception Type:
 [std::runtime_error]
@@ -16,8 +106,8 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 338
-async
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 1115
+The future of a task with no result rethrows the task's exception, where the asynchronous model runs the task
 
 Expected Exception Type:
 [std::runtime_error]
@@ -25,8 +115,8 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 338
-pool_2M
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 1115
+The future of a task with a result rethrows the task's exception, where a 2-thread pool with a queue for each thread runs the task
 
 Expected Exception Type:
 [std::runtime_error]
@@ -34,8 +124,8 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 338
-pool_2
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 1115
+The future of a task with a result rethrows the task's exception, where a 2-thread pool with a shared queue runs the task
 
 Expected Exception Type:
 [std::runtime_error]
@@ -43,8 +133,8 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 338
-async
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 1115
+The future of a task with a result rethrows the task's exception, where the asynchronous model runs the task
 
 Expected Exception Type:
 [std::runtime_error]
@@ -52,7 +142,7 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 362
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 1154
 
 Expected Exception Type:
 [std::runtime_error]
@@ -60,7 +150,7 @@ Error!
 
 =======================================
 
-Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 363
+Tests/Core/Concurrency/ConcurrencyModelsTest.cpp, Line 1158
 
 Expected Exception Type:
 [std::runtime_error]

@@ -114,24 +114,23 @@ namespace sequoia::testing
       which it cannot remove.
 
       `join` returns once the thread has finished with every discarded root
-      enqueued before the call. The destructor joins likewise if `join` has not
-      been called. The thread never removes a discarded root enqueued after
-      `join`: its future becomes ready only when the remover is destroyed, and
-      then holds a `std::future_error`.
+      enqueued before the call. The destructor joins likewise.
    */
   class discarded_materials_remover
   {
   public:
     using future_type = std::future<std::optional<removal_failure>>;
 
+    /** \throws concurrency::refused_push if `join` has returned */
     [[nodiscard]]
     future_type enqueue_removal(std::filesystem::path discardedRoot);
 
     void join();
   private:
-    // A single pipeline, since only its `push` is safe to call from several
-    // threads at once
-    concurrency::thread_pool<std::optional<removal_failure>, false> m_Pool{1};
+    // The pool's one thread takes its tasks from a shared queue. With a queue
+    // for each thread, a push that found the thread holding its queue's lock
+    // would retry the lock many times before waiting for it.
+    concurrency::thread_pool<std::optional<removal_failure>, concurrency::task_queue_arrangement::shared> m_Pool{1};
   };
 
   /** \brief Replaces a test's temporary materials root with a fresh copy of
@@ -155,19 +154,27 @@ namespace sequoia::testing
       -# Otherwise, a ready future holding the leftover's failure, if any.
 
       \throws std::logic_error if `materials` names no test
+      \throws concurrency::refused_push if the temporary root was moved and
+               `remover` has joined, leaving the fresh temporary root
+               prepared and the moved root at
+               `materials.discarded_materials_root()`
       \throws std::filesystem::filesystem_error if the temporary root cannot be
                removed in place; if the leftover could not be removed either,
                a `std::runtime_error` naming both
-      \throws std::runtime_error if the original root holds anything but `WorkingCopy`, `Prediction`
-               and `Auxiliary`, besides a `.keep` or `.DS_Store`, naming what else it holds
-      \throws std::runtime_error if the test declares a materials discriminator, and one of these holds:
+      \throws std::runtime_error if the original root holds anything but
+               `WorkingCopy`, `Prediction` and `Auxiliary`, besides a `.keep`
+               or `.DS_Store`, naming what else it holds
+      \throws std::runtime_error if the test declares a materials
+               discriminator, and one of these holds:
                -# The discriminator is not one portable directory name;
-               -# The discriminator names a kind of material, ignoring case;
-               -# The discriminator differs only in case from the name of an entry in the test's own
-                  directory;
-               -# The test's own directory holds a directory named for a kind of material, ignoring case;
-               -# The test's own directory holds an entry which is not a directory, other than a `.keep`
-                  or a `.DS_Store`.
+               -# The discriminator names a kind of material, ignoring
+                  case;
+               -# The discriminator differs only in case from the name of
+                  an entry in the test's own directory;
+               -# The test's own directory holds a directory named for a
+                  kind of material, ignoring case;
+               -# The test's own directory holds an entry which is not a
+                  directory, other than a `.keep` or a `.DS_Store`.
    */
   [[nodiscard]]
   discarded_materials_remover::future_type prepare_materials(const individual_materials_paths& materials,
@@ -291,7 +298,7 @@ namespace sequoia::testing
       [[nodiscard]]
       std::string_view name() const noexcept final
       {
-        return st_Name;
+        return name_of_test;
       }
 
       [[nodiscard]]
@@ -350,7 +357,7 @@ namespace sequoia::testing
         m_Test.reset_results();
       }
     private:
-      static constexpr std::string_view st_Name{test_name<Test>()};
+      static constexpr std::string_view name_of_test{test_name<Test>()};
 
       Test m_Test;
     };
@@ -766,7 +773,9 @@ namespace sequoia::testing
       using items_map_type  = std::vector<std::pair<normal_path, bool>>;
       using suites_map_type = std::vector<std::pair<std::string, bool>>;
 
-      explicit test_filter(path_equivalence equivalent) : m_Equivalent{equivalent} {}
+      explicit test_filter(path_equivalence equivalent)
+        : m_Equivalent{equivalent}
+      {}
 
       void add_selected_suite(std::string name) { add(m_SelectedSuites, std::move(name)); }
 

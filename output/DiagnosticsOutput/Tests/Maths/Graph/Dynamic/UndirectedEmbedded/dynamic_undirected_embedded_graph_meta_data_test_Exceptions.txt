@@ -1,108 +1,126 @@
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 94
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 95
 Target index of edge out of range
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::process_complementary_edges [node: 0, edge: 0]: target index 1 out of range - max index is 1
+edge 0 of node 0: target index 1 out of range - graph order is 1
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 99
+Complementary index of edge out of range
+
+Expected Exception Type:
+[std::out_of_range]
+edge 0 of node 0: complementary index 1 out of range - the edge's target, node 0, has 1 edge(s)
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 103
+Self-referential complementary index
+
+Expected Exception Type:
+[std::logic_error]
+edge 0 of node 0: it names itself
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 107
+Mismatched complementary indices
+
+Expected Exception Type:
+[std::logic_error]
+edge 0 of node 0: the edge it names, edge 1 of node 0, has complementary index 1, not 0
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 111
+Mismatched complementary indices
+
+Expected Exception Type:
+[std::logic_error]
+edge 0 of node 0: the edge it names, edge 1 of node 0, has complementary index 2, not 0
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 117
+Mismatched complementary indices
+
+Expected Exception Type:
+[std::logic_error]
+edge 0 of node 0: the edge it names, edge 0 of node 1, has complementary index 1, not 0
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 124
+Mismatched target indices
+
+Expected Exception Type:
+[std::logic_error]
+edge 0 of node 2: the edge it names, edge 0 of node 0, targets node 1, not 2
 
 =======================================
 
 Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 95
-Complimentary index of edge out of range
-
-Expected Exception Type:
-[std::out_of_range]
-connectivity::process_complementary_edges [node: 0, edge: 0]: complementary index 1 out of range - max index is 1
-
-=======================================
-
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 96
-Self-referential complimentary index
-
-Expected Exception Type:
-[std::logic_error]
-connectivity::process_complementary_edges [node: 0, edge: 0]: Indices [target: 0, comp: 0] are self-referential
-
-=======================================
-
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 97
-Mismatched complimentary indices
-
-Expected Exception Type:
-[std::logic_error]
-connectivity::process_complementary_edges [node: 0, edge: 0]: Reciprocated complementary index 1 does not match 0
-
-=======================================
-
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 98
-Mismatched complimentary indices
-
-Expected Exception Type:
-[std::logic_error]
-connectivity::process_complementary_edges [node: 0, edge: 0]: Reciprocated complementary index 2 does not match 0
-
-=======================================
-
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 101
-Mismatched complimentary indices
-
-Expected Exception Type:
-[std::logic_error]
-connectivity::process_complementary_edges [node: 0, edge: 0]: Reciprocated complementary index 1 does not match 0
-
-=======================================
-
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 94
 Target index of edge out of range
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::process_complementary_edges [node: 0, edge: 0]: target index 1 out of range - max index is 1
+edge 0 of node 0: target index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 95
-Complimentary index of edge out of range
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 99
+Complementary index of edge out of range
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::process_complementary_edges [node: 0, edge: 0]: complementary index 1 out of range - max index is 1
+edge 0 of node 0: complementary index 1 out of range - the edge's target, node 0, has 1 edge(s)
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 96
-Self-referential complimentary index
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 103
+Self-referential complementary index
 
 Expected Exception Type:
 [std::logic_error]
-connectivity::process_complementary_edges [node: 0, edge: 0]: Indices [target: 0, comp: 0] are self-referential
+edge 0 of node 0: it names itself
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 97
-Mismatched complimentary indices
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 107
+Mismatched complementary indices
 
 Expected Exception Type:
 [std::logic_error]
-connectivity::process_complementary_edges [node: 0, edge: 0]: Reciprocated complementary index 1 does not match 0
+edge 0 of node 0: the edge it names, edge 1 of node 0, has complementary index 1, not 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 98
-Mismatched complimentary indices
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 111
+Mismatched complementary indices
 
 Expected Exception Type:
 [std::logic_error]
-connectivity::process_complementary_edges [node: 0, edge: 0]: Reciprocated complementary index 2 does not match 0
+edge 0 of node 0: the edge it names, edge 1 of node 0, has complementary index 2, not 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 101
-Mismatched complimentary indices
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 117
+Mismatched complementary indices
 
 Expected Exception Type:
 [std::logic_error]
-connectivity::process_complementary_edges [node: 0, edge: 0]: Reciprocated complementary index 1 does not match 0
+edge 0 of node 0: the edge it names, edge 0 of node 1, has complementary index 1, not 0
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/UndirectedEmbedded/DynamicUndirectedEmbeddedGraphMetaDataTestingUtilities.hpp, Line 124
+Mismatched target indices
+
+Expected Exception Type:
+[std::logic_error]
+edge 0 of node 2: the edge it names, edge 0 of node 0, targets node 1, not 2
 
 =======================================
 

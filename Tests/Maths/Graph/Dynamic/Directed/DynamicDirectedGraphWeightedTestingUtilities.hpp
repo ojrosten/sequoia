@@ -748,7 +748,7 @@ namespace sequoia::testing
       trg.join(
         weighted_graph_description::node_1_1w_1x_node,
         weighted_graph_description::node_1w_1x_1_node,
-        t.report("Mutate mutliple edge weights"),
+        t.report("Mutate multiple edge weights"),
         [](graph_type g) -> graph_type {
           g.mutate_edge_weight(g.cbegin_edges(0),     [](double& x){ x += 1.0; });
           g.mutate_edge_weight(g.cbegin_edges(0) + 1, [](double& x){ x += 1.0; });

@@ -8,10 +8,14 @@
 #pragma once
 
 /** \file
-    \brief Error messages for graphs
+    \brief Builders of graph error messages, and range checks of indices
+           and positions
 
+    A range check that refuses throws `std::out_of_range`, holding the
+    message that the check's builder makes.
  */
 
+#include <cstddef>
 #include <string>
 #include <stdexcept>
 
@@ -31,96 +35,135 @@ namespace sequoia::maths::graph_errors
   enum class edge_weighting { unweighted, weighted };
 
   [[nodiscard]]
-  std::string node_index_range_message(std::string_view method, std::size_t order, std::size_t node);
+  std::string node_index_range_message(std::size_t order, std::size_t node);
 
   [[nodiscard]]
-  std::string node_index_range_message(std::string_view method, std::size_t order, std::size_t node1, std::size_t node2);
+  std::string node_insertion_position_message(std::size_t order, std::size_t pos);
 
   [[nodiscard]]
-  std::string node_insertion_index_message(std::string_view method, std::size_t order, std::size_t pos);
+  std::string node_range_end_message(std::size_t order, std::size_t last);
 
   [[nodiscard]]
-  std::string edge_index_range_message(std::string_view method, edge_indices edgeIndices, std::string_view indexName, std::size_t size, std::size_t index);
+  std::string reversed_node_range_message(std::size_t first, std::size_t last);
 
   [[nodiscard]]
-  std::string edge_insertion_index_message(std::string_view method, std::size_t node,  std::size_t sizeAfterFirstInsertion, std::size_t index);
+  std::string edge_target_index_range_message(edge_indices edgeIndices, std::size_t order, std::size_t target);
 
   [[nodiscard]]
-  std::string edge_swap_indices_message(std::size_t node, std::size_t index, std::size_t numEdges);
+  std::string edge_complementary_index_range_message(edge_indices edgeIndices,
+                                                     std::size_t target,
+                                                     std::size_t numEdges,
+                                                     std::size_t complementaryIndex);
 
   [[nodiscard]]
-  std::string reciprocated_error_message(const edge_indices edgeIndices, const std::string_view indexName, const std::size_t reciprocatedIndex, const std::size_t index);
+  std::string loop_insertion_position_message(std::size_t node, std::size_t sizeAfterFirstInsertion, std::size_t pos);
 
   [[nodiscard]]
-  std::string inconsistent_initialization_message(std::size_t numNodes, std::size_t edgeParitions);
+  std::string edge_index_range_message(std::size_t node, std::size_t numEdges, std::size_t index);
 
-  constexpr void check_node_index_range(std::string_view method, const std::size_t order, const std::size_t node)
+  [[nodiscard]]
+  std::string unmatched_edge_message(edge_indices edgeIndices, std::size_t target);
+
+  [[nodiscard]]
+  std::string odd_num_loops_message(std::size_t node, edge_weighting weighting);
+
+  [[nodiscard]]
+  std::string self_referential_indices_message(edge_indices edgeIndices);
+
+  [[nodiscard]]
+  std::string mismatched_complementary_index_message(edge_indices edgeIndices,
+                                                     edge_indices partnerIndices,
+                                                     std::size_t partnerComplementaryIndex);
+
+  [[nodiscard]]
+  std::string mismatched_target_message(edge_indices edgeIndices,
+                                        edge_indices partnerIndices,
+                                        std::size_t partnerTarget);
+
+  [[nodiscard]]
+  std::string mismatched_weights_message(edge_indices edgeIndices, edge_indices partnerIndices);
+
+  /** \pre `counts.to_target` is non-zero and differs from
+           `counts.from_target`
+   */
+  [[nodiscard]]
+  std::string absent_reciprocated_partial_edge_message(partial_edge_counts counts, edge_weighting weighting);
+
+  [[nodiscard]]
+  std::string inconsistent_initialization_message(std::size_t numNodeWeights, std::size_t numEdgeLists);
+
+  constexpr void check_node_index_range(const std::size_t order, const std::size_t node)
   {
     if(node >= order)
-      throw std::out_of_range{node_index_range_message(method, order, node)};
+      throw std::out_of_range{node_index_range_message(order, node)};
   }
 
-  constexpr void check_node_index_range(std::string_view method, const std::size_t order, const std::size_t node1, const std::size_t node2)
+  constexpr void check_node_index_range(const std::size_t order, const std::size_t node1, const std::size_t node2)
   {
-    if((node1 >= order) || (node2 >= order))
-      throw std::out_of_range{node_index_range_message(method, order, node1, node2)};
+    check_node_index_range(order, node1);
+    check_node_index_range(order, node2);
   }
 
-  constexpr void check_node_insertion_index(std::string_view method, const std::size_t order, const std::size_t pos)
+  constexpr void check_node_insertion_position(const std::size_t order, const std::size_t pos)
   {
     if(pos > order)
-      throw std::out_of_range{node_insertion_index_message(method, order, pos)};
+      throw std::out_of_range{node_insertion_position_message(order, pos)};
   }
 
-  constexpr void check_edge_index_range(std::string_view method, const edge_indices edgeIndices, std::string_view indexName, const std::size_t size, const std::size_t index)
+  constexpr void check_node_range_end(const std::size_t order, const std::size_t last)
   {
-    if(index >= size)
-      throw std::out_of_range{edge_index_range_message(method, edgeIndices, indexName, size, index)};
+    if(last > order)
+      throw std::out_of_range{node_range_end_message(order, last)};
   }
 
-  constexpr void check_edge_insertion_index(std::string_view method, const std::size_t node, const std::size_t sizeAfterFirstInsertion, const std::size_t index)
+  constexpr void check_node_range_not_reversed(const std::size_t first, const std::size_t last)
   {
-    if(index > sizeAfterFirstInsertion)
-      throw std::out_of_range{edge_insertion_index_message(method, node, sizeAfterFirstInsertion, index)};
+    if(first > last)
+      throw std::out_of_range{reversed_node_range_message(first, last)};
   }
 
-  constexpr void check_edge_swap_indices(std::size_t node, std::size_t i, std::size_t j, std::size_t numEdges)
+  constexpr void check_edge_target_index_range(const edge_indices edgeIndices,
+                                               const std::size_t order,
+                                               const std::size_t target)
+  {
+    if(target >= order)
+      throw std::out_of_range{edge_target_index_range_message(edgeIndices, order, target)};
+  }
+
+  constexpr void check_edge_complementary_index_range(const edge_indices edgeIndices,
+                                                      const std::size_t target,
+                                                      const std::size_t numEdges,
+                                                      const std::size_t complementaryIndex)
+  {
+    if(complementaryIndex >= numEdges)
+    {
+      throw std::out_of_range{
+        edge_complementary_index_range_message(edgeIndices, target, numEdges, complementaryIndex)
+      };
+    }
+  }
+
+  constexpr void check_loop_insertion_position(const std::size_t node,
+                                              const std::size_t sizeAfterFirstInsertion,
+                                              const std::size_t pos)
+  {
+    if(pos > sizeAfterFirstInsertion)
+      throw std::out_of_range{loop_insertion_position_message(node, sizeAfterFirstInsertion, pos)};
+  }
+
+  constexpr void check_edge_index_range(const std::size_t node,
+                                        const std::size_t numEdges,
+                                        const std::size_t i,
+                                        const std::size_t j)
   {
     auto check{
-      [node, numEdges](std::size_t index){
+      [node, numEdges](const std::size_t index){
         if(index >= numEdges)
-          throw std::out_of_range{edge_swap_indices_message(node, index, numEdges)};
+          throw std::out_of_range{edge_index_range_message(node, numEdges, index)};
       }
     };
 
     check(i);
     check(j);
   }
-
-  constexpr void check_reciprocated_index(const edge_indices edgeIndices, std::string_view indexName, const std::size_t reciprocatedIndex, const std::size_t index)
-  {
-    if(reciprocatedIndex != index)
-      throw std::logic_error{reciprocated_error_message(edgeIndices, indexName, reciprocatedIndex, index)};
-  }
-
-  [[nodiscard]]
-  std::string erase_edge_error(std::size_t partner, edge_indices indices);
-
-  [[nodiscard]]
-  std::string odd_num_loops_error(std::string_view method, std::size_t nodeIndex);
-
-  [[nodiscard]]
-  std::string self_referential_error(edge_indices edgeIndices, std::size_t target, std::size_t compIndex);
-
-  [[nodiscard]]
-  std::string mismatched_weights_message(std::string_view method, edge_indices edgeIndices);
-
-  /** \pre `counts.to_target` is non-zero and differs from `counts.from_target` */
-  [[nodiscard]]
-  std::string absent_reciprocated_partial_edge_message(std::string_view method,
-                                                       partial_edge_counts counts,
-                                                       edge_weighting weighting);
-
-  [[nodiscard]]
-  std::string absent_partner_weight_message(std::string_view method, edge_indices edgeIndices);
 }
