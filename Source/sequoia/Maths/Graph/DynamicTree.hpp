@@ -173,18 +173,20 @@ namespace sequoia::maths
     tree_base(tree_base&&) noexcept = default;
     tree_base& operator=(tree_base&&) noexcept = default;
   private:
-    /** \brief Returns, for each node, whether it is `node` or a descendant of
-               it, in the tree rooted at `searchStart`.
+    /** \brief Returns, for each node, whether the node is `node` or one of
+               its descendants.
      */
+    template<tree_link_direction Dir>
+      requires (Dir != tree_link_direction::backward)
     [[nodiscard]]
-    std::vector<bool> subtree_membership_by_search(const size_type node, const size_type searchStart) const
+    std::vector<bool> subtree_membership(const size_type node, tree_link_direction_constant<Dir>) const
     {
       std::vector<bool> isInSubtree(this->order(), false);
       bool withinSubtree{};
 
       traverse(depth_first,
                *this,
-               ignore_disconnected_t{searchStart},
+               ignore_disconnected_t{},
                [node, &isInSubtree, &withinSubtree](const auto n) {
                  if(n == node)
                    withinSubtree = true;
@@ -197,18 +199,6 @@ namespace sequoia::maths
                });
 
       return isInSubtree;
-    }
-
-    [[nodiscard]]
-    std::vector<bool> subtree_membership(const size_type node, forward_tree_type) const
-    {
-      return subtree_membership_by_search(node, node);
-    }
-
-    [[nodiscard]]
-    std::vector<bool> subtree_membership(const size_type node, symmetric_tree_type) const
-    {
-      return subtree_membership_by_search(node, size_type{});
     }
 
     [[nodiscard]]
