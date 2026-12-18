@@ -30,10 +30,10 @@ namespace sequoia::testing
   /** \brief The number of nodes in each graph whose sort is checked for
              stability.
 
-      std::ranges::sort need not be stable. It first reorders equivalent
-      weights at n = 17 under libstdc++ and at n = 25 under libc++, where it
-      sorts the weights `0` to `n - 1`, in ascending order, by their
-      remainders on division by `stability_check_equivalence_class_count`.
+      std::ranges::sort need not be stable. Under libstdc++ of GCC 16 and
+      libc++ of LLVM 23, it reorders weights with equal remainders on
+      division by `stability_check_equivalence_class_count` when it sorts
+      this many weights, starting in ascending order, by those remainders.
    */
   inline constexpr std::size_t stability_check_node_count{64};
 
@@ -84,7 +84,9 @@ namespace sequoia::testing
     return weights;
   }
 
-  /** \brief Returns a graph without edges whose nodes have `weights`. */
+  /** \brief Returns a graph with no edges, in which node `i` has weight
+             `weights[i]`.
+   */
   template<maths::dynamic_network G>
     requires std::same_as<typename G::node_weight_type, std::size_t>
   [[nodiscard]]
@@ -99,7 +101,9 @@ namespace sequoia::testing
     return g;
   }
 
-  /** \brief Returns a graph without edges whose nodes have `weights`. */
+  /** \brief Returns a graph with no edges, in which node `i` has weight
+             `weights[i]`.
+   */
   template<maths::static_network G>
     requires    std::same_as<typename G::node_weight_type, std::size_t>
              && (G::size() == 0)
@@ -117,6 +121,10 @@ namespace sequoia::testing
              by `stability_check_equivalence_class_count` keeps each class's
              nodes in their order, and that sorting them by weight restores
              them.
+
+      It checks the sort by remainders twice: over every node, and over the
+      nodes from 1 on. Node 0 has weight 0, so it is first after either
+      sort.
    */
   template<maths::network G>
   void check_sort_nodes_is_stable(regular_test& test)
@@ -131,17 +139,32 @@ namespace sequoia::testing
       }
     };
 
+    auto byRemainder{
+      [weightOf](const G& g) {
+        return [&g, weightOf](std::size_t i, std::size_t j) {
+          return   (weightOf(g, i) % stability_check_equivalence_class_count)
+                 < (weightOf(g, j) % stability_check_equivalence_class_count);
+        };
+      }
+    };
+
     transition_graph trg{
       {
         {  // begin 'graph_description::ascending_weights'
           {
             graph_description::remainder_sorted_weights,
             test.report("Sorting the nodes keeps the relative order of nodes the comparator treats as equivalent"),
-            [weightOf](G g) -> G {
-              g.sort_nodes([&g, weightOf](std::size_t i, std::size_t j) {
-                return   (weightOf(g, i) % stability_check_equivalence_class_count)
-                       < (weightOf(g, j) % stability_check_equivalence_class_count);
-              });
+            [byRemainder](G g) -> G {
+              g.sort_nodes(byRemainder(g));
+              return g;
+            }
+          },
+          {
+            graph_description::remainder_sorted_weights,
+            test.report("Sorting the nodes from 1 on keeps the order of nodes the comparator treats as equivalent"),
+            [byRemainder](G g) -> G {
+              using index_type = G::edge_index_type;
+              g.sort_nodes(index_type{1}, numeric::unchecked_conversion_to<index_type>(g.order()), byRemainder(g));
               return g;
             }
           }
