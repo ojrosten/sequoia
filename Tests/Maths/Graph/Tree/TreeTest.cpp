@@ -166,7 +166,7 @@ namespace sequoia::testing
   void tree_test::run_tests()
   {
     test_constraints();
-    test_weighted_trees();
+    test_node_weighted_trees();
     test_unweighted_trees();
     test_forest_ranges();
     test_adaptors_at_absent_nodes();
@@ -202,16 +202,16 @@ namespace sequoia::testing
     STATIC_CHECK(!forest_beneath_callable_v<undirected_tree<tree_link_direction::symmetric, null_weight, int>>);
   }
 
-  void tree_test::test_weighted_trees()
+  void tree_test::test_node_weighted_trees()
   {
-    test_weighted_trees_of<directed_tree<tree_link_direction::forward,     null_weight, int>>();
-    test_weighted_trees_of<directed_tree<tree_link_direction::backward,    null_weight, int>>();
-    test_weighted_trees_of<directed_tree<tree_link_direction::symmetric,   null_weight, int>>();
-    test_weighted_trees_of<undirected_tree<tree_link_direction::symmetric, null_weight, int>>();
+    test_node_weighted_trees_of<directed_tree<tree_link_direction::forward,     null_weight, int>>();
+    test_node_weighted_trees_of<directed_tree<tree_link_direction::backward,    null_weight, int>>();
+    test_node_weighted_trees_of<directed_tree<tree_link_direction::symmetric,   null_weight, int>>();
+    test_node_weighted_trees_of<undirected_tree<tree_link_direction::symmetric, null_weight, int>>();
   }
 
   template<maths::dynamic_tree Tree>
-  void tree_test::test_weighted_trees_of()
+  void tree_test::test_node_weighted_trees_of()
   {
     test_tree<Tree>();
     test_root_fixed_at_zero<Tree>();
