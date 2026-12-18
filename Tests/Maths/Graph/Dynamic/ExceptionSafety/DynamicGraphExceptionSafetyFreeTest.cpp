@@ -6,6 +6,7 @@
 ////////////////////////////////////////////////////////////////////
 
 #include "DynamicGraphExceptionSafetyFreeTest.hpp"
+#include "Maths/Graph/GraphRefusalTestingUtilities.hpp"
 #include "Maths/Graph/GraphTestingUtilities.hpp"
 #include "Maths/Graph/Dynamic/DynamicGraphTestingUtilities.hpp"
 
@@ -405,22 +406,9 @@ namespace sequoia::testing
       [](graph_t& g) { g.insert_node(2, 3); }
     );
 
-    trg.join(
-      two_nodes,
-      two_nodes,
-      "Insert node beyond the end",
-      [this, context](graph_t g) -> graph_t {
-        check_exception_thrown<std::out_of_range>(
-          append_lines(
-            context,
-            std::format("Transition from node {} to {}", std::to_underlying(two_nodes), std::to_underlying(two_nodes)),
-            "Insert node beyond the end"
-          ),
-          [&g]() { g.insert_node(3, 3); }
-        );
-
-        return g;
-      }
+    add_refusal<graph_t, std::out_of_range>(
+      *this, trg, context, two_nodes, "Insert node beyond the end",
+      [](graph_t& g) { g.insert_node(3, 3); }
     );
 
     add_fallible_transition<graph_t>(

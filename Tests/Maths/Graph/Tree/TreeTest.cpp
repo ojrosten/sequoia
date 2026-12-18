@@ -7,11 +7,12 @@
 
 #include "TreeTest.hpp"
 
+#include "Maths/Graph/GraphRefusalTestingUtilities.hpp"
+
 #include "sequoia/Maths/Graph/DynamicTree.hpp"
 #include "sequoia/TestFramework/StateTransitionUtilities.hpp"
 
 #include <algorithm>
-#include <format>
 #include <iterator>
 #include <ranges>
 #include <stdexcept>
@@ -89,34 +90,6 @@ namespace sequoia::testing
       auto weights{std::views::iota(1, nodes_in_star) | std::views::stride(2) | std::ranges::to<std::vector>()};
       std::ranges::copy(std::views::iota(2, nodes_in_star) | std::views::stride(2), std::back_inserter(weights));
       return weights;
-    }
-
-    /** \brief Adds to `g` a self-loop at `host` whose transition checks that
-               `operation` throws std::out_of_range.
-     */
-    template<maths::dynamic_tree Tree, class Operation>
-      requires std::invocable<const Operation&, Tree&>
-    void add_refusal(tree_test& test,
-                     typename transition_checker<Tree>::transition_graph& g,
-                     const std::size_t host,
-                     std::string_view description,
-                     Operation operation)
-    {
-      const auto message{append_lines(std::format("Transition from node {} to {}", host, host), description)};
-
-      g.join(
-        host,
-        host,
-        std::string{description},
-        [&test, message, operation](Tree t) -> Tree {
-          test.check_exception_thrown<std::out_of_range>(
-            {message, no_source_location},
-            [&t, &operation]() { operation(t); }
-          );
-
-          return t;
-        }
-      );
     }
 
     inline constexpr auto by_ascending_target{
@@ -291,7 +264,10 @@ namespace sequoia::testing
       } // end nodes
     };
 
-    add_refusal<tree_t>(*this, g, 2, "Prune a node the tree lacks", [](tree_t& t) { t.prune(2); });
+    add_refusal<tree_t, std::out_of_range>(
+      *this, g, "", 2, "Prune a node the tree lacks",
+      [](tree_t& t) { t.prune(2); }
+    );
 
     auto checkerFn{
       [this](std::string_view description,
@@ -426,25 +402,30 @@ namespace sequoia::testing
       }
     };
 
-    add_refusal<tree_t>(*this, g, root_only, "Insert a node at 0 of a non-empty tree", [](tree_t& t) {
-      t.insert_node(0, 1, -7);
-    });
+    add_refusal<tree_t, std::out_of_range>(
+      *this, g, "", root_only, "Insert a node at 0 of a non-empty tree",
+      [](tree_t& t) { t.insert_node(0, 1, -7); }
+    );
 
-    add_refusal<tree_t>(*this, g, one_child, "Swap the root with another node", [](tree_t& t) {
-      t.swap_nodes(0, 1);
-    });
+    add_refusal<tree_t, std::out_of_range>(
+      *this, g, "", one_child, "Swap the root with another node",
+      [](tree_t& t) { t.swap_nodes(0, 1); }
+    );
 
-    add_refusal<tree_t>(*this, g, one_child, "Swap another node with the root", [](tree_t& t) {
-      t.swap_nodes(1, 0);
-    });
+    add_refusal<tree_t, std::out_of_range>(
+      *this, g, "", one_child, "Swap another node with the root",
+      [](tree_t& t) { t.swap_nodes(1, 0); }
+    );
 
-    add_refusal<tree_t>(*this, g, two_children, "Sort a range of nodes so as to move the root", [](tree_t& t) {
-      t.sort_nodes(0, 3, std::ranges::greater{});
-    });
+    add_refusal<tree_t, std::out_of_range>(
+      *this, g, "", two_children, "Sort a range of nodes so as to move the root",
+      [](tree_t& t) { t.sort_nodes(0, 3, std::ranges::greater{}); }
+    );
 
-    add_refusal<tree_t>(*this, g, two_children, "Sort all the nodes so as to move the root", [](tree_t& t) {
-      t.sort_nodes(std::ranges::greater{});
-    });
+    add_refusal<tree_t, std::out_of_range>(
+      *this, g, "", two_children, "Sort all the nodes so as to move the root",
+      [](tree_t& t) { t.sort_nodes(std::ranges::greater{}); }
+    );
 
     auto checkerFn{
       [this](std::string_view description,
