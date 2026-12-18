@@ -28,6 +28,7 @@
 #include <tuple>
 #include <mutex>
 #include <condition_variable>
+#include <functional>
 #include <future>
 #include <stdexcept>
 #include <type_traits>
@@ -190,10 +191,13 @@ namespace sequoia::concurrency
 
   //==================================Asynchronous Execution==================================//
 
-  /** \brief Tasks may be `push`ed, upon which each runs either on a thread of
-             its own or, deferred, on the first thread to call `get` or `wait`
-             on its future. A deferred task whose future no thread calls `get`
-             or `wait` on never runs.
+  /** \brief Tasks may be `push`ed, upon which each runs on a new thread of its
+             own.
+
+      Several threads may call `push` concurrently, the threads of the
+      model's own tasks among them. The model keeps each thread that `push`
+      starts until the model's destructor joins the thread, even once the
+      thread's task has finished.
    */
 
   template<class R>
@@ -203,18 +207,55 @@ namespace sequoia::concurrency
     using return_type = R;
 
     asynchronous() = default;
-    asynchronous(const asynchronous&)     = delete;
-    asynchronous(asynchronous&&) noexcept = default;
-    ~asynchronous() = default;
+    asynchronous(const asynchronous&) = delete;
+    asynchronous(asynchronous&&)      = delete;
 
-    asynchronous& operator=(const asynchronous&)     = delete;
-    asynchronous& operator=(asynchronous&&) noexcept = default;
+    /** Waits until every task that `push` started has finished, including
+        each task that a task pushes while the destructor waits.
+     */
+    ~asynchronous()
+    {
+      for(auto threads{take_threads()}; !threads.empty(); threads = take_threads())
+      {
+        threads.clear();
+      }
+    }
 
+    asynchronous& operator=(const asynchronous&) = delete;
+    asynchronous& operator=(asynchronous&&)      = delete;
+
+    /** Pushes a task that invokes a decay-copy of `fn` with decay-copies of
+        `args`, each as an rvalue.
+
+        \throws std::system_error if a thread cannot be started; the task
+                does not run
+     */
     template<class Fn, class... Args>
     [[nodiscard]]
     std::future<R> push(Fn&& fn, Args&&... args)
     {
-      return std::async(std::launch::async | std::launch::deferred, std::forward<Fn>(fn), std::forward<Args>(args)...);
+      // The copies are made before the lock is taken, so that a copy or move
+      // constructor of `fn` or `args` that calls `push` cannot deadlock
+      std::packaged_task<R()> task{
+        [fn = std::forward<Fn>(fn), ...args = std::forward<Args>(args)]() mutable {
+          return std::invoke(std::move(fn), std::move(args)...);
+        }
+      };
+      std::future<R> f{task.get_future()};
+
+      std::scoped_lock<std::mutex> lock{m_Mutex};
+      m_Threads.emplace_back(std::move(task));
+      return f;
+    }
+  private:
+    std::vector<std::jthread> m_Threads{};
+    std::mutex m_Mutex{};
+
+    [[nodiscard]]
+    std::vector<std::jthread> take_threads()
+    {
+      std::scoped_lock<std::mutex> lock{m_Mutex};
+      return std::exchange(m_Threads, {});
     }
   };
 

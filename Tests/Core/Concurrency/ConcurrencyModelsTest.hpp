@@ -51,8 +51,10 @@ namespace sequoia::testing
 
     void test_thread_pools_refuse_zero_threads();
 
-    template<class ThreadPool>
-    void test_every_task_pushed_from_several_threads_runs(std::string_view poolKind);
+    template<class ThreadModel, class... Args>
+    void test_every_task_pushed_from_several_threads_runs(std::string_view modelKind,
+                                                          const std::size_t pushesPerPusher,
+                                                          Args&&... args);
 
     template<class ThreadPool>
     void test_each_task_runs_without_join(std::string_view poolKind);
@@ -77,6 +79,12 @@ namespace sequoia::testing
 
     template<class ThreadPool>
     void test_the_destructor_waits_for_every_task(std::string_view poolKind);
+
+    void test_asynchronous_model();
+
+    void test_the_asynchronous_models_tasks_each_have_a_thread_of_their_own();
+
+    void test_the_asynchronous_models_destructor_waits_for_every_task();
 
     void test_exceptions_of_every_model();
 
