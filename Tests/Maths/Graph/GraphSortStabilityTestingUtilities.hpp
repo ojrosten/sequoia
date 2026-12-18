@@ -65,7 +65,7 @@ namespace sequoia::testing
              ascending order.
    */
   [[nodiscard]]
-  constexpr stability_check_weights_type stability_check_weights_by_remainder()
+  constexpr stability_check_weights_type remainder_sorted_stability_check_weights()
   {
     stability_check_weights_type weights{};
     std::size_t position{};
@@ -119,7 +119,7 @@ namespace sequoia::testing
   template<maths::network G>
   void check_sort_nodes_is_stable(regular_test& test)
   {
-    enum graph_description { ascending_weights = 0, weights_by_remainder };
+    enum graph_description { ascending_weights = 0, remainder_sorted_weights };
 
     using transition_graph = transition_checker<G>::transition_graph;
 
@@ -133,7 +133,7 @@ namespace sequoia::testing
       {
         {  // begin 'graph_description::ascending_weights'
           {
-            graph_description::weights_by_remainder,
+            graph_description::remainder_sorted_weights,
             test.report("Sorting the nodes keeps the relative order of nodes the comparator treats as equivalent"),
             [weightOf](G g) -> G {
               g.sort_nodes([&g, weightOf](std::size_t i, std::size_t j) {
@@ -144,7 +144,7 @@ namespace sequoia::testing
             }
           }
         }, // end 'graph_description::ascending_weights'
-        {  // begin 'graph_description::weights_by_remainder'
+        {  // begin 'graph_description::remainder_sorted_weights'
           {
             graph_description::ascending_weights,
             test.report("Sorting the nodes by weight"),
@@ -153,14 +153,14 @@ namespace sequoia::testing
               return g;
             }
           }
-        }  // end 'graph_description::weights_by_remainder'
+        }  // end 'graph_description::remainder_sorted_weights'
       },
       {
         // 'graph_description::ascending_weights'
         []() -> G { return edgeless_graph_with_node_weights<G>(ascending_stability_check_weights()); },
 
-        // 'graph_description::weights_by_remainder'
-        []() -> G { return edgeless_graph_with_node_weights<G>(stability_check_weights_by_remainder()); }
+        // 'graph_description::remainder_sorted_weights'
+        []() -> G { return edgeless_graph_with_node_weights<G>(remainder_sorted_stability_check_weights()); }
       }
     };
 
