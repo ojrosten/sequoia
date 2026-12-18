@@ -8,7 +8,7 @@
 #pragma once
 
 /** \file
-    \brief A self-loop, for a graph test's transition graph, whose
+    \brief A function that adds to a transition graph a self-loop whose
            transition checks that an operation throws.
  */
 
