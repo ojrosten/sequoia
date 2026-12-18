@@ -21,7 +21,9 @@
 #include <algorithm>
 #include <array>
 #include <concepts>
-#include <functional>
+#include <cstddef>
+#include <numeric>
+#include <string_view>
 
 namespace sequoia::testing
 {
