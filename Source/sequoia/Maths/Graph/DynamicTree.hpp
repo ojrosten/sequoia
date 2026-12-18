@@ -19,6 +19,8 @@
 #include <algorithm>
 #include <cstddef>
 #include <ranges>
+#include <stdexcept>
+#include <vector>
 
 namespace sequoia::maths
 {
