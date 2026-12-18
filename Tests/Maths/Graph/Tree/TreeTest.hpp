@@ -30,10 +30,10 @@ namespace sequoia::testing
 
     void test_forest_beneath_constraints();
 
-    void test_trees();
+    void test_weighted_trees();
 
     template<maths::dynamic_tree Tree>
-    void test_trees_of();
+    void test_weighted_trees_of();
 
     template<maths::dynamic_tree Tree>
     void test_tree();
