@@ -23,7 +23,7 @@ namespace sequoia::maths
 {
   /** \brief The base of `directed_tree` and `undirected_tree`.
 
-      A tree's root is node 0. A node operation which would move the root
+      A tree's root is node 0. A node operation that would move the root
       throws std::out_of_range instead.
    */
   template
@@ -84,8 +84,8 @@ namespace sequoia::maths
       return base_type::add_node_to_tree(tree_link_direction_constant<TreeLinkDir>{}, parent, std::forward<Args>(args)...);
     }
 
-    /** \throws std::out_of_range, leaving the tree unchanged, if `pos` is 0
-        and the tree is not empty, since the root is node 0.
+    /** \throws std::out_of_range if `pos` is 0 and the tree is not empty.
+        This refusal leaves the tree unchanged.
      */
     template<class... Args>
       requires is_initializable_v<NodeWeight, Args...>
@@ -99,7 +99,8 @@ namespace sequoia::maths
 
     /** \brief Removes `node` and its descendants.
 
-        \throws std::out_of_range if the tree lacks `node`.
+        \throws std::out_of_range if the tree lacks `node`. A refusal leaves
+        the tree unchanged.
      */
     void prune(const size_type node)
     {
@@ -115,8 +116,12 @@ namespace sequoia::maths
       }
     }
 
-    /** \throws std::out_of_range, leaving the tree unchanged, if `i` and `j`
-        differ and either is 0, since the root is node 0.
+    /** \brief Swaps nodes `i` and `j`, as `graph_primitive::swap_nodes`
+               does.
+
+        \throws std::out_of_range if `i` and `j` differ and either is 0, as
+        well as where `graph_primitive::swap_nodes` throws one. A refusal
+        leaves the tree unchanged.
      */
     constexpr void swap_nodes(const edge_index_type i, const edge_index_type j)
     {
@@ -126,11 +131,7 @@ namespace sequoia::maths
       base_type::swap_nodes(i, j);
     }
 
-    /** \brief Sorts all the nodes, as `sort_nodes(0, order(), c)` does.
-
-        \throws std::out_of_range, leaving the tree unchanged, if `c` orders
-        some node before node 0, the root.
-     */
+    /** \brief Sorts all the nodes, as `sort_nodes(0, order(), c)` does. */
     template<class Compare>
       requires nodes_sortable_by_v<Compare>
     constexpr void sort_nodes(Compare c)
@@ -141,8 +142,10 @@ namespace sequoia::maths
     /** \brief Sorts the nodes `first` to `last - 1`, as
                `graph_primitive::sort_nodes` does.
 
-        \throws std::out_of_range, leaving the tree unchanged, if node 0, the
-        root, is in the range and `c` orders some node of the range before it.
+        \throws std::out_of_range if node 0 is in the range and `c` orders
+        some node of the range before node 0, as well as where
+        `graph_primitive::sort_nodes` throws one. A refusal leaves the tree
+        unchanged.
      */
     template<class Compare>
       requires nodes_sortable_by_v<Compare>
