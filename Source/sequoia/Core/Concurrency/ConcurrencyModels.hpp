@@ -195,8 +195,9 @@ namespace sequoia::concurrency
              own.
 
       Several threads may call `push` concurrently, the threads of the
-      model's own tasks among them. Each push adds a thread that the model
-      holds, finished or not, until the model is destroyed.
+      model's own tasks among them. The model keeps each thread that `push`
+      starts until the model's destructor joins the thread, even once the
+      thread's task has finished.
    */
 
   template<class R>
