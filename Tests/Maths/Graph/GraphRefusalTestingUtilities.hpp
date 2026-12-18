@@ -29,8 +29,8 @@ namespace sequoia::testing
              through `test`, that `operation` throws an `Exception`.
 
       The self-loop's prediction is `host`'s state, so a check function
-      which compares states checks that the refusal leaves the state
-      unchanged.
+      which compares states checks that `operation`, in throwing, leaves
+      the state unchanged.
    */
   template<class T, class Exception, test_mode Mode, class Extender, class Operation>
     requires std::invocable<const Operation&, T&>
