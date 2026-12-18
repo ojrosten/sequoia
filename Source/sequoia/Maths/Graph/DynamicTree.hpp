@@ -60,9 +60,6 @@ namespace sequoia::maths
           NodeWeightStorage
         >;
   public:
-    template<class Compare>
-    constexpr static bool nodes_sortable_by_v{base_type::template nodes_sortable_by_v<Compare>};
-
     using size_type       = base_type::size_type;
     using edge_index_type = base_type::edge_index_type;
 
@@ -134,7 +131,7 @@ namespace sequoia::maths
 
     /** \brief Sorts all the nodes, as `sort_nodes(0, order(), c)` does. */
     template<class Compare>
-      requires nodes_sortable_by_v<Compare>
+      requires base_type::template nodes_sortable_by_v<Compare>
     constexpr void sort_nodes(Compare c)
     {
       sort_nodes(edge_index_type{}, numeric::unchecked_conversion_to<edge_index_type>(this->order()), std::move(c));
@@ -149,7 +146,7 @@ namespace sequoia::maths
         unchanged.
      */
     template<class Compare>
-      requires nodes_sortable_by_v<Compare>
+      requires base_type::template nodes_sortable_by_v<Compare>
     constexpr void sort_nodes(const edge_index_type first, const edge_index_type last, Compare c)
     {
       if((first == 0) && (last > 0))
