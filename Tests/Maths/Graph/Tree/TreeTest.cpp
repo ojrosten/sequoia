@@ -108,6 +108,38 @@ namespace sequoia::testing
       return std::format("{} tree with {} links", is_directed(Tree::flavour) ? "Directed" : "Undirected", links);
     }
 
+    /** \brief Returns a function, for a transition graph's nodes, that
+               checks that a tree is equivalent to an initializer.
+     */
+    template<maths::dynamic_tree Tree>
+    [[nodiscard]]
+    auto tree_initialization_check_fn(tree_test& test)
+    {
+      return [&test](std::string_view message, const Tree& t, tree_initializer<typename Tree::node_weight_type> i) {
+        test.check(equivalence, message, t, i);
+      };
+    }
+
+    /** \brief Returns a CheckFn for a transition graph, checking equality on
+               every edge, and `check_semantics` on every edge which is not a
+               self-loop.
+     */
+    template<maths::dynamic_tree Tree>
+    [[nodiscard]]
+    auto tree_transition_check_fn(tree_test& test)
+    {
+      return [&test](std::string_view description,
+                     const Tree& obtained,
+                     const Tree& prediction,
+                     const Tree& parent,
+                     const std::size_t host,
+                     const std::size_t target) {
+        test.check(equality, description, obtained, prediction);
+        if(host != target)
+          test.check_semantics(description, prediction, parent);
+      };
+    }
+
     inline constexpr auto by_ascending_target{
       [](const auto& l, const auto& r) { return l.target_node() < r.target_node(); }
     };
@@ -195,11 +227,7 @@ namespace sequoia::testing
 
     const auto context{tree_description<tree_t>()};
 
-    auto initCheckFn{
-      [this](std::string_view message, const tree_t& t, initializer i) {
-        check(equivalence, message, t, i);
-      }
-    };
+    const auto initCheckFn{tree_initialization_check_fn<tree_t>(*this)};
 
     using transition_checker_t = transition_checker<tree_t>;
     using tree_state_graph     = transition_checker_t::transition_graph;
@@ -287,20 +315,7 @@ namespace sequoia::testing
       [](tree_t& t) { t.prune(2); }
     );
 
-    auto checkerFn{
-      [this](std::string_view description,
-             const tree_t& obtained,
-             const tree_t& prediction,
-             const tree_t& parent,
-             const std::size_t host,
-             const std::size_t target) {
-        check(equality, description, obtained, prediction);
-        if(host != target)
-          check_semantics(description, prediction, parent);
-      }
-    };
-
-    transition_checker_t::check(report(context), g, checkerFn);
+    transition_checker_t::check(report(context), g, tree_transition_check_fn<tree_t>(*this));
   }
 
   template<maths::dynamic_tree Tree>
@@ -311,11 +326,7 @@ namespace sequoia::testing
 
     const auto context{tree_description<tree_t>()};
 
-    auto initCheckFn{
-      [this](std::string_view message, const tree_t& t, initializer i) {
-        check(equivalence, message, t, i);
-      }
-    };
+    const auto initCheckFn{tree_initialization_check_fn<tree_t>(*this)};
 
     using transition_checker_t = transition_checker<tree_t>;
     using tree_state_graph     = transition_checker_t::transition_graph;
@@ -447,20 +458,7 @@ namespace sequoia::testing
       [](tree_t& t) { t.sort_nodes(std::ranges::greater{}); }
     );
 
-    auto checkerFn{
-      [this](std::string_view description,
-             const tree_t& obtained,
-             const tree_t& prediction,
-             const tree_t& parent,
-             const std::size_t host,
-             const std::size_t target) {
-        check(equality, description, obtained, prediction);
-        if(host != target)
-          check_semantics(description, prediction, parent);
-      }
-    };
-
-    transition_checker_t::check(report(context), g, checkerFn);
+    transition_checker_t::check(report(context), g, tree_transition_check_fn<tree_t>(*this));
   }
 
   void tree_test::test_unweighted_trees()
@@ -477,11 +475,7 @@ namespace sequoia::testing
     using tree_t      = Tree;
     using initializer = tree_initializer<null_weight>;
 
-    auto initCheckFn{
-      [this](std::string_view message, const tree_t& t, initializer i) {
-        check(equivalence, message, t, i);
-      }
-    };
+    const auto initCheckFn{tree_initialization_check_fn<tree_t>(*this)};
 
     using transition_checker_t = transition_checker<tree_t>;
     using tree_state_graph     = transition_checker_t::transition_graph;
@@ -532,14 +526,7 @@ namespace sequoia::testing
       } // end nodes
     };
 
-    auto checkerFn{
-        [this](std::string_view description, const tree_t& obtained, const tree_t& prediction, const tree_t& parent) {
-          check(equality, description, obtained, prediction);
-          check_semantics(description, prediction, parent);
-        }
-    };
-
-    transition_checker_t::check(report(""), g, checkerFn);
+    transition_checker_t::check(report(""), g, tree_transition_check_fn<tree_t>(*this));
   }
 
   void tree_test::test_forest_ranges()
