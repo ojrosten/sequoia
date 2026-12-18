@@ -67,6 +67,11 @@ namespace sequoia::testing
     /** \brief Returns the weights `1` to `stability_check_node_count - 1`,
                in ascending order, so that, in the tree that `star_tree`
                builds from them, each node's weight is its index.
+
+        Under libstdc++ of GCC 16 and libc++ of LLVM 23, std::ranges::sort
+        reorders some nodes that `root_and_odd_nodes_first` treats as
+        equivalent when it sorts `stability_check_node_count` nodes, given
+        in ascending order of index.
      */
     [[nodiscard]]
     std::vector<int> star_child_weights()
@@ -114,8 +119,8 @@ namespace sequoia::testing
     }
 
     /** \brief Returns a CheckFn for a transition graph, checking equality on
-               every edge, and `check_semantics` on every edge which is not a
-               self-loop.
+               every edge of the transition graph, and `check_semantics` on
+               every such edge that is not a self-loop.
      */
     template<maths::dynamic_tree Tree>
     [[nodiscard]]
@@ -124,12 +129,12 @@ namespace sequoia::testing
       return [&test](std::string_view description,
                      const Tree& obtained,
                      const Tree& prediction,
-                     const Tree& parent,
+                     const Tree& hostState,
                      const std::size_t host,
                      const std::size_t target) {
         test.check(equality, description, obtained, prediction);
         if(host != target)
-          test.check_semantics(description, prediction, parent);
+          test.check_semantics(description, prediction, hostState);
       };
     }
 
@@ -426,9 +431,10 @@ namespace sequoia::testing
         //   42
         {report(""), initCheckFn, initializer{42, {{6}, {-7}}}},
         // 'star': node 0, with children 1 to stability_check_node_count - 1;
-        // no transition leads to it
+        // no transition leads to 'star'
         star_tree<tree_t>(star_child_weights()),
-        // 'star_odd_children_first': as 'star', with the odd children first
+        // 'star_odd_children_first': as 'star', with the children of odd
+        // weight first
         star_tree<tree_t>(star_child_weights_odd_first())
       }
     };
