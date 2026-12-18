@@ -11,9 +11,9 @@
     \brief Builders of tree error messages, and checks that refuse the
            node operations that would move a tree's root
 
-    The checks serve trees, whose root is node 0. A check that refuses
-    throws `std::out_of_range`, holding the message that the check's
-    builder makes.
+    A tree's root is node 0. A check that refuses throws
+    `std::out_of_range`, holding the message that the check's builder
+    makes.
  */
 
 #include <algorithm>
@@ -49,18 +49,17 @@ namespace sequoia::maths::tree_errors
   /** \brief Throws `std::out_of_range` if `c` orders any of the nodes 1 to
              `last - 1` before node 0.
 
-      The exception's message names the first such node.
+      The exception's message names the lowest-indexed node that `c`
+      orders before node 0.
    */
   template<class Compare>
     requires std::predicate<Compare&, std::size_t&, std::size_t&>
   constexpr void check_no_node_ordered_before_root(const std::size_t last, Compare& c)
   {
-    // iota(1, last) would breach iota_view's precondition for last == 0,
-    // since its bound would precede its value
+    // `iota(std::size_t{1}, last)` would breach `iota_view`'s precondition
+    // for `last == 0`, since its `bound` would precede its `value`
     const auto nonRootNodes{std::views::iota(std::size_t{}, last) | std::views::drop(1)};
 
-    // Non-const lvalues: `c` may take its arguments by non-const reference,
-    // as a sort's comparator may
     const auto isOrderedBeforeRoot{
       [&c](std::size_t node) {
         std::size_t root{};

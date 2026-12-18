@@ -133,8 +133,8 @@ namespace sequoia::maths
     /** \brief Swaps nodes `i` and `j`, as `graph_primitive::swap_nodes`
                does.
 
-        \throws std::out_of_range if `i` and `j` differ and either is 0, as
-        well as where `graph_primitive::swap_nodes` throws one. A refusal
+        \throws std::out_of_range if `i`, `j` or both are not less than
+        `order()`, or if `i` and `j` differ and either is 0. A refusal
         leaves the tree unchanged.
      */
     constexpr void swap_nodes(const edge_index_type i, const edge_index_type j)
@@ -156,10 +156,9 @@ namespace sequoia::maths
     /** \brief Sorts the nodes `first` to `last - 1`, as
                `graph_primitive::sort_nodes` does.
 
-        \throws std::out_of_range if node 0 is in the range and `c` orders
-        some node of the range before node 0, as well as where
-        `graph_primitive::sort_nodes` throws one. A refusal leaves the tree
-        unchanged.
+        \throws std::out_of_range if `first < last` and `last` exceeds
+        `order()`, or if node 0 is in the range and `c` orders some node of
+        the range before node 0. A refusal leaves the tree unchanged.
      */
     template<class Compare>
       requires base_type::template nodes_sortable_by_v<Compare>
