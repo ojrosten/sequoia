@@ -12,7 +12,7 @@ Transition from node 1 to 1
 Insert a node at 0 of a non-empty tree
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+insertion position 0 precedes the root - graph order is 1
 
 =======================================
 
@@ -21,7 +21,7 @@ Transition from node 2 to 2
 Swap the root with another node
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+swap of node 0 with node 1 moves the root
 
 =======================================
 
@@ -30,7 +30,7 @@ Transition from node 2 to 2
 Swap another node with the root
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+swap of node 1 with node 0 moves the root
 
 =======================================
 
@@ -39,7 +39,16 @@ Transition from node 3 to 3
 Sort a range of nodes so as to move the root
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+comparator orders node 1 before the root
+
+=======================================
+
+Directed tree with forward links
+Transition from node 3 to 3
+Sort a range of nodes so as to move node 2 alone before the root
+Expected Exception Type:
+[std::out_of_range]
+comparator orders node 2 before the root
 
 =======================================
 
@@ -57,7 +66,7 @@ Transition from node 3 to 3
 Sort all the nodes so as to move the root
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+comparator orders node 1 before the root
 
 =======================================
 
@@ -75,7 +84,7 @@ Transition from node 1 to 1
 Insert a node at 0 of a non-empty tree
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+insertion position 0 precedes the root - graph order is 1
 
 =======================================
 
@@ -84,7 +93,7 @@ Transition from node 2 to 2
 Swap the root with another node
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+swap of node 0 with node 1 moves the root
 
 =======================================
 
@@ -93,7 +102,7 @@ Transition from node 2 to 2
 Swap another node with the root
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+swap of node 1 with node 0 moves the root
 
 =======================================
 
@@ -102,7 +111,16 @@ Transition from node 3 to 3
 Sort a range of nodes so as to move the root
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+comparator orders node 1 before the root
+
+=======================================
+
+Directed tree with backward links
+Transition from node 3 to 3
+Sort a range of nodes so as to move node 2 alone before the root
+Expected Exception Type:
+[std::out_of_range]
+comparator orders node 2 before the root
 
 =======================================
 
@@ -120,7 +138,7 @@ Transition from node 3 to 3
 Sort all the nodes so as to move the root
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+comparator orders node 1 before the root
 
 =======================================
 
@@ -138,7 +156,7 @@ Transition from node 1 to 1
 Insert a node at 0 of a non-empty tree
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+insertion position 0 precedes the root - graph order is 1
 
 =======================================
 
@@ -147,7 +165,7 @@ Transition from node 2 to 2
 Swap the root with another node
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+swap of node 0 with node 1 moves the root
 
 =======================================
 
@@ -156,7 +174,7 @@ Transition from node 2 to 2
 Swap another node with the root
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+swap of node 1 with node 0 moves the root
 
 =======================================
 
@@ -165,7 +183,16 @@ Transition from node 3 to 3
 Sort a range of nodes so as to move the root
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+comparator orders node 1 before the root
+
+=======================================
+
+Directed tree with symmetric links
+Transition from node 3 to 3
+Sort a range of nodes so as to move node 2 alone before the root
+Expected Exception Type:
+[std::out_of_range]
+comparator orders node 2 before the root
 
 =======================================
 
@@ -183,7 +210,7 @@ Transition from node 3 to 3
 Sort all the nodes so as to move the root
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+comparator orders node 1 before the root
 
 =======================================
 
@@ -201,7 +228,7 @@ Transition from node 1 to 1
 Insert a node at 0 of a non-empty tree
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+insertion position 0 precedes the root - graph order is 1
 
 =======================================
 
@@ -210,7 +237,7 @@ Transition from node 2 to 2
 Swap the root with another node
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+swap of node 0 with node 1 moves the root
 
 =======================================
 
@@ -219,7 +246,7 @@ Transition from node 2 to 2
 Swap another node with the root
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+swap of node 1 with node 0 moves the root
 
 =======================================
 
@@ -228,7 +255,16 @@ Transition from node 3 to 3
 Sort a range of nodes so as to move the root
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+comparator orders node 1 before the root
+
+=======================================
+
+Undirected tree with symmetric links
+Transition from node 3 to 3
+Sort a range of nodes so as to move node 2 alone before the root
+Expected Exception Type:
+[std::out_of_range]
+comparator orders node 2 before the root
 
 =======================================
 
@@ -246,11 +282,11 @@ Transition from node 3 to 3
 Sort all the nodes so as to move the root
 Expected Exception Type:
 [std::out_of_range]
-a tree's root is node 0, and may not move
+comparator orders node 1 before the root
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 559
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 571
 Subtrees beneath a node the tree lacks
 
 Expected Exception Type:
@@ -259,7 +295,7 @@ node index 4 out of range - graph order is 4
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 574
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 586
 root_weight of an empty tree's adaptor
 
 Expected Exception Type:
@@ -268,7 +304,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 576
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 588
 root_weight_iter of an empty tree's adaptor
 
 Expected Exception Type:
@@ -277,7 +313,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 585
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 597
 root_weight of an adaptor at a node its tree has lost
 
 Expected Exception Type:
@@ -286,7 +322,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 589
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 601
 mutate_root_weight of an adaptor beyond the end of its tree
 
 Expected Exception Type:

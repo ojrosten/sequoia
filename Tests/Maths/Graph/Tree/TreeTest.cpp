@@ -38,6 +38,13 @@ namespace sequoia::testing
       [](std::size_t i, std::size_t j) { return (i == 0) ? (j != 0) : ((j != 0) && (i > j)); }
     };
 
+    /** \brief Orders node 2 before every other node, and treats the others
+               as equivalent.
+     */
+    inline constexpr auto node_2_first{
+      [](std::size_t i, std::size_t j) { return (i == 2) && (j != 2); }
+    };
+
     /** \brief Treats node 0 and the odd nodes as equivalent, and orders them
                before the even nodes other than 0.
      */
@@ -457,6 +464,11 @@ namespace sequoia::testing
     add_refusal<tree_t, std::out_of_range>(
       *this, g, context, two_children, "Sort a range of nodes so as to move the root",
       [](tree_t& t) { t.sort_nodes(0, 3, std::ranges::greater{}); }
+    );
+
+    add_refusal<tree_t, std::out_of_range>(
+      *this, g, context, two_children, "Sort a range of nodes so as to move node 2 alone before the root",
+      [](tree_t& t) { t.sort_nodes(0, 3, node_2_first); }
     );
 
     add_refusal<tree_t, std::out_of_range>(

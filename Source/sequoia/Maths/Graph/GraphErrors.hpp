@@ -8,14 +8,17 @@
 #pragma once
 
 /** \file
-    \brief Builders of graph error messages, and range checks of indices
-           and positions
+    \brief Builders of graph error messages, and checks of indices and
+           positions
 
-    A range check that refuses throws `std::out_of_range`, holding the
-    message that the check's builder makes.
+    A check that refuses throws `std::out_of_range`, holding the message
+    that the check's builder makes.
  */
 
+#include <algorithm>
+#include <concepts>
 #include <cstddef>
+#include <ranges>
 #include <string>
 #include <stdexcept>
 
@@ -47,7 +50,13 @@ namespace sequoia::maths::graph_errors
   std::string reversed_node_range_message(std::size_t first, std::size_t last);
 
   [[nodiscard]]
-  std::string root_displacement_message();
+  std::string insertion_before_root_message(std::size_t order);
+
+  [[nodiscard]]
+  std::string root_moving_swap_message(std::size_t i, std::size_t j);
+
+  [[nodiscard]]
+  std::string node_ordered_before_root_message(std::size_t node);
 
   [[nodiscard]]
   std::string edge_target_index_range_message(edge_indices edgeIndices, std::size_t order, std::size_t target);
@@ -123,6 +132,32 @@ namespace sequoia::maths::graph_errors
   {
     if(first > last)
       throw std::out_of_range{reversed_node_range_message(first, last)};
+  }
+
+  constexpr void check_insertion_not_before_root(const std::size_t order, const std::size_t pos)
+  {
+    if((pos == 0) && (order > 0))
+      throw std::out_of_range{insertion_before_root_message(order)};
+  }
+
+  constexpr void check_swap_not_moving_root(const std::size_t i, const std::size_t j)
+  {
+    if((i != j) && ((i == 0) || (j == 0)))
+      throw std::out_of_range{root_moving_swap_message(i, j)};
+  }
+
+  /** \brief Throws if `c` orders any of the nodes 1 to `last - 1` before
+             node 0.
+   */
+  template<class Compare>
+    requires std::predicate<Compare&, std::size_t, std::size_t>
+  constexpr void check_no_node_ordered_before_root(const std::size_t last, Compare& c)
+  {
+    const auto nonRootNodes{std::views::iota(std::size_t{}, last) | std::views::drop(1)};
+    const auto orderedBeforeRoot{[&c](const std::size_t node) { return c(node, std::size_t{}); }};
+
+    if(const auto found{std::ranges::find_if(nonRootNodes, orderedBeforeRoot)}; found != std::ranges::end(nonRootNodes))
+      throw std::out_of_range{node_ordered_before_root_message(*found)};
   }
 
   constexpr void check_edge_target_index_range(const edge_indices edgeIndices,

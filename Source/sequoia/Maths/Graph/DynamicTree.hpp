@@ -16,7 +16,6 @@
 #include "sequoia/Maths/Graph/GraphErrors.hpp"
 #include "sequoia/Maths/Graph/GraphTraversalFunctions.hpp"
 
-#include <algorithm>
 #include <cstddef>
 #include <ranges>
 #include <stdexcept>
@@ -100,8 +99,7 @@ namespace sequoia::maths
       requires is_initializable_v<NodeWeight, Args...>
     size_type insert_node(const size_type pos, const size_type parent, Args&&... args)
     {
-      if((pos == 0) && (this->order() > 0))
-        throw std::out_of_range{graph_errors::root_displacement_message()};
+      graph_errors::check_insertion_not_before_root(this->order(), pos);
 
       return base_type::insert_node_to_tree(tree_link_direction_constant<TreeLinkDir>{}, pos, parent, std::forward<Args>(args)...);
     }
@@ -140,8 +138,7 @@ namespace sequoia::maths
      */
     constexpr void swap_nodes(const edge_index_type i, const edge_index_type j)
     {
-      if((i != j) && ((i == 0) || (j == 0)))
-        throw std::out_of_range{graph_errors::root_displacement_message()};
+      graph_errors::check_swap_not_moving_root(i, j);
 
       base_type::swap_nodes(i, j);
     }
@@ -169,10 +166,7 @@ namespace sequoia::maths
       if((first == 0) && (last > 0))
       {
         graph_errors::check_node_range_end(this->order(), last);
-
-        const auto ordersBeforeRoot{[&c](const edge_index_type n) { return c(n, edge_index_type{}); }};
-        if(std::ranges::any_of(std::views::iota(edge_index_type{1}, last), ordersBeforeRoot))
-          throw std::out_of_range{graph_errors::root_displacement_message()};
+        graph_errors::check_no_node_ordered_before_root(last, c);
       }
 
       base_type::sort_nodes(first, last, std::move(c));
