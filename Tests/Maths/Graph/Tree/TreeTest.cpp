@@ -71,8 +71,8 @@ namespace sequoia::testing
     [[nodiscard]]
     std::vector<int> star_child_weights()
     {
-      constexpr int order{stability_check_node_count};
-      return std::views::iota(1, order) | std::ranges::to<std::vector>();
+      constexpr int nodeCount{stability_check_node_count};
+      return std::views::iota(1, nodeCount) | std::ranges::to<std::vector>();
     }
 
     /** \brief Returns the odd weights of `star_child_weights()`, then its even
@@ -81,9 +81,9 @@ namespace sequoia::testing
     [[nodiscard]]
     std::vector<int> star_child_weights_odd_first()
     {
-      constexpr int order{stability_check_node_count};
-      auto weights{std::views::iota(1, order) | std::views::stride(2) | std::ranges::to<std::vector>()};
-      std::ranges::copy(std::views::iota(2, order) | std::views::stride(2), std::back_inserter(weights));
+      constexpr int nodeCount{stability_check_node_count};
+      auto weights{std::views::iota(1, nodeCount) | std::views::stride(2) | std::ranges::to<std::vector>()};
+      std::ranges::copy(std::views::iota(2, nodeCount) | std::views::stride(2), std::back_inserter(weights));
       return weights;
     }
 
