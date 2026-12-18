@@ -15,6 +15,7 @@
 #include "sequoia/Maths/Graph/DynamicGraph.hpp"
 #include "sequoia/Maths/Graph/GraphErrors.hpp"
 #include "sequoia/Maths/Graph/GraphTraversalFunctions.hpp"
+#include "sequoia/Maths/Graph/TreeErrors.hpp"
 
 #include <cstddef>
 #include <ranges>
@@ -99,7 +100,7 @@ namespace sequoia::maths
       requires is_initializable_v<NodeWeight, Args...>
     size_type insert_node(const size_type pos, const size_type parent, Args&&... args)
     {
-      graph_errors::check_insertion_not_before_root(this->order(), pos);
+      tree_errors::check_insertion_not_moving_root(this->order(), pos);
 
       return base_type::insert_node_to_tree(tree_link_direction_constant<TreeLinkDir>{}, pos, parent, std::forward<Args>(args)...);
     }
@@ -138,7 +139,8 @@ namespace sequoia::maths
      */
     constexpr void swap_nodes(const edge_index_type i, const edge_index_type j)
     {
-      graph_errors::check_swap_not_moving_root(i, j);
+      graph_errors::check_node_index_range(this->order(), i, j);
+      tree_errors::check_swap_not_moving_root(i, j);
 
       base_type::swap_nodes(i, j);
     }
@@ -166,7 +168,7 @@ namespace sequoia::maths
       if((first == 0) && (last > 0))
       {
         graph_errors::check_node_range_end(this->order(), last);
-        graph_errors::check_no_node_ordered_before_root(last, c);
+        tree_errors::check_no_node_ordered_before_root(last, c);
       }
 
       base_type::sort_nodes(first, last, std::move(c));

@@ -11,6 +11,7 @@
 #include "Maths/Graph/GraphSortStabilityTestingUtilities.hpp"
 
 #include "sequoia/Maths/Graph/DynamicTree.hpp"
+#include "sequoia/Maths/Graph/TreeErrors.hpp"
 #include "sequoia/TestFramework/StateTransitionUtilities.hpp"
 
 #include <algorithm>
@@ -162,6 +163,11 @@ namespace sequoia::testing
     inline constexpr bool sort_range_of_nodes_callable_v{
       requires(Tree& tree, Compare c) { tree.sort_nodes(0, 1, c); }
     };
+
+    template<class Compare>
+    inline constexpr bool root_order_check_callable_v{
+      requires(Compare& c) { tree_errors::check_no_node_ordered_before_root(std::size_t{}, c); }
+    };
   }
 
   [[nodiscard]]
@@ -186,6 +192,7 @@ namespace sequoia::testing
     test_sort_nodes_constraints<directed_tree<tree_link_direction::symmetric,   null_weight, int>>();
     test_sort_nodes_constraints<undirected_tree<tree_link_direction::symmetric, null_weight, int>>();
     test_forest_beneath_constraints();
+    test_root_order_check_constraints();
   }
 
   template<maths::dynamic_tree Tree>
@@ -207,6 +214,27 @@ namespace sequoia::testing
     STATIC_CHECK(!forest_beneath_callable_v<directed_tree<tree_link_direction::backward,    null_weight, int>>);
     STATIC_CHECK(!forest_beneath_callable_v<directed_tree<tree_link_direction::symmetric,   null_weight, int>>);
     STATIC_CHECK(!forest_beneath_callable_v<undirected_tree<tree_link_direction::symmetric, null_weight, int>>);
+  }
+
+  void tree_test::test_root_order_check_constraints()
+  {
+    using lvalue_comparison_t = bool(*)(std::size_t&, std::size_t&);
+    using rvalue_comparison_t = bool(*)(std::size_t&&, std::size_t&&);
+    using void_result_t       = void(*)(std::size_t, std::size_t);
+
+    STATIC_CHECK( root_order_check_callable_v<std::ranges::greater>);
+    STATIC_CHECK( root_order_check_callable_v<lvalue_comparison_t>);
+    STATIC_CHECK(!root_order_check_callable_v<rvalue_comparison_t>);
+    STATIC_CHECK(!root_order_check_callable_v<void_result_t>);
+
+    STATIC_CHECK(
+      []() {
+        auto ascending{[](std::size_t& i, std::size_t& j) { return i < j; }};
+        tree_errors::check_no_node_ordered_before_root(3, ascending);
+        return true;
+      }(),
+      "The check calls a comparator that takes its arguments by non-const reference"
+    );
   }
 
   void tree_test::test_node_weighted_trees()
@@ -452,6 +480,11 @@ namespace sequoia::testing
     );
 
     add_refusal<tree_t, std::out_of_range>(
+      *this, g, context, one_child, "Insert a node at 0 of a tree of two nodes",
+      [](tree_t& t) { t.insert_node(0, 0, 6); }
+    );
+
+    add_refusal<tree_t, std::out_of_range>(
       *this, g, context, one_child, "Swap the root with another node",
       [](tree_t& t) { t.swap_nodes(0, 1); }
     );
@@ -459,6 +492,11 @@ namespace sequoia::testing
     add_refusal<tree_t, std::out_of_range>(
       *this, g, context, one_child, "Swap another node with the root",
       [](tree_t& t) { t.swap_nodes(1, 0); }
+    );
+
+    add_refusal<tree_t, std::out_of_range>(
+      *this, g, context, one_child, "Swap the root with a node the tree lacks",
+      [](tree_t& t) { t.swap_nodes(0, 2); }
     );
 
     add_refusal<tree_t, std::out_of_range>(

@@ -52,24 +52,6 @@ namespace sequoia::maths::graph_errors
   }
 
   [[nodiscard]]
-  std::string insertion_before_root_message(const std::size_t order)
-  {
-    return std::format("insertion position 0 precedes the root - graph order is {}", order);
-  }
-
-  [[nodiscard]]
-  std::string root_moving_swap_message(const std::size_t i, const std::size_t j)
-  {
-    return std::format("swap of node {} with node {} moves the root", i, j);
-  }
-
-  [[nodiscard]]
-  std::string node_ordered_before_root_message(const std::size_t node)
-  {
-    return std::format("comparator orders node {} before the root", node);
-  }
-
-  [[nodiscard]]
   std::string edge_target_index_range_message(const edge_indices edgeIndices,
                                               const std::size_t order,
                                               const std::size_t target)
