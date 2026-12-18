@@ -24,10 +24,11 @@
 
 namespace sequoia::maths
 {
-  /** \brief The base of `directed_tree` and `undirected_tree`.
+  /** \brief A graph whose node operations keep it a tree, rooted at node 0.
 
-      A tree's root is node 0. A node operation that would move the root
-      throws std::out_of_range instead.
+      Every node but the root joins the tree as the child of a node already
+      in it, and leaves it with its descendants. A node operation that would
+      move the root throws std::out_of_range instead.
    */
   template
   <
@@ -84,8 +85,15 @@ namespace sequoia::maths
       return base_type::add_node_to_tree(tree_link_direction_constant<TreeLinkDir>{}, parent, std::forward<Args>(args)...);
     }
 
-    /** \throws std::out_of_range if `pos` is 0 and the tree is not empty.
-        This refusal leaves the tree unchanged.
+    /** \brief Inserts at `pos` a child of `parent`, as
+               `graph_primitive::insert_node` inserts a node, and returns
+               `pos`.
+
+        In an empty tree, the node is the root, and `parent` goes unused.
+
+        \throws std::out_of_range if `pos` is 0 and the tree is not empty,
+        as well as where `graph_primitive::insert_node` throws one. These
+        refusals leave the tree unchanged.
      */
     template<class... Args>
       requires is_initializable_v<NodeWeight, Args...>
@@ -98,6 +106,12 @@ namespace sequoia::maths
     }
 
     /** \brief Removes `node` and its descendants.
+
+        The remaining nodes keep their relative order, and take the indices
+        from 0 up. Each keeps its remaining edges, in their order, and,
+        where the tree has node weights, its weight. Every edge to such a
+        node targets the node's new index. Unless `node` is 0, node 0 is
+        still the root.
 
         \throws std::out_of_range if the tree lacks `node`. A refusal leaves
         the tree unchanged.
@@ -215,6 +229,10 @@ namespace sequoia::maths
       return isInSubtree;
     }
 
+    /** \brief Walks from `node` towards the root until the walk reaches a
+               node that `isInSubtree` marks, or the root; in the first
+               case, marks every node of the walk.
+     */
     void mark_if_descendant(const size_type node, std::vector<bool>& isInSubtree) const
     {
       if(auto begin{this->cbegin_edges(node)};  begin != this->cend_edges(node))
