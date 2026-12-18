@@ -28,16 +28,18 @@ namespace sequoia::testing
   /** \brief The number of nodes in each graph whose sort is checked for
              stability.
 
-      With the weights `0` to `stability_check_node_count - 1` in ascending
-      order and `stability_check_equivalence_class_count` classes of them,
-      std::ranges::sort, which need not be stable, first reorders equivalent
-      nodes at 17 nodes under libstdc++ and at 25 under libc++.
+      std::ranges::sort need not be stable. It first reorders equivalent
+      weights at n = 17 under libstdc++ and at n = 25 under libc++, where it
+      sorts the weights `0` to `n - 1`, in ascending order, by their
+      remainders on division by `stability_check_equivalence_class_count`.
    */
   inline constexpr std::size_t stability_check_node_count{64};
 
   /** \brief The number of classes of equivalent node weights in each check
-             of stability: two weights are equivalent if their remainders on
-             division by it are equal.
+             of stability.
+
+      Two weights are equivalent if their remainders on division by this
+      number are equal.
    */
   inline constexpr std::size_t stability_check_equivalence_class_count{4};
 
