@@ -91,8 +91,8 @@ namespace sequoia::testing
       return weights;
     }
 
-    /** \brief Adds to `g` a self-loop at `host`, described by `description`,
-               that checks that `operation` throws std::out_of_range.
+    /** \brief Adds to `g` a self-loop at `host` whose transition checks that
+               `operation` throws std::out_of_range.
      */
     template<maths::dynamic_tree Tree, class Operation>
       requires std::invocable<const Operation&, Tree&>
