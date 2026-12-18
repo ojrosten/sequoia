@@ -11,7 +11,10 @@
 #include "sequoia/TestFramework/StateTransitionUtilities.hpp"
 
 #include <algorithm>
+#include <format>
+#include <iterator>
 #include <ranges>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -31,13 +34,18 @@ namespace sequoia::testing
       [](std::size_t i, std::size_t j) { return (i == 0) ? (j != 0) : ((j != 0) && (i > j)); }
     };
 
-    /** \brief Enough nodes that an unstable sort may reorder nodes it treats
-               as equivalent.
+    /** \brief The number of nodes in the star trees that check that the
+               tree's node sort is stable.
+
+        std::ranges::sort need not be stable. It first reorders nodes that
+        `root_and_odd_nodes_first` treats as equivalent at 17 nodes under
+        libstdc++ and at 24 under libc++, where it sorts the indices of a
+        tree's nodes in ascending order.
      */
     constexpr int nodes_in_star{64};
 
-    /** \brief Orders node 0 and the odd nodes, as equivalent, before the
-               other even nodes.
+    /** \brief Treats node 0 and the odd nodes as equivalent, and orders them
+               before the even nodes other than 0.
      */
     inline constexpr auto root_and_odd_nodes_first{
       [](auto i, auto j) {
@@ -46,17 +54,15 @@ namespace sequoia::testing
       }
     };
 
-    /** \brief Returns a tree whose root has the first of `weights`, with a
-               child for each of the rest, in order.
-
-        \pre `weights` is not empty.
+    /** \brief Returns a tree whose root has weight 0, with a child for each
+               of `childWeights`, in order.
      */
     template<maths::dynamic_tree Tree>
     [[nodiscard]]
-    Tree star_tree(const std::vector<int>& weights)
+    Tree star_tree(const std::vector<int>& childWeights)
     {
-      Tree tree{{weights.front()}};
-      for(const auto weight : weights | std::views::drop(1))
+      Tree tree{{0}};
+      for(const auto weight : childWeights)
       {
         tree.add_node(0, weight);
       }
@@ -64,24 +70,53 @@ namespace sequoia::testing
       return tree;
     }
 
-    /** \brief Returns the weights `0` to `nodes_in_star - 1`, each the index
-               of its node in the tree `star_tree` builds from them.
+    /** \brief Returns the weights `1` to `nodes_in_star - 1`, in ascending
+               order, so that in the tree that `star_tree` builds from them
+               each node's weight is its index.
      */
     [[nodiscard]]
-    std::vector<int> star_weights()
+    std::vector<int> star_child_weights()
     {
-      return std::views::iota(0, nodes_in_star) | std::ranges::to<std::vector>();
+      return std::views::iota(1, nodes_in_star) | std::ranges::to<std::vector>();
     }
 
-    /** \brief Returns `star_weights()`, stably sorted by
-               `root_and_odd_nodes_first`.
+    /** \brief Returns the odd weights of `star_child_weights()`, then its even
+               ones, each in ascending order.
      */
     [[nodiscard]]
-    std::vector<int> stably_sorted_star_weights()
+    std::vector<int> star_child_weights_odd_first()
     {
-      auto weights{star_weights()};
-      std::ranges::stable_sort(weights, root_and_odd_nodes_first);
+      auto weights{std::views::iota(1, nodes_in_star) | std::views::stride(2) | std::ranges::to<std::vector>()};
+      std::ranges::copy(std::views::iota(2, nodes_in_star) | std::views::stride(2), std::back_inserter(weights));
       return weights;
+    }
+
+    /** \brief Adds to `g` a self-loop at `host`, described by `description`,
+               that checks that `operation` throws std::out_of_range.
+     */
+    template<maths::dynamic_tree Tree, class Operation>
+      requires std::invocable<const Operation&, Tree&>
+    void add_refusal(tree_test& test,
+                     typename transition_checker<Tree>::transition_graph& g,
+                     const std::size_t host,
+                     std::string_view description,
+                     Operation operation)
+    {
+      const auto message{append_lines(std::format("Transition from node {} to {}", host, host), description)};
+
+      g.join(
+        host,
+        host,
+        std::string{description},
+        [&test, message, operation](Tree t) -> Tree {
+          test.check_exception_thrown<std::out_of_range>(
+            {message, no_source_location},
+            [&t, &operation]() { operation(t); }
+          );
+
+          return t;
+        }
+      );
     }
 
     inline constexpr auto by_ascending_target{
@@ -330,133 +365,142 @@ namespace sequoia::testing
     using tree_state_graph     = transition_checker_t::transition_graph;
     using edge_t               = transition_checker_t::edge;
 
+    enum tree_state : std::size_t {
+      empty,
+      root_only,
+      one_child,
+      two_children,
+      two_children_swapped,
+      star,
+      star_odd_children_first
+    };
+
     tree_state_graph g{
       {
-        {
-          edge_t{1, report("Insert the first node at 0"), [](tree_t t) {
+        {  // begin 'empty'
+          edge_t{root_only, report("Insert the first node at 0"), [](tree_t t) {
               t.insert_node(0, tree_t::npos, 42);
               return t;
             }
           },
-          edge_t{0, report("Sort an empty range of an empty tree"), [](tree_t t) {
+          edge_t{empty, report("Sort an empty range of an empty tree"), [](tree_t t) {
               t.sort_nodes(0, 0, std::ranges::greater{});
               return t;
             }
           }
-        }, // end node 0 edges
-        {
-          edge_t{1, report("Insert a node at 0 of a non-empty tree"), [this](tree_t t) {
-              check_exception_thrown<std::out_of_range>("Insert a node at 0 of a non-empty tree",
-                                                        [&t](){ t.insert_node(0, 1, -7); });
-              return t;
-            }
-          },
-          edge_t{2, report("Insert a node at 1"), [](tree_t t) { t.insert_node(1, 0, -7); return t; }}
-        }, // end node 1 edges
-        {
-          edge_t{2, report("Swap the root with another node"), [this](tree_t t) {
-              check_exception_thrown<std::out_of_range>("Swap the root with another node",
-                                                        [&t](){ t.swap_nodes(0, 1); });
-              return t;
-            }
-          },
-          edge_t{2, report("Swap another node with the root"), [this](tree_t t) {
-              check_exception_thrown<std::out_of_range>("Swap another node with the root",
-                                                        [&t](){ t.swap_nodes(1, 0); });
-              return t;
-            }
-          },
-          edge_t{2, report("Swap the root with itself"), [](tree_t t) { t.swap_nodes(0, 0); return t; }},
-          edge_t{2, report("Sort a range holding only the root"), [](tree_t t) {
+        }, // end 'empty'
+        {  // begin 'root_only'
+          edge_t{one_child, report("Insert a node at 1"), [](tree_t t) { t.insert_node(1, 0, -7); return t; }}
+        }, // end 'root_only'
+        {  // begin 'one_child'
+          edge_t{one_child, report("Swap the root with itself"), [](tree_t t) { t.swap_nodes(0, 0); return t; }},
+          edge_t{one_child, report("Sort a range holding only the root"), [](tree_t t) {
               t.sort_nodes(0, 1, std::ranges::greater{});
               return t;
             }
           },
-          edge_t{3, report("Insert a node at 2"), [](tree_t t) { t.insert_node(2, 0, 6); return t; }}
-        }, // end node 2 edges
-        {
-          edge_t{3, report("Sort a range of nodes so as to move the root"), [this](tree_t t) {
-              check_exception_thrown<std::out_of_range>("Sort a range of nodes so as to move the root",
-                                                        [&t](){ t.sort_nodes(0, 3, std::ranges::greater{}); });
-              return t;
-            }
-          },
-          edge_t{3, report("Sort all the nodes so as to move the root"), [this](tree_t t) {
-              check_exception_thrown<std::out_of_range>("Sort all the nodes so as to move the root",
-                                                        [&t](){ t.sort_nodes(std::ranges::greater{}); });
-              return t;
-            }
-          },
-          edge_t{3, report("Sort a range whose end precedes its start"), [](tree_t t) {
+          edge_t{two_children, report("Insert a node at 2"), [](tree_t t) { t.insert_node(2, 0, 6); return t; }}
+        }, // end 'one_child'
+        {  // begin 'two_children'
+          edge_t{two_children, report("Sort a range whose end precedes its start"), [](tree_t t) {
               t.sort_nodes(2, 1, std::ranges::greater{});
               return t;
             }
           },
-          edge_t{4, report("Sort a range of nodes from the root, keeping it first"), [](tree_t t) {
+          edge_t{two_children_swapped, report("Sort a range of nodes from the root, keeping it first"), [](tree_t t) {
               t.sort_nodes(0, 3, root_first_then_descending_index);
               t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
               return t;
             }
           },
-          edge_t{4, report("Sort all the nodes, keeping the root first"), [](tree_t t) {
+          edge_t{two_children_swapped, report("Sort all the nodes, keeping the root first"), [](tree_t t) {
               t.sort_nodes(root_first_then_descending_index);
               t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
               return t;
             }
           }
-        }, // end node 3 edges
-        {
-        }, // end node 4 edges
-        {
-          edge_t{6, report("Sort a range with some nodes equivalent to the root"), [](tree_t t) {
+        }, // end 'two_children'
+        {  // begin 'two_children_swapped'
+        }, // end 'two_children_swapped'
+        {  // begin 'star'
+          edge_t{star_odd_children_first, report("Sort a range with some nodes equivalent to the root"), [](tree_t t) {
               t.sort_nodes(0, t.order(), root_and_odd_nodes_first);
               t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
               return t;
             }
           },
-          edge_t{6, report("Sort all the nodes with some equivalent to the root"), [](tree_t t) {
+          edge_t{star_odd_children_first, report("Sort all the nodes with some equivalent to the root"), [](tree_t t) {
               t.sort_nodes(root_and_odd_nodes_first);
               t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
               return t;
             }
           }
-        }, // end node 5 edges
-        {
-        } // end node 6 edges
-      }, // end edges
+        }, // end 'star'
+        {  // begin 'star_odd_children_first'
+        }  // end 'star_odd_children_first'
+      },
       {
-        // empty
+        // 'empty'
         tree_t{},
-        // 42
+        // 'root_only': 42
         {report(""), initCheckFn, initializer{42}},
+        // 'one_child':
         // -7
         //  \
         //   42
         {report(""), initCheckFn, initializer{42, {{-7}}}},
+        // 'two_children':
         // -7  6
         //  \ /
         //   42
         {report(""), initCheckFn, initializer{42, {{-7}, {6}}}},
+        // 'two_children_swapped':
         //  6  -7
         //  \ /
         //   42
         {report(""), initCheckFn, initializer{42, {{6}, {-7}}}},
-        // 0 with children 1 to nodes_in_star - 1: an input, so not checked
-        star_tree<tree_t>(star_weights()),
-        // 0 with its odd children before its even ones
-        star_tree<tree_t>(stably_sorted_star_weights())
-      } // end nodes
+        // 'star': 0 with children 1 to nodes_in_star - 1; no edge reaches it
+        star_tree<tree_t>(star_child_weights()),
+        // 'star_odd_children_first': 0 with its odd children before its even ones
+        star_tree<tree_t>(star_child_weights_odd_first())
+      }
     };
 
+    add_refusal<tree_t>(*this, g, root_only, "Insert a node at 0 of a non-empty tree", [](tree_t& t) {
+      t.insert_node(0, 1, -7);
+    });
+
+    add_refusal<tree_t>(*this, g, one_child, "Swap the root with another node", [](tree_t& t) {
+      t.swap_nodes(0, 1);
+    });
+
+    add_refusal<tree_t>(*this, g, one_child, "Swap another node with the root", [](tree_t& t) {
+      t.swap_nodes(1, 0);
+    });
+
+    add_refusal<tree_t>(*this, g, two_children, "Sort a range of nodes so as to move the root", [](tree_t& t) {
+      t.sort_nodes(0, 3, std::ranges::greater{});
+    });
+
+    add_refusal<tree_t>(*this, g, two_children, "Sort all the nodes so as to move the root", [](tree_t& t) {
+      t.sort_nodes(std::ranges::greater{});
+    });
+
     auto checkerFn{
-        [this](std::string_view description, const tree_t& obtained, const tree_t& prediction) {
-          check(equality, description, obtained, prediction);
-        }
+      [this](std::string_view description,
+             const tree_t& obtained,
+             const tree_t& prediction,
+             const tree_t& parent,
+             const std::size_t host,
+             const std::size_t target) {
+        check(equality, description, obtained, prediction);
+        if(host != target)
+          check_semantics(description, prediction, parent);
+      }
     };
 
     transition_checker_t::check(report(""), g, checkerFn);
   }
-
 
   template<maths::dynamic_tree Tree>
   void tree_test::test_prune_of_absent_node()
