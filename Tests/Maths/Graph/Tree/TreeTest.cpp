@@ -467,7 +467,7 @@ namespace sequoia::testing
     );
 
     add_refusal<tree_t, std::out_of_range>(
-      *this, g, context, two_children, "Sort a range of nodes so as to move node 2 alone before the root",
+      *this, g, context, two_children, "Sort a range of nodes in which only node 2 orders before the root",
       [](tree_t& t) { t.sort_nodes(0, 3, node_2_first); }
     );
 

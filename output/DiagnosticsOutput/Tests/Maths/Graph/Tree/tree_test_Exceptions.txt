@@ -45,7 +45,7 @@ comparator orders node 1 before the root
 
 Directed tree with forward links
 Transition from node 3 to 3
-Sort a range of nodes so as to move node 2 alone before the root
+Sort a range of nodes in which only node 2 orders before the root
 Expected Exception Type:
 [std::out_of_range]
 comparator orders node 2 before the root
@@ -117,7 +117,7 @@ comparator orders node 1 before the root
 
 Directed tree with backward links
 Transition from node 3 to 3
-Sort a range of nodes so as to move node 2 alone before the root
+Sort a range of nodes in which only node 2 orders before the root
 Expected Exception Type:
 [std::out_of_range]
 comparator orders node 2 before the root
@@ -189,7 +189,7 @@ comparator orders node 1 before the root
 
 Directed tree with symmetric links
 Transition from node 3 to 3
-Sort a range of nodes so as to move node 2 alone before the root
+Sort a range of nodes in which only node 2 orders before the root
 Expected Exception Type:
 [std::out_of_range]
 comparator orders node 2 before the root
@@ -261,7 +261,7 @@ comparator orders node 1 before the root
 
 Undirected tree with symmetric links
 Transition from node 3 to 3
-Sort a range of nodes so as to move node 2 alone before the root
+Sort a range of nodes in which only node 2 orders before the root
 Expected Exception Type:
 [std::out_of_range]
 comparator orders node 2 before the root
