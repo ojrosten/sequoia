@@ -154,10 +154,11 @@ namespace sequoia::maths::graph_errors
   constexpr void check_no_node_ordered_before_root(const std::size_t last, Compare& c)
   {
     const auto nonRootNodes{std::views::iota(std::size_t{}, last) | std::views::drop(1)};
-    const auto orderedBeforeRoot{[&c](const std::size_t node) { return c(node, std::size_t{}); }};
+    const auto isOrderedBeforeRoot{[&c](const std::size_t node) { return c(node, std::size_t{}); }};
 
-    if(const auto found{std::ranges::find_if(nonRootNodes, orderedBeforeRoot)}; found != std::ranges::end(nonRootNodes))
-      throw std::out_of_range{node_ordered_before_root_message(*found)};
+    const auto firstOrderedBeforeRoot{std::ranges::find_if(nonRootNodes, isOrderedBeforeRoot)};
+    if(firstOrderedBeforeRoot != std::ranges::end(nonRootNodes))
+      throw std::out_of_range{node_ordered_before_root_message(*firstOrderedBeforeRoot)};
   }
 
   constexpr void check_edge_target_index_range(const edge_indices edgeIndices,
