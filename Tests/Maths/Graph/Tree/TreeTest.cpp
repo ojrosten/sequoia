@@ -454,6 +454,11 @@ namespace sequoia::testing
     );
 
     add_refusal<tree_t, std::out_of_range>(
+      *this, g, context, two_children, "Sort a range from the root that ends beyond the tree",
+      [](tree_t& t) { t.sort_nodes(0, 4, std::ranges::greater{}); }
+    );
+
+    add_refusal<tree_t, std::out_of_range>(
       *this, g, context, two_children, "Sort all the nodes so as to move the root",
       [](tree_t& t) { t.sort_nodes(std::ranges::greater{}); }
     );
