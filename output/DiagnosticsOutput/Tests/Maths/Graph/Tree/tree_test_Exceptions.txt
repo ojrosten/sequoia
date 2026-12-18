@@ -1,3 +1,4 @@
+Directed tree with forward links
 Transition from node 2 to 2
 Prune a node the tree lacks
 Expected Exception Type:
@@ -6,6 +7,7 @@ node index 2 out of range - graph order is 2
 
 =======================================
 
+Directed tree with forward links
 Transition from node 1 to 1
 Insert a node at 0 of a non-empty tree
 Expected Exception Type:
@@ -14,6 +16,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
+Directed tree with forward links
 Transition from node 2 to 2
 Swap the root with another node
 Expected Exception Type:
@@ -22,6 +25,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
+Directed tree with forward links
 Transition from node 2 to 2
 Swap another node with the root
 Expected Exception Type:
@@ -30,6 +34,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
+Directed tree with forward links
 Transition from node 3 to 3
 Sort a range of nodes so as to move the root
 Expected Exception Type:
@@ -38,6 +43,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
+Directed tree with forward links
 Transition from node 3 to 3
 Sort all the nodes so as to move the root
 Expected Exception Type:
@@ -46,6 +52,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
+Directed tree with backward links
 Transition from node 2 to 2
 Prune a node the tree lacks
 Expected Exception Type:
@@ -54,6 +61,7 @@ node index 2 out of range - graph order is 2
 
 =======================================
 
+Directed tree with backward links
 Transition from node 1 to 1
 Insert a node at 0 of a non-empty tree
 Expected Exception Type:
@@ -62,6 +70,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
+Directed tree with backward links
 Transition from node 2 to 2
 Swap the root with another node
 Expected Exception Type:
@@ -70,6 +79,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
+Directed tree with backward links
 Transition from node 2 to 2
 Swap another node with the root
 Expected Exception Type:
@@ -78,6 +88,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
+Directed tree with backward links
 Transition from node 3 to 3
 Sort a range of nodes so as to move the root
 Expected Exception Type:
@@ -86,6 +97,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
+Directed tree with backward links
 Transition from node 3 to 3
 Sort all the nodes so as to move the root
 Expected Exception Type:
@@ -94,6 +106,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
+Directed tree with symmetric links
 Transition from node 2 to 2
 Prune a node the tree lacks
 Expected Exception Type:
@@ -102,6 +115,7 @@ node index 2 out of range - graph order is 2
 
 =======================================
 
+Directed tree with symmetric links
 Transition from node 1 to 1
 Insert a node at 0 of a non-empty tree
 Expected Exception Type:
@@ -110,6 +124,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
+Directed tree with symmetric links
 Transition from node 2 to 2
 Swap the root with another node
 Expected Exception Type:
@@ -118,6 +133,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
+Directed tree with symmetric links
 Transition from node 2 to 2
 Swap another node with the root
 Expected Exception Type:
@@ -126,6 +142,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
+Directed tree with symmetric links
 Transition from node 3 to 3
 Sort a range of nodes so as to move the root
 Expected Exception Type:
@@ -134,6 +151,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
+Directed tree with symmetric links
 Transition from node 3 to 3
 Sort all the nodes so as to move the root
 Expected Exception Type:
@@ -142,6 +160,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
+Undirected tree with symmetric links
 Transition from node 2 to 2
 Prune a node the tree lacks
 Expected Exception Type:
@@ -150,6 +169,7 @@ node index 2 out of range - graph order is 2
 
 =======================================
 
+Undirected tree with symmetric links
 Transition from node 1 to 1
 Insert a node at 0 of a non-empty tree
 Expected Exception Type:
@@ -158,6 +178,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
+Undirected tree with symmetric links
 Transition from node 2 to 2
 Swap the root with another node
 Expected Exception Type:
@@ -166,6 +187,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
+Undirected tree with symmetric links
 Transition from node 2 to 2
 Swap another node with the root
 Expected Exception Type:
@@ -174,6 +196,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
+Undirected tree with symmetric links
 Transition from node 3 to 3
 Sort a range of nodes so as to move the root
 Expected Exception Type:
@@ -182,6 +205,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
+Undirected tree with symmetric links
 Transition from node 3 to 3
 Sort all the nodes so as to move the root
 Expected Exception Type:
@@ -190,7 +214,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 560
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 561
 Subtrees beneath a node the tree lacks
 
 Expected Exception Type:
@@ -199,7 +223,7 @@ node index 4 out of range - graph order is 4
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 575
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 576
 root_weight of an empty tree's adaptor
 
 Expected Exception Type:
@@ -208,7 +232,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 577
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 578
 root_weight_iter of an empty tree's adaptor
 
 Expected Exception Type:
@@ -217,7 +241,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 586
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 587
 root_weight of an adaptor at a node its tree has lost
 
 Expected Exception Type:
@@ -226,7 +250,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 590
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 591
 mutate_root_weight of an adaptor beyond the end of its tree
 
 Expected Exception Type:

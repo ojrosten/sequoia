@@ -13,10 +13,12 @@
 #include "sequoia/TestFramework/StateTransitionUtilities.hpp"
 
 #include <algorithm>
+#include <format>
 #include <iterator>
 #include <ranges>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace sequoia::testing
@@ -90,6 +92,20 @@ namespace sequoia::testing
       auto weights{std::views::iota(1, nodes_in_star) | std::views::stride(2) | std::ranges::to<std::vector>()};
       std::ranges::copy(std::views::iota(2, nodes_in_star) | std::views::stride(2), std::back_inserter(weights));
       return weights;
+    }
+
+    /** \brief Returns a description of `Tree`, such as "Directed tree with
+               forward links".
+     */
+    template<maths::dynamic_tree Tree>
+    [[nodiscard]]
+    std::string tree_description()
+    {
+      constexpr std::string_view links{  (Tree::link_dir == tree_link_direction::forward)  ? "forward"
+                                       : (Tree::link_dir == tree_link_direction::backward) ? "backward"
+                                                                                            : "symmetric"};
+
+      return std::format("{} tree with {} links", is_directed(Tree::flavour) ? "Directed" : "Undirected", links);
     }
 
     inline constexpr auto by_ascending_target{
@@ -176,6 +192,8 @@ namespace sequoia::testing
   {
     using tree_t = Tree;
     using initializer = tree_initializer<int>;
+
+    const auto context{tree_description<tree_t>()};
 
     auto initCheckFn{
       [this](std::string_view message, const tree_t& t, initializer i) {
@@ -265,7 +283,7 @@ namespace sequoia::testing
     };
 
     add_refusal<tree_t, std::out_of_range>(
-      *this, g, "", 2, "Prune a node the tree lacks",
+      *this, g, context, 2, "Prune a node the tree lacks",
       [](tree_t& t) { t.prune(2); }
     );
 
@@ -282,7 +300,7 @@ namespace sequoia::testing
       }
     };
 
-    transition_checker_t::check(report(""), g, checkerFn);
+    transition_checker_t::check(report(context), g, checkerFn);
   }
 
   template<maths::dynamic_tree Tree>
@@ -290,6 +308,8 @@ namespace sequoia::testing
   {
     using tree_t      = Tree;
     using initializer = tree_initializer<int>;
+
+    const auto context{tree_description<tree_t>()};
 
     auto initCheckFn{
       [this](std::string_view message, const tree_t& t, initializer i) {
@@ -403,27 +423,27 @@ namespace sequoia::testing
     };
 
     add_refusal<tree_t, std::out_of_range>(
-      *this, g, "", root_only, "Insert a node at 0 of a non-empty tree",
+      *this, g, context, root_only, "Insert a node at 0 of a non-empty tree",
       [](tree_t& t) { t.insert_node(0, 1, -7); }
     );
 
     add_refusal<tree_t, std::out_of_range>(
-      *this, g, "", one_child, "Swap the root with another node",
+      *this, g, context, one_child, "Swap the root with another node",
       [](tree_t& t) { t.swap_nodes(0, 1); }
     );
 
     add_refusal<tree_t, std::out_of_range>(
-      *this, g, "", one_child, "Swap another node with the root",
+      *this, g, context, one_child, "Swap another node with the root",
       [](tree_t& t) { t.swap_nodes(1, 0); }
     );
 
     add_refusal<tree_t, std::out_of_range>(
-      *this, g, "", two_children, "Sort a range of nodes so as to move the root",
+      *this, g, context, two_children, "Sort a range of nodes so as to move the root",
       [](tree_t& t) { t.sort_nodes(0, 3, std::ranges::greater{}); }
     );
 
     add_refusal<tree_t, std::out_of_range>(
-      *this, g, "", two_children, "Sort all the nodes so as to move the root",
+      *this, g, context, two_children, "Sort all the nodes so as to move the root",
       [](tree_t& t) { t.sort_nodes(std::ranges::greater{}); }
     );
 
@@ -440,7 +460,7 @@ namespace sequoia::testing
       }
     };
 
-    transition_checker_t::check(report(""), g, checkerFn);
+    transition_checker_t::check(report(context), g, checkerFn);
   }
 
   void tree_test::test_unweighted_trees()
