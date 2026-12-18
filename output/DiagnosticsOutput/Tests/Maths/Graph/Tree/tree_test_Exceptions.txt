@@ -214,7 +214,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 554
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 548
 Subtrees beneath a node the tree lacks
 
 Expected Exception Type:
@@ -223,7 +223,7 @@ node index 4 out of range - graph order is 4
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 569
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 563
 root_weight of an empty tree's adaptor
 
 Expected Exception Type:
@@ -232,7 +232,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 571
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 565
 root_weight_iter of an empty tree's adaptor
 
 Expected Exception Type:
@@ -241,7 +241,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 580
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 574
 root_weight of an adaptor at a node its tree has lost
 
 Expected Exception Type:
@@ -250,7 +250,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 584
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 578
 mutate_root_weight of an adaptor beyond the end of its tree
 
 Expected Exception Type:

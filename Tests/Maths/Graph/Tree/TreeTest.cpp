@@ -8,6 +8,7 @@
 #include "TreeTest.hpp"
 
 #include "Maths/Graph/GraphRefusalTestingUtilities.hpp"
+#include "Maths/Graph/GraphSortStabilityTestingUtilities.hpp"
 
 #include "sequoia/Maths/Graph/DynamicTree.hpp"
 #include "sequoia/TestFramework/StateTransitionUtilities.hpp"
@@ -37,22 +38,12 @@ namespace sequoia::testing
       [](std::size_t i, std::size_t j) { return (i == 0) ? (j != 0) : ((j != 0) && (i > j)); }
     };
 
-    /** \brief The number of nodes in the star trees that check that the
-               tree's node sort is stable.
-
-        std::ranges::sort need not be stable. It first reorders nodes that
-        `root_and_odd_nodes_first` treats as equivalent at 17 nodes under
-        libstdc++ and at 24 under libc++, where it sorts the indices of a
-        tree's nodes in ascending order.
-     */
-    constexpr int nodes_in_star{64};
-
     /** \brief Treats node 0 and the odd nodes as equivalent, and orders them
                before the even nodes other than 0.
      */
     inline constexpr auto root_and_odd_nodes_first{
-      [](auto i, auto j) {
-        auto isOtherEven{[](auto n) { return (n != 0) && (n % 2 == 0); }};
+      [](std::size_t i, std::size_t j) {
+        auto isOtherEven{[](std::size_t n) { return (n != 0) && (n % 2 == 0); }};
         return !isOtherEven(i) && isOtherEven(j);
       }
     };
@@ -73,14 +64,15 @@ namespace sequoia::testing
       return tree;
     }
 
-    /** \brief Returns the weights `1` to `nodes_in_star - 1`, in ascending
-               order, so that in the tree that `star_tree` builds from them
-               each node's weight is its index.
+    /** \brief Returns the weights `1` to `stability_check_node_count - 1`,
+               in ascending order, so that, in the tree that `star_tree`
+               builds from them, each node's weight is its index.
      */
     [[nodiscard]]
     std::vector<int> star_child_weights()
     {
-      return std::views::iota(1, nodes_in_star) | std::ranges::to<std::vector>();
+      constexpr int order{stability_check_node_count};
+      return std::views::iota(1, order) | std::ranges::to<std::vector>();
     }
 
     /** \brief Returns the odd weights of `star_child_weights()`, then its even
@@ -89,8 +81,9 @@ namespace sequoia::testing
     [[nodiscard]]
     std::vector<int> star_child_weights_odd_first()
     {
-      auto weights{std::views::iota(1, nodes_in_star) | std::views::stride(2) | std::ranges::to<std::vector>()};
-      std::ranges::copy(std::views::iota(2, nodes_in_star) | std::views::stride(2), std::back_inserter(weights));
+      constexpr int order{stability_check_node_count};
+      auto weights{std::views::iota(1, order) | std::views::stride(2) | std::ranges::to<std::vector>()};
+      std::ranges::copy(std::views::iota(2, order) | std::views::stride(2), std::back_inserter(weights));
       return weights;
     }
 
@@ -432,9 +425,10 @@ namespace sequoia::testing
         //  \ /
         //   42
         {report(""), initCheckFn, initializer{42, {{6}, {-7}}}},
-        // 'star': 0 with children 1 to nodes_in_star - 1; no edge reaches it
+        // 'star': node 0, with children 1 to stability_check_node_count - 1;
+        // no transition leads to it
         star_tree<tree_t>(star_child_weights()),
-        // 'star_odd_children_first': 0 with its odd children before its even ones
+        // 'star_odd_children_first': as 'star', with the odd children first
         star_tree<tree_t>(star_child_weights_odd_first())
       }
     };
