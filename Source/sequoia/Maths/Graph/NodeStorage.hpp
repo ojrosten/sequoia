@@ -8,12 +8,16 @@
 #pragma once
 
 /** \file
-    \brief Classes to allow homogeneous treatment of graphs with empty/non-empty node weights.
+    \brief Classes to allow homogeneous treatment of graphs with
+           empty/non-empty node weights.
 
-    These classes are designed to be inherited from publically, in order that graphs may aggregate
-    the interface of the node storage. For empty node weights, the node storage specialization
-    is itself empty, meaning that empty base class optimization will ensure that no space is
-    wasted.
+    These classes are designed to be inherited from publicly, in order that
+    graphs may aggregate the interface of the node storage. For empty node
+    weights, the node storage specialization is itself empty, so that the
+    empty base optimization can give it no space in a graph. MSVC does so
+    for an empty base that follows another base only where the deriving
+    class is declared with SEQUOIA_MSVC_EMPTY_BASE_HACK, as graph_primitive
+    is.
 
  */
 
@@ -21,6 +25,7 @@
 #include "sequoia/Core/ContainerUtilities/Iterator.hpp"
 #include "sequoia/Core/Numeric/IntegerConversions.hpp"
 #include "sequoia/Maths/Graph/EdgesAndNodesUtilities.hpp"
+#include "sequoia/Maths/Graph/GraphErrors.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -126,26 +131,31 @@ namespace sequoia::maths
       return node_weights();
     }
 
+    /** \brief Sets the node weight at `pos` to `w`.
+
+        \throws std::out_of_range if `pos` is `cend_node_weights()`. A
+        refusal leaves the weights unchanged.
+     */
     template<class W>
     constexpr void set_node_weight(const_iterator pos, W w)
     {
-      if(pos == cend_node_weights()) throw std::out_of_range("node_storage::set_node_weight - index out of range!\n");
+      const auto index{index_of(pos)};
+      graph_errors::check_node_index_range(size(), index);
 
-      const auto index{numeric::unchecked_conversion_to<size_type>(std::ranges::distance(cbegin_node_weights(), pos))};
       m_NodeWeights[index] = std::move(w);
     }
 
     /** \brief Applies `fn` to the node weight at `pos`, and returns the result.
 
-        \throws std::out_of_range if `pos` is `cend_node_weights()`
+        \throws std::out_of_range if `pos` is `cend_node_weights()`.
      */
     template<class Fn>
       requires std::invocable<Fn&, weight_type&>
     constexpr std::invoke_result_t<Fn&, weight_type&> mutate_node_weight(const_iterator pos, Fn fn)
     {
-      if(pos == cend_node_weights()) throw std::out_of_range("node_storage::mutate_node_weight - index out of range!\n");
+      const auto index{index_of(pos)};
+      graph_errors::check_node_index_range(size(), index);
 
-      const auto index{numeric::unchecked_conversion_to<size_type>(std::ranges::distance(cbegin_node_weights(), pos))};
       return std::invoke(fn, m_NodeWeights[index]);
     }
 
@@ -212,11 +222,15 @@ namespace sequoia::maths
       std::ranges::swap(m_NodeWeights, rhs.m_NodeWeights);
     }
 
-    // TO DO: consider throwing semantics
+    /** \brief Swaps the weights of nodes `i` and `j`.
+
+        \throws std::out_of_range if `i`, `j` or both are not less than
+        `size()`. A refusal leaves the weights unchanged.
+     */
+    // TODO: consider throwing semantics
     constexpr void swap_nodes(const size_type i, const size_type j)
     {
-      if((i >= size()) || (j >= size()))
-        throw std::out_of_range("node_storage::swap - index out of range");
+      graph_errors::check_node_index_range(size(), i, j);
 
       std::ranges::swap(m_NodeWeights[i], m_NodeWeights[j]);
     }
@@ -270,16 +284,27 @@ namespace sequoia::maths
       return cbegin_node_weights() + std::ranges::distance(m_NodeWeights.begin(), iter);
     }
 
+    /** \brief Erases the node weight at `pos`.
+
+        \throws std::out_of_range if `pos` is `cend_node_weights()`. A
+        refusal leaves the weights unchanged.
+     */
     const_iterator erase_node(const_iterator pos)
     {
-      if(pos == cend_node_weights()) throw std::out_of_range("Attempting to erase a node which does not exist");
+      graph_errors::check_node_index_range(size(), index_of(pos));
 
       return const_iterator{m_NodeWeights.erase(pos)};
     }
 
+    /** \brief Erases the node weights from `first` up to, but not
+               including, `last`.
+
+        \throws std::out_of_range if `first` is beyond `last`. A refusal
+        leaves the weights unchanged.
+     */
     const_iterator erase_nodes(const_iterator first, const_iterator last)
     {
-      if(first > last) throw std::out_of_range("Attempting to erase a range of nodes with first > last");
+      graph_errors::check_node_range_not_reversed(index_of(first), index_of(last));
 
       return const_iterator{m_NodeWeights.erase(first, last)};
     }
@@ -290,7 +315,13 @@ namespace sequoia::maths
     }
 
   private:
-    node_weight_container_type m_NodeWeights;
+    node_weight_container_type m_NodeWeights{};
+
+    [[nodiscard]]
+    constexpr size_type index_of(const_iterator pos) const
+    {
+      return numeric::unchecked_conversion_to<size_type>(std::ranges::distance(cbegin_node_weights(), pos));
+    }
   };
 
   template<class Weight, class Container = std::vector<Weight>>

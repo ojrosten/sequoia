@@ -3,7 +3,7 @@ Target index of edge out of range
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity:: [node: 0, edge: 0]: target index 1 out of range - max index is 1
+edge 0 of node 0: target index 1 out of range - graph order is 1
 
 =======================================
 
@@ -12,241 +12,259 @@ Mismatched loop
 
 Expected Exception Type:
 [std::logic_error]
-connectivity::connectivity_base: Odd number of loop edges for node 0
+odd number of loop partial edges for node 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 174
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 176
+Target index of edge out of range, for an edge listed before one in range
+
+Expected Exception Type:
+[std::out_of_range]
+edge 0 of node 0: target index 2 out of range - graph order is 2
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 179
 Mismatched partial edges
 
 Expected Exception Type:
 [std::logic_error]
-connectivity::connectivity_base: Node 0's edge to node 1 has no reciprocal
-
-=======================================
-
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 175
-Mismatched loop
-
-Expected Exception Type:
-[std::logic_error]
-connectivity::connectivity_base: Odd number of loop edges for node 1
+node 0's edge to node 1 has no reciprocal
 
 =======================================
 
 Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 180
-A partial edge with no reciprocal
+Mismatched loop
 
 Expected Exception Type:
 [std::logic_error]
-connectivity::connectivity_base: Node 0's edge to node 2 has no reciprocal
+odd number of loop partial edges for node 1
 
 =======================================
 
 Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 185
-Parallel partial edges with no reciprocal
+A partial edge with no reciprocal
 
 Expected Exception Type:
 [std::logic_error]
-connectivity::connectivity_base: Node 0's 2 edges to node 2 have no reciprocal
+node 0's edge to node 2 has no reciprocal
 
 =======================================
 
 Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 190
+Parallel partial edges with no reciprocal
+
+Expected Exception Type:
+[std::logic_error]
+node 0's 2 edges to node 2 have no reciprocal
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 195
 More partial edges one way than the other
 
 Expected Exception Type:
 [std::logic_error]
-connectivity::connectivity_base: Node 0 has 2 edges to node 2, but node 2 has 1 to node 0
+node 0 has 2 edges to node 2, but node 2 has 1 to node 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 201
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 206
 Fewer partial edges one way than the other
 
 Expected Exception Type:
 [std::logic_error]
-connectivity::connectivity_base: Node 2 has 2 edges to node 1, but node 1 has 1 to node 2
+node 2 has 2 edges to node 1, but node 1 has 1 to node 2
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 226
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 231
 cbegin_edges throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::cbegin_edges: node index 0 out of range - graph order is 0
+node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 234
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 239
 cend_edges throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::cend_edges: node index 0 out of range - graph order is 0
+node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 242
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 247
 crbegin_edges throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::crbegin_edges: node index 0 out of range - graph order is 0
+node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 250
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 255
 crend_edges throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::crend_edges: node index 0 out of range - graph order is 0
+node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 258
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 263
 cedges throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::cedges: node index 0 out of range - graph order is 0
+node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 266
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 272
 swapping nodes throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::swap_nodes: at least one node index [0, 0] out of range - graph order is 0
+node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 274
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 283
 swapping edges throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::cedges: node index 0 out of range - graph order is 0
+node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 282
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 294
 joining nodes throws for empty graph
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::join: at least one node index [0, 0] out of range - graph order is 0
+node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 316
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 305
+erasing a node throws for empty graph
+
+Expected Exception Type:
+[std::out_of_range]
+node index 0 out of range - graph order is 0
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 341
 cbegin_edges throws when index is out of range
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::cbegin_edges: node index 1 out of range - graph order is 1
+node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 324
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 349
 cend_edges throws when index is out of range
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::cend_edges: node index 1 out of range - graph order is 1
+node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 332
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 357
 crbegin_edges throws when index is out of range
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::crbegin_edges: node index 1 out of range - graph order is 1
+node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 340
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 365
 crend_edges throws when index is out of range
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::crend_edges: node index 1 out of range - graph order is 1
+node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 348
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 373
 cedges throws when index is out of range
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::cedges: node index 1 out of range - graph order is 1
+node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 356
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 382
 swapping nodes throws if first index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::swap_nodes: at least one node index [1, 0] out of range - graph order is 1
+node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 364
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 393
 swapping nodes throws if second index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::swap_nodes: at least one node index [0, 1] out of range - graph order is 1
+node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 372
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 404
 joining nodes throws if first index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::join: at least one node index [1, 0] out of range - graph order is 1
+node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 380
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 415
 joining nodes throws if second index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::join: at least one node index [0, 1] out of range - graph order is 1
+node index 1 out of range - graph order is 1
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 534
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 572
 swapping edges throws for first edge index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-swap_edges: edge index 2 out of range for node 0, which has 2 edge(s)
+edge index 2 out of range - node 0 has 2 edge(s)
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 542
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 583
 swapping edges throws for second edge index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-swap_edges: edge index 2 out of range for node 0, which has 2 edge(s)
+edge index 3 out of range - node 0 has 2 edge(s)
 
 =======================================
 
-Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 550
+Tests/Maths/Graph/Dynamic/Undirected/DynamicUndirectedGraphTestingUtilities.hpp, Line 594
 swapping edges throws for node index out of range
 
 Expected Exception Type:
 [std::out_of_range]
-connectivity::cedges: node index 1 out of range - graph order is 1
+node index 1 out of range - graph order is 1
 
 =======================================
 

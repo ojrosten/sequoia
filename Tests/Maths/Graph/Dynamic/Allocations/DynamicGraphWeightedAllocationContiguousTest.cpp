@@ -118,6 +118,13 @@ namespace sequoia::testing
                     allocation_info{edge_partitions_alloc_getter<Graph>{}, {0_c, {1_c, 1_mu}, {1_anp, 1_awp}}},
                     allocation_info{node_alloc_getter<Graph>{}, {0_c, {1_c, 1_mu}, {1_anp, 1_awp}}});
 
+    check_exception_thrown<std::logic_error>(
+      "More node weights than lists of edges",
+      [](){
+        return Graph{{{}}, edge_allocator{}, edge_partitions_allocator{}, {{1.0, -1.0}, {1.0, -1.0}}, node_allocator{}};
+      }
+    );
+
     Graph g2{};
 
     if constexpr (GraphFlavour == graph_flavour::directed)

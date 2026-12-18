@@ -13,8 +13,8 @@
 
 #include "sequoia/Core/Numeric/IntegerConversions.hpp"
 #include "sequoia/Maths/Graph/DynamicGraph.hpp"
-#include "sequoia/Maths/Graph/DynamicGraphTraversals.hpp"
 #include "sequoia/Maths/Graph/GraphErrors.hpp"
+#include "sequoia/Maths/Graph/GraphTraversalFunctions.hpp"
 
 #include <cstddef>
 #include <ranges>
@@ -72,7 +72,7 @@ namespace sequoia::maths
     tree_base(const tree_base&)            = default;
     tree_base& operator=(const tree_base&) = default;
 
-    // TO DO: think about depth-like vs breadth-like initialization
+    // TODO: think about depth-like vs breadth-like initialization
     tree_base(tree_initializer<NodeWeight> tree)
       : base_type{tree, tree_link_direction_constant<TreeLinkDir>{}}
     {}
@@ -92,7 +92,7 @@ namespace sequoia::maths
     size_type insert_node(const size_type pos, const size_type parent, Args&&... args)
     {
       if((pos == 0) && (this->order() > 0))
-        throw std::out_of_range{graph_errors::root_displacement_message("insert_node")};
+        throw std::out_of_range{graph_errors::root_displacement_message()};
 
       return base_type::insert_node_to_tree(tree_link_direction_constant<TreeLinkDir>{}, pos, parent, std::forward<Args>(args)...);
     }
@@ -103,7 +103,7 @@ namespace sequoia::maths
      */
     void prune(const size_type node)
     {
-      graph_errors::check_node_index_range("prune", this->order(), node);
+      graph_errors::check_node_index_range(this->order(), node);
 
       const auto isInSubtree{subtree_membership(node, tree_link_direction_constant<link_dir>{})};
 
@@ -121,7 +121,7 @@ namespace sequoia::maths
     constexpr void swap_nodes(const edge_index_type i, const edge_index_type j)
     {
       if((i != j) && ((i == 0) || (j == 0)))
-        throw std::out_of_range{graph_errors::root_displacement_message("swap_nodes")};
+        throw std::out_of_range{graph_errors::root_displacement_message()};
 
       base_type::swap_nodes(i, j);
     }
@@ -153,7 +153,7 @@ namespace sequoia::maths
 
       auto destinations{base_type::node_sort_destinations(first, last, std::move(c))};
       if(destinations[0] != 0)
-        throw std::out_of_range{graph_errors::root_displacement_message("sort_nodes")};
+        throw std::out_of_range{graph_errors::root_displacement_message()};
 
       base_type::permute_nodes(std::move(destinations));
     }
@@ -374,7 +374,7 @@ namespace sequoia::maths
   auto root_weight_iter(const basic_tree_adaptor<T>& adaptor)
   {
     const auto& tree{adaptor.tree()};
-    graph_errors::check_node_index_range("root_weight_iter", tree.order(), adaptor.node());
+    graph_errors::check_node_index_range(tree.order(), adaptor.node());
 
     return tree.cbegin_node_weights() + numeric::unchecked_conversion_to<std::ptrdiff_t>(adaptor.node());
   }

@@ -1,0 +1,81 @@
+Tests/Maths/Graph/Dynamic/Allocations/DynamicGraphWeightedAllocationContiguousTest.cpp, Line 122
+More node weights than lists of edges
+
+Expected Exception Type:
+[std::logic_error]
+2 node weight(s), but 1 list(s) of edges
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/Allocations/DynamicGraphWeightedAllocationContiguousTest.cpp, Line 122
+More node weights than lists of edges
+
+Expected Exception Type:
+[std::logic_error]
+2 node weight(s), but 1 list(s) of edges
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/Allocations/DynamicGraphWeightedAllocationContiguousTest.cpp, Line 122
+More node weights than lists of edges
+
+Expected Exception Type:
+[std::logic_error]
+2 node weight(s), but 1 list(s) of edges
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/Allocations/DynamicGraphWeightedAllocationContiguousTest.cpp, Line 122
+More node weights than lists of edges
+
+Expected Exception Type:
+[std::logic_error]
+2 node weight(s), but 1 list(s) of edges
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/Allocations/DynamicGraphWeightedAllocationContiguousTest.cpp, Line 122
+More node weights than lists of edges
+
+Expected Exception Type:
+[std::logic_error]
+2 node weight(s), but 1 list(s) of edges
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/Allocations/DynamicGraphWeightedAllocationContiguousTest.cpp, Line 122
+More node weights than lists of edges
+
+Expected Exception Type:
+[std::logic_error]
+2 node weight(s), but 1 list(s) of edges
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/Allocations/DynamicGraphWeightedAllocationContiguousTest.cpp, Line 122
+More node weights than lists of edges
+
+Expected Exception Type:
+[std::logic_error]
+2 node weight(s), but 1 list(s) of edges
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/Allocations/DynamicGraphWeightedAllocationContiguousTest.cpp, Line 122
+More node weights than lists of edges
+
+Expected Exception Type:
+[std::logic_error]
+2 node weight(s), but 1 list(s) of edges
+
+=======================================
+
+Tests/Maths/Graph/Dynamic/Allocations/DynamicGraphWeightedAllocationContiguousTest.cpp, Line 122
+More node weights than lists of edges
+
+Expected Exception Type:
+[std::logic_error]
+2 node weight(s), but 1 list(s) of edges
+
+=======================================
+
