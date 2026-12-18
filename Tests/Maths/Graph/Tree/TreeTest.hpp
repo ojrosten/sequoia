@@ -23,16 +23,32 @@ namespace sequoia::testing
 
     void run_tests();
   private:
+    void test_constraints();
+
+    template<maths::dynamic_tree Tree>
+    void test_sort_nodes_constraints();
+
+    void test_forest_beneath_constraints();
+
+    void test_root_order_check_constraints();
+
+    void test_node_weighted_trees();
+
+    template<maths::dynamic_tree Tree>
+    void test_node_weighted_trees_of();
 
     template<maths::dynamic_tree Tree>
     void test_tree();
 
     template<maths::dynamic_tree Tree>
+    void test_root_fixed_at_zero();
+
+    void test_unweighted_trees();
+
+    template<maths::dynamic_tree Tree>
     void test_tree_unweighted_nodes();
 
     void test_forest_ranges();
-
-    void test_forest_beneath_constraints();
 
     void test_adaptors_at_absent_nodes();
   };
