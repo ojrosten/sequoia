@@ -16,6 +16,7 @@
 #include "sequoia/Maths/Graph/GraphErrors.hpp"
 #include "sequoia/Maths/Graph/GraphTraversalFunctions.hpp"
 
+#include <algorithm>
 #include <cstddef>
 #include <ranges>
 
@@ -151,14 +152,16 @@ namespace sequoia::maths
       requires nodes_sortable_by_v<Compare>
     constexpr void sort_nodes(const edge_index_type first, const edge_index_type last, Compare c)
     {
-      if(last <= first)
-        return;
+      if((first == 0) && (last > 0))
+      {
+        graph_errors::check_node_range_end(this->order(), last);
 
-      auto destinations{base_type::node_sort_destinations(first, last, std::move(c))};
-      if(destinations[0] != 0)
-        throw std::out_of_range{graph_errors::root_displacement_message()};
+        const auto ordersBeforeRoot{[&c](const edge_index_type n) { return c(n, edge_index_type{}); }};
+        if(std::ranges::any_of(std::views::iota(edge_index_type{1}, last), ordersBeforeRoot))
+          throw std::out_of_range{graph_errors::root_displacement_message()};
+      }
 
-      base_type::permute_nodes(std::move(destinations));
+      base_type::sort_nodes(first, last, std::move(c));
     }
 
     using base_type::swap_edges;
