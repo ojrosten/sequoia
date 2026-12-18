@@ -161,11 +161,6 @@ namespace sequoia::testing
     test_root_fixed_at_zero<directed_tree<tree_link_direction::symmetric, null_weight, int>>();
     test_root_fixed_at_zero<undirected_tree<tree_link_direction::symmetric, null_weight, int>>();
 
-    test_prune_of_absent_node<directed_tree<tree_link_direction::forward, null_weight, int>>();
-    test_prune_of_absent_node<directed_tree<tree_link_direction::backward, null_weight, int>>();
-    test_prune_of_absent_node<directed_tree<tree_link_direction::symmetric, null_weight, int>>();
-    test_prune_of_absent_node<undirected_tree<tree_link_direction::symmetric, null_weight, int>>();
-
     test_forest_ranges();
     test_sort_nodes_constraints<directed_tree<tree_link_direction::forward, null_weight, int>>();
     test_sort_nodes_constraints<directed_tree<tree_link_direction::backward, null_weight, int>>();
@@ -268,11 +263,19 @@ namespace sequoia::testing
       } // end nodes
     };
 
+    add_refusal<tree_t>(*this, g, 2, "Prune a node the tree lacks", [](tree_t& t) { t.prune(2); });
+
     auto checkerFn{
-        [this](std::string_view description, const tree_t& obtained, const tree_t& prediction, const tree_t& parent) {
-          check(equality, description, obtained, prediction);
+      [this](std::string_view description,
+             const tree_t& obtained,
+             const tree_t& prediction,
+             const tree_t& parent,
+             const std::size_t host,
+             const std::size_t target) {
+        check(equality, description, obtained, prediction);
+        if(host != target)
           check_semantics(description, prediction, parent);
-        }
+      }
     };
 
     transition_checker_t::check(report(""), g, checkerFn);
@@ -500,15 +503,6 @@ namespace sequoia::testing
     };
 
     transition_checker_t::check(report(""), g, checkerFn);
-  }
-
-  template<maths::dynamic_tree Tree>
-  void tree_test::test_prune_of_absent_node()
-  {
-    // 42 with child -7
-    Tree tree{{42, {{-7}}}};
-
-    check_exception_thrown<std::out_of_range>("Prune a node the tree lacks", [&tree](){ tree.prune(2); });
   }
 
   void tree_test::test_forest_ranges()

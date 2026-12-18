@@ -1,3 +1,35 @@
+Transition from node 2 to 2
+Prune a node the tree lacks
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Transition from node 2 to 2
+Prune a node the tree lacks
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Transition from node 2 to 2
+Prune a node the tree lacks
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Transition from node 2 to 2
+Prune a node the tree lacks
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
 Transition from node 1 to 1
 Insert a node at 0 of a non-empty tree
 Expected Exception Type:
@@ -158,43 +190,7 @@ a tree's root is node 0, and may not move
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 511
-Prune a node the tree lacks
-
-Expected Exception Type:
-[std::out_of_range]
-node index 2 out of range - graph order is 2
-
-=======================================
-
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 511
-Prune a node the tree lacks
-
-Expected Exception Type:
-[std::out_of_range]
-node index 2 out of range - graph order is 2
-
-=======================================
-
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 511
-Prune a node the tree lacks
-
-Expected Exception Type:
-[std::out_of_range]
-node index 2 out of range - graph order is 2
-
-=======================================
-
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 511
-Prune a node the tree lacks
-
-Expected Exception Type:
-[std::out_of_range]
-node index 2 out of range - graph order is 2
-
-=======================================
-
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 530
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 524
 Subtrees beneath a node the tree lacks
 
 Expected Exception Type:
@@ -203,7 +199,7 @@ node index 4 out of range - graph order is 4
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 566
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 560
 root_weight of an empty tree's adaptor
 
 Expected Exception Type:
@@ -212,7 +208,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 568
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 562
 root_weight_iter of an empty tree's adaptor
 
 Expected Exception Type:
@@ -221,7 +217,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 577
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 571
 root_weight of an adaptor at a node its tree has lost
 
 Expected Exception Type:
@@ -230,7 +226,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 581
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 575
 mutate_root_weight of an adaptor beyond the end of its tree
 
 Expected Exception Type:

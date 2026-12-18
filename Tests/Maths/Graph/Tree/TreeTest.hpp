@@ -33,9 +33,6 @@ namespace sequoia::testing
     template<maths::dynamic_tree Tree>
     void test_root_fixed_at_zero();
 
-    template<maths::dynamic_tree Tree>
-    void test_prune_of_absent_node();
-
     void test_forest_ranges();
 
     template<maths::dynamic_tree Tree>
