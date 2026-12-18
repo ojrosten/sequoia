@@ -24,11 +24,11 @@
 
 namespace sequoia::maths
 {
-  /** \brief A graph whose node operations keep it a tree, rooted at node 0.
+  /** \brief A graph that offers a tree's node operations, and keeps its
+             root at node 0.
 
-      Every node but the root joins the tree as the child of a node already
-      in it, and leaves it with its descendants. A node operation that would
-      move the root throws std::out_of_range instead.
+      A node operation that would move the root throws std::out_of_range
+      instead.
    */
   template
   <
@@ -85,15 +85,16 @@ namespace sequoia::maths
       return base_type::add_node_to_tree(tree_link_direction_constant<TreeLinkDir>{}, parent, std::forward<Args>(args)...);
     }
 
-    /** \brief Inserts at `pos` a child of `parent`, as
-               `graph_primitive::insert_node` inserts a node, and returns
-               `pos`.
+    /** \brief Inserts a node at `pos`, as `graph_primitive::insert_node`
+               does, and returns `pos`.
 
         In an empty tree, the node is the root, and `parent` goes unused.
+        Where `parent` is less than `pos`, the node is a child of node
+        `parent`.
 
         \throws std::out_of_range if `pos` is 0 and the tree is not empty,
-        as well as where `graph_primitive::insert_node` throws one. These
-        refusals leave the tree unchanged.
+        or if `pos` exceeds `order()`. Either refusal leaves the tree
+        unchanged.
      */
     template<class... Args>
       requires is_initializable_v<NodeWeight, Args...>
@@ -109,9 +110,9 @@ namespace sequoia::maths
 
         The remaining nodes keep their relative order, and take the indices
         from 0 up. Each keeps its remaining edges, in their order, and,
-        where the tree has node weights, its weight. Every edge to such a
-        node targets the node's new index. Unless `node` is 0, node 0 is
-        still the root.
+        where the tree has node weights, its weight. Every edge to a
+        remaining node targets that node's new index. Unless `node` is 0,
+        node 0 is still the root.
 
         \throws std::out_of_range if the tree lacks `node`. A refusal leaves
         the tree unchanged.
@@ -187,7 +188,7 @@ namespace sequoia::maths
     tree_base& operator=(tree_base&&) noexcept = default;
   private:
     /** \brief Returns, for each node, whether the node is `node` or one of
-               its descendants.
+               `node`'s descendants.
      */
     template<tree_link_direction Dir>
       requires (Dir != tree_link_direction::backward)
