@@ -218,14 +218,14 @@ namespace sequoia::testing
 
   void tree_test::test_root_order_check_constraints()
   {
-    using lvalue_comparison_t = bool(*)(std::size_t&, std::size_t&);
-    using rvalue_comparison_t = bool(*)(std::size_t&&, std::size_t&&);
-    using void_result_t       = void(*)(std::size_t, std::size_t);
+    using lvalue_comparison_t      = bool(*)(std::size_t&, std::size_t&);
+    using rvalue_comparison_t      = bool(*)(std::size_t&&, std::size_t&&);
+    using void_result_comparison_t = void(*)(std::size_t, std::size_t);
 
-    STATIC_CHECK( root_order_check_callable_v<std::ranges::greater>);
-    STATIC_CHECK( root_order_check_callable_v<lvalue_comparison_t>);
-    STATIC_CHECK(!root_order_check_callable_v<rvalue_comparison_t>);
-    STATIC_CHECK(!root_order_check_callable_v<void_result_t>);
+    STATIC_CHECK( root_order_check_callable_v<    std::ranges::greater>);
+    STATIC_CHECK( root_order_check_callable_v<     lvalue_comparison_t>);
+    STATIC_CHECK(!root_order_check_callable_v<     rvalue_comparison_t>);
+    STATIC_CHECK(!root_order_check_callable_v<void_result_comparison_t>);
 
     STATIC_CHECK(
       []() {

@@ -8,8 +8,8 @@
 #pragma once
 
 /** \file
-    \brief Builders of tree error messages, and checks of the node
-           operations that would move a tree's root
+    \brief Builders of tree error messages, and checks that refuse the
+           node operations that would move a tree's root
 
     The checks serve trees, whose root is node 0. A check that refuses
     throws `std::out_of_range`, holding the message that the check's
@@ -46,8 +46,8 @@ namespace sequoia::maths::tree_errors
       throw std::out_of_range{root_moving_swap_message(i, j)};
   }
 
-  /** \brief Throws if `c` orders any of the nodes 1 to `last - 1` before
-             node 0.
+  /** \brief Throws `std::out_of_range` if `c` orders any of the nodes 1 to
+             `last - 1` before node 0.
 
       The exception's message names the first such node.
    */
