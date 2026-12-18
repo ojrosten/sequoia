@@ -505,7 +505,8 @@ namespace sequoia::testing
     );
 
     add_refusal<tree_t, std::out_of_range>(
-      *this, g, context, two_children, "Sort a range of nodes in which the comparator orders only node 2 before the root",
+      *this, g, context, two_children,
+      "Sort a range of nodes in which the comparator orders only node 2 before the root",
       [](tree_t& t) { t.sort_nodes(0, 3, node_2_first); }
     );
 
