@@ -385,6 +385,12 @@ namespace sequoia::testing
               t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
               return t;
             }
+          },
+          edge_t{two_children_swapped, report("Swap the two children"), [](tree_t t) {
+              t.swap_nodes(1, 2);
+              t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
+              return t;
+            }
           }
         }, // end 'two_children'
         {  // begin 'two_children_swapped'
