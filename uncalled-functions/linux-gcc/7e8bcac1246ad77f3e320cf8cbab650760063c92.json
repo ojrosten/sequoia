@@ -1,0 +1,18 @@
+{
+  "clean": true,
+  "commit": "7e8bcac1246ad77f3e320cf8cbab650760063c92",
+  "run": {
+    "url": "https://github.com/ojrosten/sequoia/actions/runs/50422339203/attempts/1"
+  },
+  "toolchain": {
+    "demanglers": [
+      "Ubuntu LLVM version 22.1.2",
+      "GNU c++filt 2.46"
+    ],
+    "tools": [
+      "g++-15 15.2.0",
+      "lcov: LCOV version 2.6-0"
+    ]
+  },
+  "uncalled_functions": 5
+}
