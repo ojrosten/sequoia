@@ -11,6 +11,7 @@
     \brief Underlying class for the various different graph flavour.
  */
 
+#include "sequoia/Algorithms/Algorithms.hpp"
 #include "sequoia/Maths/Graph/Connectivity.hpp"
 #include "sequoia/Maths/Graph/GraphTraits.hpp"
 #include "sequoia/Core/Numeric/IntegerConversions.hpp"
@@ -44,23 +45,22 @@ namespace sequoia
     template<tree_link_direction d>
     struct tree_link_direction_constant : std::integral_constant<tree_link_direction, d> {};
 
-    using symmetric_tree_type = tree_link_direction_constant<tree_link_direction::symmetric>;
-    using forward_tree_type   = tree_link_direction_constant<tree_link_direction::forward>;
-    using backward_tree_type  = tree_link_direction_constant<tree_link_direction::backward>;
+    using backward_tree_type = tree_link_direction_constant<tree_link_direction::backward>;
 
     template<network Connectivity, class Nodes>
     class SEQUOIA_MSVC_EMPTY_BASE_HACK graph_primitive : public Connectivity, public Nodes
     {
     private:
       using node_weight_type = Nodes::weight_type;
-
+    public:
       template<class Compare>
       constexpr static bool nodes_sortable_by_v{
            !heterogeneous_nodes<graph_primitive>
-        && std::sortable<std::ranges::iterator_t<std::vector<typename Connectivity::edge_index_type>>, Compare>
+        && merge_sortable<std::ranges::iterator_t<std::vector<typename Connectivity::edge_index_type>>,
+                          Compare,
+                          std::identity>
       };
 
-    public:
       using connectivity_type = Connectivity;
       using nodes_type        = Nodes;
       using edge_init_type    = Connectivity::edge_init_type;
@@ -170,8 +170,10 @@ namespace sequoia
           Every edge that targeted `i` targets `j`, and every edge that
           targeted `j` targets `i`.
 
+          Gives the strong exception guarantee in the case below.
+
           \throws std::out_of_range if `i`, `j` or both are not less than
-          `order()`. A refusal leaves the graph unchanged.
+          `order()`.
        */
       constexpr void swap_nodes(edge_index_type i, edge_index_type j)
       {
@@ -197,14 +199,18 @@ namespace sequoia
                  compares two nodes given their indices.
 
           Every call of `c` precedes any change to the graph, so `c` reads
-          the graph as it was. Each node keeps its weight and its edges, the
-          edges in their order.
+          the graph as it was. Nodes which `c` treats as equivalent keep their
+          relative order. Each node keeps its weight and its edges, the edges
+          in their order.
 
           \pre `c` is a strict weak ordering on the indices `first` to `last - 1`,
                and does not modify the graph.
 
+          Gives the strong exception guarantee if `c` throws, and in the case
+          below.
+
           \throws std::out_of_range if `first < last` and `last` exceeds
-          `order()`. If `c` throws, the graph is unchanged.
+          `order()`.
        */
       template<class Compare>
         requires nodes_sortable_by_v<Compare>
@@ -218,7 +224,7 @@ namespace sequoia
         const auto sortedNodes{
           [first, last, &c]() {
             auto nodes{std::views::iota(first, last) | std::ranges::to<std::vector>()};
-            std::ranges::sort(nodes, std::move(c));
+            sequoia::stable_sort(nodes, std::move(c));
             return nodes;
           }()
         };
@@ -585,8 +591,9 @@ namespace sequoia
           its edges and, where the graph has node weights, its weight. Every
           edge to such a node targets the node's new index.
 
-          \throws std::out_of_range if `pos` exceeds `order()`. A refusal
-          leaves the graph unchanged.
+          Gives the strong exception guarantee in the case below.
+
+          \throws std::out_of_range if `pos` exceeds `order()`.
        */
       template<class... Args>
       size_type insert_node(const size_type pos, Args&&... args)
@@ -606,8 +613,9 @@ namespace sequoia
           its remaining edges and, where the graph has node weights, its
           weight. Every edge to such a node targets the node's new index.
 
-          \throws std::out_of_range if `node` is not less than `order()`. A
-          refusal leaves the graph unchanged.
+          Gives the strong exception guarantee in the case below.
+
+          \throws std::out_of_range if `node` is not less than `order()`.
        */
       void erase_node(const size_type node)
       {

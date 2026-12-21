@@ -6,6 +6,7 @@ sequoia_init()
 
 set(SourceList
     Maths/Graph/GraphErrors.cpp
+    Maths/Graph/TreeErrors.cpp
     Parsing/CommandLineArguments.cpp
     Parsing/CommandLineMessages.cpp
     PlatformSpecific/Helpers.cpp

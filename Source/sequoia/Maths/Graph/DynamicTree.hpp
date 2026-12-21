@@ -14,12 +14,21 @@
 #include "sequoia/Core/Numeric/IntegerConversions.hpp"
 #include "sequoia/Maths/Graph/DynamicGraph.hpp"
 #include "sequoia/Maths/Graph/GraphErrors.hpp"
+#include "sequoia/Maths/Graph/GraphTraversalFunctions.hpp"
+#include "sequoia/Maths/Graph/TreeErrors.hpp"
 
 #include <cstddef>
 #include <ranges>
+#include <stdexcept>
+#include <vector>
 
 namespace sequoia::maths
 {
+  /** \brief A graph that offers a tree's node operations, and keeps its
+             root at node 0.
+
+      A node operation that would displace the root throws instead.
+   */
   template
   <
     graph_flavour Flavour,
@@ -53,7 +62,8 @@ namespace sequoia::maths
           NodeWeightStorage
         >;
   public:
-    using size_type = base_type::size_type;
+    using size_type       = base_type::size_type;
+    using edge_index_type = base_type::edge_index_type;
 
     constexpr static tree_link_direction link_dir{TreeLinkDir};
 
@@ -74,88 +84,166 @@ namespace sequoia::maths
       return base_type::add_node_to_tree(tree_link_direction_constant<TreeLinkDir>{}, parent, std::forward<Args>(args)...);
     }
 
+    /** \brief Inserts a node at `pos`, as `graph_primitive::insert_node`
+               does, and returns `pos`.
+
+        In an empty tree, `parent` goes unused. Where `parent` is less than
+        `pos`, the node is a child of node `parent`.
+
+        Gives the strong exception guarantee in each case below.
+
+        \throws std::out_of_range if `pos` exceeds `order()`.
+
+        \throws std::invalid_argument if `pos` is 0 and the tree is not
+        empty.
+     */
     template<class... Args>
       requires is_initializable_v<NodeWeight, Args...>
     size_type insert_node(const size_type pos, const size_type parent, Args&&... args)
     {
+      tree_errors::check_insertion_not_displacing_root(this->order(), pos);
+
       return base_type::insert_node_to_tree(tree_link_direction_constant<TreeLinkDir>{}, pos, parent, std::forward<Args>(args)...);
     }
 
+    /** \brief Removes `node` and its descendants.
+
+        The remaining nodes keep their relative order, and take the indices
+        from 0 up. Each keeps its remaining edges, in their order, and,
+        where the tree has node weights, its weight. Every edge to a
+        remaining node targets that node's new index.
+
+        Gives the strong exception guarantee in the case below.
+
+        \throws std::out_of_range if the tree lacks `node`.
+     */
     void prune(const size_type node)
     {
-      prune(node, tree_link_direction_constant<link_dir>{});
+      graph_errors::check_node_index_range(this->order(), node);
+
+      const auto isInSubtree{subtree_membership(node, tree_link_direction_constant<link_dir>{})};
+
+      // Highest index first: erasing a node shifts every higher index down
+      for(const size_type i : std::views::iota(size_type{}, this->order()) | std::views::reverse)
+      {
+        if(isInSubtree[i])
+          this->erase_node(i);
+      }
+    }
+
+    /** \brief Swaps nodes `i` and `j`, as `graph_primitive::swap_nodes`
+               does.
+
+        Gives the strong exception guarantee in each case below.
+
+        \throws std::out_of_range if `i`, `j` or both are not less than
+        `order()`.
+
+        \throws std::invalid_argument if `i` and `j` are both less than
+        `order()`, they differ, and one of them is 0.
+     */
+    constexpr void swap_nodes(const edge_index_type i, const edge_index_type j)
+    {
+      graph_errors::check_node_index_range(this->order(), i, j);
+      tree_errors::check_swap_not_displacing_root(i, j);
+
+      base_type::swap_nodes(i, j);
+    }
+
+    /** \brief Sorts all the nodes, as `sort_nodes(0, order(), c)` does. */
+    template<class Compare>
+      requires base_type::template nodes_sortable_by_v<Compare>
+    constexpr void sort_nodes(Compare c)
+    {
+      sort_nodes(edge_index_type{}, numeric::unchecked_conversion_to<edge_index_type>(this->order()), std::move(c));
+    }
+
+    /** \brief Sorts the nodes `first` to `last - 1`, as
+               `graph_primitive::sort_nodes` does.
+
+        Gives the strong exception guarantee if `c` throws, and in each case
+        below.
+
+        \throws std::out_of_range if `first < last` and `last` exceeds
+        `order()`.
+
+        \throws std::invalid_argument if `last` does not exceed `order()`,
+        node 0 is in the range, and `c` orders some node of the range before
+        node 0.
+     */
+    template<class Compare>
+      requires base_type::template nodes_sortable_by_v<Compare>
+    constexpr void sort_nodes(const edge_index_type first, const edge_index_type last, Compare c)
+    {
+      if((first == 0) && (last > 0))
+      {
+        graph_errors::check_node_range_end(this->order(), last);
+        tree_errors::check_no_node_ordered_before_root(last, c);
+      }
+
+      base_type::sort_nodes(first, last, std::move(c));
     }
 
     using base_type::swap_edges;
     using base_type::sort_edges;
     using base_type::stable_sort_edges;
-    using base_type::swap_nodes;
-    using base_type::sort_nodes;
   protected:
     ~tree_base() = default;
 
     tree_base(tree_base&&) noexcept = default;
     tree_base& operator=(tree_base&&) noexcept = default;
   private:
-    void prune(const size_type node, forward_tree_type ftt)
+    /** \brief Returns, for each node, whether the node is `node` or one of
+               `node`'s descendants.
+     */
+    template<tree_link_direction Dir>
+      requires (Dir != tree_link_direction::backward)
+    [[nodiscard]]
+    std::vector<bool> subtree_membership(const size_type node, tree_link_direction_constant<Dir>) const
     {
-      while(std::ranges::distance(this->crbegin_edges(node), this->crend_edges(node)))
-      {
-        const auto target{this->crbegin_edges(node)->target_node()};
-        prune(target, ftt);
-      }
+      std::vector<bool> isInSubtree(this->order(), false);
+      bool withinSubtree{};
 
-      this->erase_node(node);
+      traverse(depth_first,
+               *this,
+               ignore_disconnected_t{},
+               [node, &isInSubtree, &withinSubtree](const size_type n) {
+                 if(n == node)
+                   withinSubtree = true;
+
+                 isInSubtree[n] = withinSubtree;
+               },
+               [node, &withinSubtree](const size_type n) {
+                 if(n == node)
+                   withinSubtree = false;
+               });
+
+      return isInSubtree;
     }
 
-    void prune(const size_type node, symmetric_tree_type stt)
+    [[nodiscard]]
+    std::vector<bool> subtree_membership(const size_type node, backward_tree_type) const
     {
-      const std::ptrdiff_t offset{node == 0 ? 0 : 1};
+      std::vector<bool> isInSubtree(this->order(), false);
+      isInSubtree[node] = true;
 
-      while(std::ranges::distance(this->crbegin_edges(node), this->crend_edges(node)) > offset)
-      {
-        const auto target{this->crbegin_edges(node)->target_node()};
-        prune(target, stt);
-      }
-
-      this->erase_node(node);
-    }
-
-    void prune(const size_type node, backward_tree_type btt)
-    {
-      if(node >= this->order()) return;
-
-      std::vector<bool> toDelete(this->order(), false);
-      toDelete[node] = true;
-
-      for(size_type i{}; i < this->order(); ++i)
-      {
-        if(!toDelete[i]) prune(i, toDelete, btt);
-      }
-
-      for(size_type i{}; i < toDelete.size(); ++i)
-      {
-        // Erase nodes with the highest indicies first
-        const auto j{toDelete.size() - 1 - i};
-        if(toDelete[j]) this->erase_node(j);
-      }
-    }
-
-    void prune(const size_type node, std::vector<bool>& toDelete, backward_tree_type btt)
-    {
-      if(auto begin{this->cbegin_edges(node)};  begin != this->cend_edges(node))
-      {
-        const auto target{begin->target_node()};
-        if(toDelete[target])
-        {
-          toDelete[node] = true;
+      auto markIfParentIsInSubtree{
+        [this, &isInSubtree](const size_type n) {
+          if(const auto toParent{this->cbegin_edges(n)};
+             (toParent != this->cend_edges(n)) && isInSubtree[toParent->target_node()])
+          {
+            isInSubtree[n] = true;
+          }
         }
-        else
-        {
-          prune(target, toDelete, btt);
-          if(toDelete[target]) toDelete[node] = true;
-        }
-      }
+      };
+
+      // Each link leads to a parent, so the search finishes with a node's
+      // parent before it finishes with the node. No link leads from the root,
+      // so find_disconnected_t has the search start again, at the first node
+      // not yet found, until it has found every node
+      traverse(depth_first, *this, find_disconnected_t{}, null_func_obj{}, markIfParentIsInSubtree);
+
+      return isInSubtree;
     }
   };
 
@@ -307,7 +395,10 @@ namespace sequoia::maths
     return *root_weight_iter(adaptor);
   }
 
-  /** \throws std::out_of_range if `adaptor` is at a node its tree lacks. */
+  /** Gives the strong exception guarantee in the case below.
+
+      \throws std::out_of_range if `adaptor` is at a node its tree lacks.
+   */
   template<dynamic_tree T, class Fn>
     requires std::invocable<Fn&, typename T::node_weight_type&>
   std::invoke_result_t<Fn&, typename T::node_weight_type&> mutate_root_weight(basic_tree_adaptor<T>& adaptor, Fn fn)

@@ -1,4 +1,508 @@
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 228
+Directed tree with forward links
+Transition from node 2 to 2
+Prune a node the tree lacks
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Directed tree with forward links
+Transition from node 1 to 1
+Insert a node at 0 of a non-empty tree
+Expected Exception Type:
+[std::invalid_argument]
+insertion at position 0 would displace the root - graph order is 1
+
+=======================================
+
+Directed tree with forward links
+Transition from node 2 to 2
+Insert a node at 0 of a tree of two nodes
+Expected Exception Type:
+[std::invalid_argument]
+insertion at position 0 would displace the root - graph order is 2
+
+=======================================
+
+Directed tree with forward links
+Transition from node 2 to 2
+Insert a node beyond the end of the tree
+Expected Exception Type:
+[std::out_of_range]
+insertion position 3 out of range - graph order is 2
+
+=======================================
+
+Directed tree with forward links
+Transition from node 2 to 2
+Swap the root with another node
+Expected Exception Type:
+[std::invalid_argument]
+swap of node 0 with node 1 would displace the root
+
+=======================================
+
+Directed tree with forward links
+Transition from node 2 to 2
+Swap another node with the root
+Expected Exception Type:
+[std::invalid_argument]
+swap of node 1 with node 0 would displace the root
+
+=======================================
+
+Directed tree with forward links
+Transition from node 2 to 2
+Swap the root with a node the tree lacks
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Directed tree with forward links
+Transition from node 2 to 2
+Swap an absent node with the root
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Directed tree with forward links
+Transition from node 3 to 3
+Sort a range of nodes by a comparator that orders both children before the root
+Expected Exception Type:
+[std::invalid_argument]
+comparator orders node 1 before the root
+
+=======================================
+
+Directed tree with forward links
+Transition from node 3 to 3
+Sort a range of nodes by a comparator that orders only node 2 before the root
+Expected Exception Type:
+[std::invalid_argument]
+comparator orders node 2 before the root
+
+=======================================
+
+Directed tree with forward links
+Transition from node 3 to 3
+Sort a range from the root that ends beyond the tree
+Expected Exception Type:
+[std::out_of_range]
+range end 4 exceeds graph order 3
+
+=======================================
+
+Directed tree with forward links
+Transition from node 3 to 3
+Sort a range that starts after the root and ends beyond the tree
+Expected Exception Type:
+[std::out_of_range]
+range end 4 exceeds graph order 3
+
+=======================================
+
+Directed tree with forward links
+Transition from node 3 to 3
+Sort all the nodes by a comparator that orders both children before the root
+Expected Exception Type:
+[std::invalid_argument]
+comparator orders node 1 before the root
+
+=======================================
+
+Directed tree with forward links
+Transition from node 3 to 3
+Sort all the nodes by a comparator that throws on comparing the children
+Expected Exception Type:
+[std::runtime_error]
+Neither node is the root
+
+=======================================
+
+Directed tree with backward links
+Transition from node 2 to 2
+Prune a node the tree lacks
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Directed tree with backward links
+Transition from node 1 to 1
+Insert a node at 0 of a non-empty tree
+Expected Exception Type:
+[std::invalid_argument]
+insertion at position 0 would displace the root - graph order is 1
+
+=======================================
+
+Directed tree with backward links
+Transition from node 2 to 2
+Insert a node at 0 of a tree of two nodes
+Expected Exception Type:
+[std::invalid_argument]
+insertion at position 0 would displace the root - graph order is 2
+
+=======================================
+
+Directed tree with backward links
+Transition from node 2 to 2
+Insert a node beyond the end of the tree
+Expected Exception Type:
+[std::out_of_range]
+insertion position 3 out of range - graph order is 2
+
+=======================================
+
+Directed tree with backward links
+Transition from node 2 to 2
+Swap the root with another node
+Expected Exception Type:
+[std::invalid_argument]
+swap of node 0 with node 1 would displace the root
+
+=======================================
+
+Directed tree with backward links
+Transition from node 2 to 2
+Swap another node with the root
+Expected Exception Type:
+[std::invalid_argument]
+swap of node 1 with node 0 would displace the root
+
+=======================================
+
+Directed tree with backward links
+Transition from node 2 to 2
+Swap the root with a node the tree lacks
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Directed tree with backward links
+Transition from node 2 to 2
+Swap an absent node with the root
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Directed tree with backward links
+Transition from node 3 to 3
+Sort a range of nodes by a comparator that orders both children before the root
+Expected Exception Type:
+[std::invalid_argument]
+comparator orders node 1 before the root
+
+=======================================
+
+Directed tree with backward links
+Transition from node 3 to 3
+Sort a range of nodes by a comparator that orders only node 2 before the root
+Expected Exception Type:
+[std::invalid_argument]
+comparator orders node 2 before the root
+
+=======================================
+
+Directed tree with backward links
+Transition from node 3 to 3
+Sort a range from the root that ends beyond the tree
+Expected Exception Type:
+[std::out_of_range]
+range end 4 exceeds graph order 3
+
+=======================================
+
+Directed tree with backward links
+Transition from node 3 to 3
+Sort a range that starts after the root and ends beyond the tree
+Expected Exception Type:
+[std::out_of_range]
+range end 4 exceeds graph order 3
+
+=======================================
+
+Directed tree with backward links
+Transition from node 3 to 3
+Sort all the nodes by a comparator that orders both children before the root
+Expected Exception Type:
+[std::invalid_argument]
+comparator orders node 1 before the root
+
+=======================================
+
+Directed tree with backward links
+Transition from node 3 to 3
+Sort all the nodes by a comparator that throws on comparing the children
+Expected Exception Type:
+[std::runtime_error]
+Neither node is the root
+
+=======================================
+
+Directed tree with symmetric links
+Transition from node 2 to 2
+Prune a node the tree lacks
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Directed tree with symmetric links
+Transition from node 1 to 1
+Insert a node at 0 of a non-empty tree
+Expected Exception Type:
+[std::invalid_argument]
+insertion at position 0 would displace the root - graph order is 1
+
+=======================================
+
+Directed tree with symmetric links
+Transition from node 2 to 2
+Insert a node at 0 of a tree of two nodes
+Expected Exception Type:
+[std::invalid_argument]
+insertion at position 0 would displace the root - graph order is 2
+
+=======================================
+
+Directed tree with symmetric links
+Transition from node 2 to 2
+Insert a node beyond the end of the tree
+Expected Exception Type:
+[std::out_of_range]
+insertion position 3 out of range - graph order is 2
+
+=======================================
+
+Directed tree with symmetric links
+Transition from node 2 to 2
+Swap the root with another node
+Expected Exception Type:
+[std::invalid_argument]
+swap of node 0 with node 1 would displace the root
+
+=======================================
+
+Directed tree with symmetric links
+Transition from node 2 to 2
+Swap another node with the root
+Expected Exception Type:
+[std::invalid_argument]
+swap of node 1 with node 0 would displace the root
+
+=======================================
+
+Directed tree with symmetric links
+Transition from node 2 to 2
+Swap the root with a node the tree lacks
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Directed tree with symmetric links
+Transition from node 2 to 2
+Swap an absent node with the root
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Directed tree with symmetric links
+Transition from node 3 to 3
+Sort a range of nodes by a comparator that orders both children before the root
+Expected Exception Type:
+[std::invalid_argument]
+comparator orders node 1 before the root
+
+=======================================
+
+Directed tree with symmetric links
+Transition from node 3 to 3
+Sort a range of nodes by a comparator that orders only node 2 before the root
+Expected Exception Type:
+[std::invalid_argument]
+comparator orders node 2 before the root
+
+=======================================
+
+Directed tree with symmetric links
+Transition from node 3 to 3
+Sort a range from the root that ends beyond the tree
+Expected Exception Type:
+[std::out_of_range]
+range end 4 exceeds graph order 3
+
+=======================================
+
+Directed tree with symmetric links
+Transition from node 3 to 3
+Sort a range that starts after the root and ends beyond the tree
+Expected Exception Type:
+[std::out_of_range]
+range end 4 exceeds graph order 3
+
+=======================================
+
+Directed tree with symmetric links
+Transition from node 3 to 3
+Sort all the nodes by a comparator that orders both children before the root
+Expected Exception Type:
+[std::invalid_argument]
+comparator orders node 1 before the root
+
+=======================================
+
+Directed tree with symmetric links
+Transition from node 3 to 3
+Sort all the nodes by a comparator that throws on comparing the children
+Expected Exception Type:
+[std::runtime_error]
+Neither node is the root
+
+=======================================
+
+Undirected tree with symmetric links
+Transition from node 2 to 2
+Prune a node the tree lacks
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Undirected tree with symmetric links
+Transition from node 1 to 1
+Insert a node at 0 of a non-empty tree
+Expected Exception Type:
+[std::invalid_argument]
+insertion at position 0 would displace the root - graph order is 1
+
+=======================================
+
+Undirected tree with symmetric links
+Transition from node 2 to 2
+Insert a node at 0 of a tree of two nodes
+Expected Exception Type:
+[std::invalid_argument]
+insertion at position 0 would displace the root - graph order is 2
+
+=======================================
+
+Undirected tree with symmetric links
+Transition from node 2 to 2
+Insert a node beyond the end of the tree
+Expected Exception Type:
+[std::out_of_range]
+insertion position 3 out of range - graph order is 2
+
+=======================================
+
+Undirected tree with symmetric links
+Transition from node 2 to 2
+Swap the root with another node
+Expected Exception Type:
+[std::invalid_argument]
+swap of node 0 with node 1 would displace the root
+
+=======================================
+
+Undirected tree with symmetric links
+Transition from node 2 to 2
+Swap another node with the root
+Expected Exception Type:
+[std::invalid_argument]
+swap of node 1 with node 0 would displace the root
+
+=======================================
+
+Undirected tree with symmetric links
+Transition from node 2 to 2
+Swap the root with a node the tree lacks
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Undirected tree with symmetric links
+Transition from node 2 to 2
+Swap an absent node with the root
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Undirected tree with symmetric links
+Transition from node 3 to 3
+Sort a range of nodes by a comparator that orders both children before the root
+Expected Exception Type:
+[std::invalid_argument]
+comparator orders node 1 before the root
+
+=======================================
+
+Undirected tree with symmetric links
+Transition from node 3 to 3
+Sort a range of nodes by a comparator that orders only node 2 before the root
+Expected Exception Type:
+[std::invalid_argument]
+comparator orders node 2 before the root
+
+=======================================
+
+Undirected tree with symmetric links
+Transition from node 3 to 3
+Sort a range from the root that ends beyond the tree
+Expected Exception Type:
+[std::out_of_range]
+range end 4 exceeds graph order 3
+
+=======================================
+
+Undirected tree with symmetric links
+Transition from node 3 to 3
+Sort a range that starts after the root and ends beyond the tree
+Expected Exception Type:
+[std::out_of_range]
+range end 4 exceeds graph order 3
+
+=======================================
+
+Undirected tree with symmetric links
+Transition from node 3 to 3
+Sort all the nodes by a comparator that orders both children before the root
+Expected Exception Type:
+[std::invalid_argument]
+comparator orders node 1 before the root
+
+=======================================
+
+Undirected tree with symmetric links
+Transition from node 3 to 3
+Sort all the nodes by a comparator that throws on comparing the children
+Expected Exception Type:
+[std::runtime_error]
+Neither node is the root
+
+=======================================
+
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 654
 Subtrees beneath a node the tree lacks
 
 Expected Exception Type:
@@ -7,7 +511,7 @@ node index 4 out of range - graph order is 4
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 251
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 669
 root_weight of an empty tree's adaptor
 
 Expected Exception Type:
@@ -16,7 +520,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 253
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 671
 root_weight_iter of an empty tree's adaptor
 
 Expected Exception Type:
@@ -25,7 +529,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 262
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 680
 root_weight of an adaptor at a node its tree has lost
 
 Expected Exception Type:
@@ -34,7 +538,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 266
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 684
 mutate_root_weight of an adaptor beyond the end of its tree
 
 Expected Exception Type:

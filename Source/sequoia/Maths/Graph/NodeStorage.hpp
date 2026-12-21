@@ -133,8 +133,9 @@ namespace sequoia::maths
 
     /** \brief Sets the node weight at `pos` to `w`.
 
-        \throws std::out_of_range if `pos` is `cend_node_weights()`. A
-        refusal leaves the weights unchanged.
+        Gives the strong exception guarantee in the case below.
+
+        \throws std::out_of_range if `pos` is `cend_node_weights()`.
      */
     template<class W>
     constexpr void set_node_weight(const_iterator pos, W w)
@@ -146,6 +147,8 @@ namespace sequoia::maths
     }
 
     /** \brief Applies `fn` to the node weight at `pos`, and returns the result.
+
+        Gives the strong exception guarantee in the case below.
 
         \throws std::out_of_range if `pos` is `cend_node_weights()`.
      */
@@ -224,8 +227,10 @@ namespace sequoia::maths
 
     /** \brief Swaps the weights of nodes `i` and `j`.
 
+        Gives the strong exception guarantee in the case below.
+
         \throws std::out_of_range if `i`, `j` or both are not less than
-        `size()`. A refusal leaves the weights unchanged.
+        `size()`.
      */
     // TODO: consider throwing semantics
     constexpr void swap_nodes(const size_type i, const size_type j)
@@ -286,8 +291,9 @@ namespace sequoia::maths
 
     /** \brief Erases the node weight at `pos`.
 
-        \throws std::out_of_range if `pos` is `cend_node_weights()`. A
-        refusal leaves the weights unchanged.
+        Gives the strong exception guarantee in the case below.
+
+        \throws std::out_of_range if `pos` is `cend_node_weights()`.
      */
     const_iterator erase_node(const_iterator pos)
     {
@@ -299,8 +305,9 @@ namespace sequoia::maths
     /** \brief Erases the node weights from `first` up to, but not
                including, `last`.
 
-        \throws std::out_of_range if `first` is beyond `last`. A refusal
-        leaves the weights unchanged.
+        Gives the strong exception guarantee in the case below.
+
+        \throws std::out_of_range if `first` is beyond `last`.
      */
     const_iterator erase_nodes(const_iterator first, const_iterator last)
     {

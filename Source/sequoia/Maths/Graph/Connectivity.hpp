@@ -465,11 +465,11 @@ namespace sequoia
       // TODO: change semantics to non-throwing?
       /** \brief Swaps the `i`th and the `j`th of `node`'s edges.
 
+          Gives the strong exception guarantee in each case below.
+
           \throws std::out_of_range if one or more of these holds:
           - `node` is not less than `order()`;
           - `i` or `j` is not less than the number of `node`'s edges.
-
-          A refusal leaves the graph unchanged.
        */
       constexpr void swap_edges(edge_index_type node, edge_index_type i, edge_index_type j)
       {
@@ -489,8 +489,10 @@ namespace sequoia
           Every edge that targeted `i` targets `j`, and every edge that
           targeted `j` targets `i`.
 
+          Gives the strong exception guarantee in the case below.
+
           \throws std::out_of_range if `i`, `j` or both are not less than
-          `order()`. A refusal leaves the connectivity unchanged.
+          `order()`.
        */
       // TODO: change semantics to non-throwing?
       constexpr void swap_nodes(edge_index_type i, edge_index_type j)
@@ -708,8 +710,9 @@ namespace sequoia
           its remaining edges. Every edge to such a node targets the node's
           new index.
 
-          \throws std::out_of_range if `node` is not less than `order()`. A
-          refusal leaves the connectivity unchanged.
+          Gives the strong exception guarantee in the case below.
+
+          \throws std::out_of_range if `node` is not less than `order()`.
        */
       void erase_node(const size_type node)
       {
@@ -775,8 +778,10 @@ namespace sequoia
       /** \brief Joins `node1` to `node2`; for a graph that is not directed,
                  the edge's partner joins `node2` to `node1`.
 
+          Gives the strong exception guarantee in the case below.
+
           \throws std::out_of_range if `node1`, `node2` or both are not less
-          than `order()`. A refusal leaves the graph unchanged.
+          than `order()`.
        */
       template<class... Args>
         requires (    std::is_empty_v<edge_meta_data_type>
@@ -796,8 +801,10 @@ namespace sequoia
       /** \brief Joins `node1` to `node2`; for a graph that is not directed,
                  the edge's partner joins `node2` to `node1`.
 
+          Gives the strong exception guarantee in the case below.
+
           \throws std::out_of_range if `node1`, `node2` or both are not less
-          than `order()`. A refusal leaves the graph unchanged.
+          than `order()`.
        */
       template<class... Args>
         requires (   !std::is_empty_v<edge_meta_data_type>
@@ -855,8 +862,10 @@ namespace sequoia
           `pos2` is a position among the node's edges with the first half
           among them.
 
+          Gives the strong exception guarantee in the case below.
+
           \throws std::out_of_range if `pos2` exceeds one more than the
-          number of the node's edges. A refusal leaves the graph unchanged.
+          number of the node's edges.
        */
       template<class... Args>
         requires (    std::is_empty_v<edge_meta_data_type>
@@ -879,8 +888,10 @@ namespace sequoia
           `pos2` is a position among the node's edges with the first half
           among them.
 
+          Gives the strong exception guarantee in the case below.
+
           \throws std::out_of_range if `pos2` exceeds one more than the
-          number of the node's edges. A refusal leaves the graph unchanged.
+          number of the node's edges.
        */
       template<class... Args>
         requires (   !std::is_empty_v<edge_meta_data_type>
