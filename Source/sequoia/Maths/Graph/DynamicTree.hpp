@@ -124,7 +124,7 @@ namespace sequoia::maths
       const auto isInSubtree{subtree_membership(node, tree_link_direction_constant<link_dir>{})};
 
       // Highest index first: erasing a node shifts every higher index down
-      for(const auto i : std::views::iota(size_type{}, this->order()) | std::views::reverse)
+      for(const size_type i : std::views::iota(size_type{}, this->order()) | std::views::reverse)
       {
         if(isInSubtree[i])
           this->erase_node(i);
@@ -207,13 +207,13 @@ namespace sequoia::maths
       traverse(depth_first,
                *this,
                ignore_disconnected_t{},
-               [node, &isInSubtree, &withinSubtree](const auto n) {
+               [node, &isInSubtree, &withinSubtree](const size_type n) {
                  if(n == node)
                    withinSubtree = true;
 
                  isInSubtree[n] = withinSubtree;
                },
-               [node, &withinSubtree](const auto n) {
+               [node, &withinSubtree](const size_type n) {
                  if(n == node)
                    withinSubtree = false;
                });
@@ -244,7 +244,7 @@ namespace sequoia::maths
     {
       if(auto begin{this->cbegin_edges(node)};  begin != this->cend_edges(node))
       {
-        const auto target{begin->target_node()};
+        const edge_index_type target{begin->target_node()};
         if(isInSubtree[target])
         {
           isInSubtree[node] = true;

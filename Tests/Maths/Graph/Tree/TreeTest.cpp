@@ -64,7 +64,7 @@ namespace sequoia::testing
     Tree star_tree(const std::vector<int>& childWeights)
     {
       Tree tree{{0}};
-      for(const auto weight : childWeights)
+      for(const int weight : childWeights)
       {
         tree.add_node(0, weight);
       }

@@ -73,7 +73,7 @@ namespace sequoia::testing
     std::size_t position{};
     for(std::size_t remainder{}; remainder < stability_check_equivalence_class_count; ++remainder)
     {
-      for(auto weight{remainder};
+      for(std::size_t weight{remainder};
           weight < stability_check_node_count;
           weight += stability_check_equivalence_class_count)
       {
@@ -93,7 +93,7 @@ namespace sequoia::testing
   G edgeless_graph_with_node_weights(const stability_check_weights_type& weights)
   {
     G g{};
-    for(const auto weight : weights)
+    for(const std::size_t weight : weights)
     {
       g.add_node(weight);
     }
