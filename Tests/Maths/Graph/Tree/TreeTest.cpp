@@ -510,13 +510,14 @@ namespace sequoia::testing
     );
 
     add_refusal<tree_t, std::invalid_argument>(
-      *this, g, context, two_children, "Sort a range of nodes so as to move the root",
+      *this, g, context, two_children,
+      "Sort a range of nodes by a comparator that orders both children before the root",
       [](tree_t& t) { t.sort_nodes(0, 3, std::ranges::greater{}); }
     );
 
     add_refusal<tree_t, std::invalid_argument>(
       *this, g, context, two_children,
-      "Sort a range of nodes in which the comparator orders only node 2 before the root",
+      "Sort a range of nodes by a comparator that orders only node 2 before the root",
       [](tree_t& t) { t.sort_nodes(0, 3, node_2_first); }
     );
 
@@ -531,7 +532,8 @@ namespace sequoia::testing
     );
 
     add_refusal<tree_t, std::invalid_argument>(
-      *this, g, context, two_children, "Sort all the nodes so as to move the root",
+      *this, g, context, two_children,
+      "Sort all the nodes by a comparator that orders both children before the root",
       [](tree_t& t) { t.sort_nodes(std::ranges::greater{}); }
     );
 

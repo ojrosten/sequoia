@@ -9,7 +9,7 @@
 
 /** \file
     \brief Builders of tree error messages, and checks that refuse the
-           node operations that would move a tree's root
+           node operations that would displace a tree's root
 
     A tree's root is node 0. A check that refuses throws
     `std::invalid_argument`, holding the message that the check's builder
@@ -26,24 +26,24 @@
 namespace sequoia::maths::tree_errors
 {
   [[nodiscard]]
-  std::string root_moving_insertion_message(std::size_t order);
+  std::string root_displacing_insertion_message(std::size_t order);
 
   [[nodiscard]]
-  std::string root_moving_swap_message(std::size_t i, std::size_t j);
+  std::string root_displacing_swap_message(std::size_t i, std::size_t j);
 
   [[nodiscard]]
   std::string node_ordered_before_root_message(std::size_t node);
 
-  constexpr void check_insertion_not_moving_root(const std::size_t order, const std::size_t pos)
+  constexpr void check_insertion_not_displacing_root(const std::size_t order, const std::size_t pos)
   {
     if((pos == 0) && (order > 0))
-      throw std::invalid_argument{root_moving_insertion_message(order)};
+      throw std::invalid_argument{root_displacing_insertion_message(order)};
   }
 
-  constexpr void check_swap_not_moving_root(const std::size_t i, const std::size_t j)
+  constexpr void check_swap_not_displacing_root(const std::size_t i, const std::size_t j)
   {
     if((i != j) && ((i == 0) || (j == 0)))
-      throw std::invalid_argument{root_moving_swap_message(i, j)};
+      throw std::invalid_argument{root_displacing_swap_message(i, j)};
   }
 
   /** \brief Throws `std::invalid_argument` if `c` orders any of the nodes 1

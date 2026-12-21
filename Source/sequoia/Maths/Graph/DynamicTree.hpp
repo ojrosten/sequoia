@@ -27,7 +27,7 @@ namespace sequoia::maths
   /** \brief A graph that offers a tree's node operations, and keeps its
              root at node 0.
 
-      A node operation that would move the root throws instead.
+      A node operation that would displace the root throws instead.
    */
   template
   <
@@ -101,7 +101,7 @@ namespace sequoia::maths
       requires is_initializable_v<NodeWeight, Args...>
     size_type insert_node(const size_type pos, const size_type parent, Args&&... args)
     {
-      tree_errors::check_insertion_not_moving_root(this->order(), pos);
+      tree_errors::check_insertion_not_displacing_root(this->order(), pos);
 
       return base_type::insert_node_to_tree(tree_link_direction_constant<TreeLinkDir>{}, pos, parent, std::forward<Args>(args)...);
     }
@@ -144,7 +144,7 @@ namespace sequoia::maths
     constexpr void swap_nodes(const edge_index_type i, const edge_index_type j)
     {
       graph_errors::check_node_index_range(this->order(), i, j);
-      tree_errors::check_swap_not_moving_root(i, j);
+      tree_errors::check_swap_not_displacing_root(i, j);
 
       base_type::swap_nodes(i, j);
     }
