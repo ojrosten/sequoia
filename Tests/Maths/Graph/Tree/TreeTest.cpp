@@ -273,7 +273,16 @@ namespace sequoia::testing
         }, // end node 0 edges
         {
           edge_t{2, report("Add second node"), [](tree_t t) { t.add_node(0, -7); return t; }},
-          edge_t{3, report("Add second node"), [](tree_t t) { t.add_node(0, 6); return t; }}
+          edge_t{3, report("Add second node"), [](tree_t t) { t.add_node(0, 6); return t; }},
+          edge_t{0, report("Prune a chain whose indices fall from the root's child to the leaf"), [](tree_t t) {
+              t.add_node(0, 1);
+              t.add_node(1, 2);
+              t.add_node(2, 3);
+              t.sort_nodes(1, t.order(), std::ranges::greater{});
+              t.prune(0);
+              return t;
+            }
+          }
         }, // end node 1 edges
         {
           edge_t{4, report("Add third node"),    [](tree_t t) { t.add_node(0, 6); return t; }},
@@ -302,7 +311,7 @@ namespace sequoia::testing
         }, // end node 4 edges
         {
           edge_t{0, report("Prune four nodes"),   [](tree_t t) { t.prune(0); return t; }},
-          edge_t{0, report("Prune four nodes, of which a leaf has a lower index than its parent"), [](tree_t t) {
+          edge_t{0, report("Prune four nodes, where a leaf has a lower index than its parent"), [](tree_t t) {
               t.sort_nodes(1, t.order(), std::ranges::greater{});
               t.prune(0);
               return t;

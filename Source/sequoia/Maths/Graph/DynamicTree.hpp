@@ -238,7 +238,9 @@ namespace sequoia::maths
       };
 
       // Each link leads to a parent, so the search finishes with a node's
-      // parent before it finishes with the node
+      // parent before it finishes with the node. No link leads from the root,
+      // so find_disconnected_t has the search start again, at the first node
+      // not yet found, until it has found every node
       traverse(depth_first, *this, find_disconnected_t{}, null_func_obj{}, markIfParentIsInSubtree);
 
       return isInSubtree;
