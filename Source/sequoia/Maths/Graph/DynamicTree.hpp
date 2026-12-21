@@ -87,9 +87,8 @@ namespace sequoia::maths
     /** \brief Inserts a node at `pos`, as `graph_primitive::insert_node`
                does, and returns `pos`.
 
-        In an empty tree, the node is the root, and `parent` goes unused.
-        Where `parent` is less than `pos`, the node is a child of node
-        `parent`.
+        In an empty tree, `parent` goes unused. Where `parent` is less than
+        `pos`, the node is a child of node `parent`.
 
         \throws std::out_of_range if `pos` exceeds `order()`. A refusal
         leaves the tree unchanged.
@@ -111,8 +110,7 @@ namespace sequoia::maths
         The remaining nodes keep their relative order, and take the indices
         from 0 up. Each keeps its remaining edges, in their order, and,
         where the tree has node weights, its weight. Every edge to a
-        remaining node targets that node's new index. Unless `node` is 0,
-        node 0 is still the root.
+        remaining node targets that node's new index.
 
         \throws std::out_of_range if the tree lacks `node`. A refusal leaves
         the tree unchanged.
