@@ -227,35 +227,21 @@ namespace sequoia::maths
       std::vector<bool> isInSubtree(this->order(), false);
       isInSubtree[node] = true;
 
-      for(size_type i{}; i < this->order(); ++i)
-      {
-        if(!isInSubtree[i])
-          mark_if_descendant(i, isInSubtree);
-      }
+      auto markIfParentIsInSubtree{
+        [this, &isInSubtree](const size_type n) {
+          if(const auto toParent{this->cbegin_edges(n)};
+             (toParent != this->cend_edges(n)) && isInSubtree[toParent->target_node()])
+          {
+            isInSubtree[n] = true;
+          }
+        }
+      };
+
+      // Each link leads to a parent, so the search finishes with a node's
+      // parent before it finishes with the node
+      traverse(depth_first, *this, find_disconnected_t{}, null_func_obj{}, markIfParentIsInSubtree);
 
       return isInSubtree;
-    }
-
-    /** \brief Walks from `node` towards the root until the walk reaches a
-               node that `isInSubtree` marks, or the root; in the first
-               case, marks every node of the walk.
-     */
-    void mark_if_descendant(const size_type node, std::vector<bool>& isInSubtree) const
-    {
-      if(auto begin{this->cbegin_edges(node)};  begin != this->cend_edges(node))
-      {
-        const edge_index_type target{begin->target_node()};
-        if(isInSubtree[target])
-        {
-          isInSubtree[node] = true;
-        }
-        else
-        {
-          mark_if_descendant(target, isInSubtree);
-          if(isInSubtree[target])
-            isInSubtree[node] = true;
-        }
-      }
     }
   };
 

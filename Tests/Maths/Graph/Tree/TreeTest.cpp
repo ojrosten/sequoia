@@ -302,6 +302,12 @@ namespace sequoia::testing
         }, // end node 4 edges
         {
           edge_t{0, report("Prune four nodes"),   [](tree_t t) { t.prune(0); return t; }},
+          edge_t{0, report("Prune four nodes, of which a leaf has a lower index than its parent"), [](tree_t t) {
+              t.sort_nodes(1, t.order(), std::ranges::greater{});
+              t.prune(0);
+              return t;
+            }
+          },
           edge_t{2, report("Prune right branch"), [](tree_t t) { t.prune(2); return t; }},
           edge_t{2, report("Prune a branch whose leaf has the lower index"), [](tree_t t) {
               t.sort_nodes(1, t.order(), std::ranges::greater{});
