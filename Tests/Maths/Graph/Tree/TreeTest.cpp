@@ -537,6 +537,18 @@ namespace sequoia::testing
       [](tree_t& t) { t.sort_nodes(std::ranges::greater{}); }
     );
 
+    add_refusal<tree_t, std::runtime_error>(
+      *this, g, context, two_children, "Sort all the nodes by a comparator that throws on comparing the children",
+      [](tree_t& t) {
+        t.sort_nodes([](std::size_t i, std::size_t j) {
+          if((i != 0) && (j != 0))
+            throw std::runtime_error{"Neither node is the root"};
+
+          return j != 0;
+        });
+      }
+    );
+
     transition_checker_t::check(report(context), g, tree_transition_check_fn<tree_t>(*this));
   }
 

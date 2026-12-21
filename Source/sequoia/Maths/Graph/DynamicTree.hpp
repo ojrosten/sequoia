@@ -90,11 +90,12 @@ namespace sequoia::maths
         In an empty tree, `parent` goes unused. Where `parent` is less than
         `pos`, the node is a child of node `parent`.
 
-        \throws std::out_of_range if `pos` exceeds `order()`. A refusal
-        leaves the tree unchanged.
+        Gives the strong exception guarantee in each case below.
+
+        \throws std::out_of_range if `pos` exceeds `order()`.
 
         \throws std::invalid_argument if `pos` is 0 and the tree is not
-        empty. A refusal leaves the tree unchanged.
+        empty.
      */
     template<class... Args>
       requires is_initializable_v<NodeWeight, Args...>
@@ -112,8 +113,9 @@ namespace sequoia::maths
         where the tree has node weights, its weight. Every edge to a
         remaining node targets that node's new index.
 
-        \throws std::out_of_range if the tree lacks `node`. A refusal leaves
-        the tree unchanged.
+        Gives the strong exception guarantee in the case below.
+
+        \throws std::out_of_range if the tree lacks `node`.
      */
     void prune(const size_type node)
     {
@@ -132,12 +134,13 @@ namespace sequoia::maths
     /** \brief Swaps nodes `i` and `j`, as `graph_primitive::swap_nodes`
                does.
 
+        Gives the strong exception guarantee in each case below.
+
         \throws std::out_of_range if `i`, `j` or both are not less than
-        `order()`. A refusal leaves the tree unchanged.
+        `order()`.
 
         \throws std::invalid_argument if `i` and `j` are both less than
-        `order()`, they differ, and one of them is 0. A refusal leaves the
-        tree unchanged.
+        `order()`, they differ, and one of them is 0.
      */
     constexpr void swap_nodes(const edge_index_type i, const edge_index_type j)
     {
@@ -158,12 +161,15 @@ namespace sequoia::maths
     /** \brief Sorts the nodes `first` to `last - 1`, as
                `graph_primitive::sort_nodes` does.
 
+        Gives the strong exception guarantee if `c` throws, and in each case
+        below.
+
         \throws std::out_of_range if `first < last` and `last` exceeds
-        `order()`. A refusal leaves the tree unchanged.
+        `order()`.
 
         \throws std::invalid_argument if `last` does not exceed `order()`,
         node 0 is in the range, and `c` orders some node of the range before
-        node 0. A refusal leaves the tree unchanged.
+        node 0.
      */
     template<class Compare>
       requires base_type::template nodes_sortable_by_v<Compare>
@@ -401,7 +407,10 @@ namespace sequoia::maths
     return *root_weight_iter(adaptor);
   }
 
-  /** \throws std::out_of_range if `adaptor` is at a node its tree lacks. */
+  /** Gives the strong exception guarantee in the case below.
+
+      \throws std::out_of_range if `adaptor` is at a node its tree lacks.
+   */
   template<dynamic_tree T, class Fn>
     requires std::invocable<Fn&, typename T::node_weight_type&>
   std::invoke_result_t<Fn&, typename T::node_weight_type&> mutate_root_weight(basic_tree_adaptor<T>& adaptor, Fn fn)
