@@ -474,22 +474,27 @@ namespace sequoia::testing
       }
     };
 
-    add_refusal<tree_t, std::out_of_range>(
+    add_refusal<tree_t, std::invalid_argument>(
       *this, g, context, root_only, "Insert a node at 0 of a non-empty tree",
       [](tree_t& t) { t.insert_node(0, 1, -7); }
     );
 
-    add_refusal<tree_t, std::out_of_range>(
+    add_refusal<tree_t, std::invalid_argument>(
       *this, g, context, one_child, "Insert a node at 0 of a tree of two nodes",
       [](tree_t& t) { t.insert_node(0, 0, 6); }
     );
 
     add_refusal<tree_t, std::out_of_range>(
+      *this, g, context, one_child, "Insert a node beyond the end of the tree",
+      [](tree_t& t) { t.insert_node(3, 0, 6); }
+    );
+
+    add_refusal<tree_t, std::invalid_argument>(
       *this, g, context, one_child, "Swap the root with another node",
       [](tree_t& t) { t.swap_nodes(0, 1); }
     );
 
-    add_refusal<tree_t, std::out_of_range>(
+    add_refusal<tree_t, std::invalid_argument>(
       *this, g, context, one_child, "Swap another node with the root",
       [](tree_t& t) { t.swap_nodes(1, 0); }
     );
@@ -500,11 +505,16 @@ namespace sequoia::testing
     );
 
     add_refusal<tree_t, std::out_of_range>(
+      *this, g, context, one_child, "Swap an absent node with the root",
+      [](tree_t& t) { t.swap_nodes(2, 0); }
+    );
+
+    add_refusal<tree_t, std::invalid_argument>(
       *this, g, context, two_children, "Sort a range of nodes so as to move the root",
       [](tree_t& t) { t.sort_nodes(0, 3, std::ranges::greater{}); }
     );
 
-    add_refusal<tree_t, std::out_of_range>(
+    add_refusal<tree_t, std::invalid_argument>(
       *this, g, context, two_children,
       "Sort a range of nodes in which the comparator orders only node 2 before the root",
       [](tree_t& t) { t.sort_nodes(0, 3, node_2_first); }
@@ -516,6 +526,11 @@ namespace sequoia::testing
     );
 
     add_refusal<tree_t, std::out_of_range>(
+      *this, g, context, two_children, "Sort a range that starts after the root and ends beyond the tree",
+      [](tree_t& t) { t.sort_nodes(1, 4, std::ranges::greater{}); }
+    );
+
+    add_refusal<tree_t, std::invalid_argument>(
       *this, g, context, two_children, "Sort all the nodes so as to move the root",
       [](tree_t& t) { t.sort_nodes(std::ranges::greater{}); }
     );

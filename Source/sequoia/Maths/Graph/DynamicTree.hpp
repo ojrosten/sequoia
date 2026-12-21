@@ -27,8 +27,7 @@ namespace sequoia::maths
   /** \brief A graph that offers a tree's node operations, and keeps its
              root at node 0.
 
-      A node operation that would move the root throws std::out_of_range
-      instead.
+      A node operation that would move the root throws instead.
    */
   template
   <
@@ -92,9 +91,11 @@ namespace sequoia::maths
         Where `parent` is less than `pos`, the node is a child of node
         `parent`.
 
-        \throws std::out_of_range if `pos` is 0 and the tree is not empty,
-        or if `pos` exceeds `order()`. Either refusal leaves the tree
-        unchanged.
+        \throws std::out_of_range if `pos` exceeds `order()`. A refusal
+        leaves the tree unchanged.
+
+        \throws std::invalid_argument if `pos` is 0 and the tree is not
+        empty. A refusal leaves the tree unchanged.
      */
     template<class... Args>
       requires is_initializable_v<NodeWeight, Args...>
@@ -134,8 +135,11 @@ namespace sequoia::maths
                does.
 
         \throws std::out_of_range if `i`, `j` or both are not less than
-        `order()`, or if `i` and `j` differ and either is 0. A refusal
-        leaves the tree unchanged.
+        `order()`. A refusal leaves the tree unchanged.
+
+        \throws std::invalid_argument if `i` and `j` are both less than
+        `order()`, they differ, and one of them is 0. A refusal leaves the
+        tree unchanged.
      */
     constexpr void swap_nodes(const edge_index_type i, const edge_index_type j)
     {
@@ -157,8 +161,11 @@ namespace sequoia::maths
                `graph_primitive::sort_nodes` does.
 
         \throws std::out_of_range if `first < last` and `last` exceeds
-        `order()`, or if node 0 is in the range and `c` orders some node of
-        the range before node 0. A refusal leaves the tree unchanged.
+        `order()`. A refusal leaves the tree unchanged.
+
+        \throws std::invalid_argument if `last` does not exceed `order()`,
+        node 0 is in the range, and `c` orders some node of the range before
+        node 0. A refusal leaves the tree unchanged.
      */
     template<class Compare>
       requires base_type::template nodes_sortable_by_v<Compare>

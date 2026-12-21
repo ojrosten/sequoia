@@ -12,7 +12,7 @@
            node operations that would move a tree's root
 
     A tree's root is node 0. A check that refuses throws
-    `std::out_of_range`, holding the message that the check's builder
+    `std::invalid_argument`, holding the message that the check's builder
     makes.
  */
 
@@ -37,17 +37,17 @@ namespace sequoia::maths::tree_errors
   constexpr void check_insertion_not_moving_root(const std::size_t order, const std::size_t pos)
   {
     if((pos == 0) && (order > 0))
-      throw std::out_of_range{root_moving_insertion_message(order)};
+      throw std::invalid_argument{root_moving_insertion_message(order)};
   }
 
   constexpr void check_swap_not_moving_root(const std::size_t i, const std::size_t j)
   {
     if((i != j) && ((i == 0) || (j == 0)))
-      throw std::out_of_range{root_moving_swap_message(i, j)};
+      throw std::invalid_argument{root_moving_swap_message(i, j)};
   }
 
-  /** \brief Throws `std::out_of_range` if `c` orders any of the nodes 1 to
-             `last - 1` before node 0.
+  /** \brief Throws `std::invalid_argument` if `c` orders any of the nodes 1
+             to `last - 1` before node 0.
 
       The exception's message names the lowest-indexed node that `c`
       orders before node 0.
@@ -58,9 +58,9 @@ namespace sequoia::maths::tree_errors
   {
     // `iota(std::size_t{1}, last)` would breach `iota_view`'s precondition
     // for `last == 0`, since its `bound` would precede its `value`
-    const auto nonRootNodes{std::views::iota(std::size_t{}, last) | std::views::drop(1)};
+    auto nonRootNodes{std::views::iota(std::size_t{}, last) | std::views::drop(1)};
 
-    const auto isOrderedBeforeRoot{
+    auto isOrderedBeforeRoot{
       [&c](std::size_t node) {
         std::size_t root{};
         return c(node, root);
@@ -69,6 +69,6 @@ namespace sequoia::maths::tree_errors
 
     const auto firstOrderedBeforeRoot{std::ranges::find_if(nonRootNodes, isOrderedBeforeRoot)};
     if(firstOrderedBeforeRoot != std::ranges::end(nonRootNodes))
-      throw std::out_of_range{node_ordered_before_root_message(*firstOrderedBeforeRoot)};
+      throw std::invalid_argument{node_ordered_before_root_message(*firstOrderedBeforeRoot)};
   }
 }
