@@ -1117,6 +1117,12 @@ jobs:
       # copy, which holds the summaries that the test compares with its
       # predictions.
       #
+      # The artifact takes the whole working copies of the three tests that
+      # run the creation commands. The files that those commands write carry
+      # the current year in their copyright line, so in the first run of a
+      # year each of those files differs from its prediction, and the working
+      # copy holds the new prediction.
+      #
       # A working copy lies under <source path less extension>/<test class>,
       # so the paths below name both. A wrong path goes unnoticed:
       # `if-no-files-found: warn` leaves the artifact a file short and the run
@@ -1133,8 +1139,14 @@ jobs:
             output/TestsTemporaryData/TestFramework/TestRunnerPerformanceCheckOutcomesFreeTest/test_runner_performance_check_outcomes_free_test/WorkingCopy/
             output/TestsTemporaryData/TestFramework/TestRunnerReportedDurationsFreeTest/test_runner_reported_durations_free_test/WorkingCopy/
             output/TestsTemporaryData/TestFramework/TestRunnerEndToEndFreeTest/test_runner_end_to_end_test/GeneratedProject/output/ExecutionRecords/
-            output/TestsTemporaryData/TestFramework/TestRunnerEndToEndFreeTest/test_runner_end_to_end_test/WorkingCopy/InitOutput/
+            output/TestsTemporaryData/TestFramework/TestRunnerEndToEndFreeTest/test_runner_end_to_end_test/WorkingCopy/
+            output/TestsTemporaryData/TestFramework/TestRunnerProjectCreation/test_runner_project_creation/WorkingCopy/
+            output/TestsTemporaryData/TestFramework/TestRunnerTestCreation/test_runner_test_creation/WorkingCopy/
             run-log/
+          # The action leaves out hidden files by default, and a created
+          # project holds some, such as its .gitignore; without them, a
+          # harvested working copy would lack files that its prediction holds
+          include-hidden-files: true
           if-no-files-found: warn
 
   # A column that reported without running the suite looks exactly like one
