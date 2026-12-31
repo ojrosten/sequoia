@@ -28,9 +28,9 @@ namespace sequoia::testing
              under test ends, such as a wait for a task to run or for a push
              to wake a pop, so that only a hang reaches it.
 
-      On GitHub's Windows runners, under AddressSanitizer, waits have taken
-      more than 5 seconds with no hang, in runs of `threading_models_test`
-      that took up to 45 seconds in all.
+      On GitHub's Windows runners, under AddressSanitizer, waits with no hang
+      have taken more than 5 seconds, in runs of a test that took up to 45
+      seconds in all.
    */
   inline constexpr std::chrono::seconds deadline_for_a_hang{60};
 
