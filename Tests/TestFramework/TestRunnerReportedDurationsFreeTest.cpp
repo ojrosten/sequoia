@@ -254,11 +254,13 @@ namespace sequoia::testing
       get_recorded_completion<slow_to_summarize_test_2>(runner)
     };
 
+    using duration_member_t = std::chrono::microseconds test_execution_completion::*;
+
     // The first test's recorded value plus the sum of the two others' values
     // that brings the total nearest the printed value
     auto firstPlusNearestPair{
       [&firstCompletion, &otherCompletions](double_precision_milliseconds printedValue,
-                                            std::chrono::microseconds test_execution_completion::* recordedMember) {
+                                            duration_member_t recordedMember) {
         auto valueOf{
           [recordedMember](const test_execution_completion& completion) {
             return in_milliseconds(completion.*recordedMember);
