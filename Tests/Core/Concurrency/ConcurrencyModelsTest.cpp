@@ -80,17 +80,18 @@ namespace sequoia::testing
      */
     template<class T>
     [[nodiscard]]
-    std::vector<T> gather_results(std::span<std::future<std::vector<T>>> futures, const std::chrono::seconds deadline)
+    std::vector<T> concatenate_results(std::span<std::future<std::vector<T>>> futures,
+                                       const std::chrono::seconds deadline)
     {
       const auto end{std::chrono::steady_clock::now() + deadline};
-      std::vector<T> results{};
+      std::vector<T> elements{};
       for(auto& f : futures)
       {
         if(try_wait_for_result_until(f, end))
-          std::ranges::move(f.get(), std::back_inserter(results));
+          std::ranges::move(f.get(), std::back_inserter(elements));
       }
 
-      return results;
+      return elements;
     }
 
     /** \brief An RAII wrapper of threads that each call a copy of a function
@@ -678,7 +679,7 @@ namespace sequoia::testing
     };
 
     concurrent_calls pushers{numPushers, pushTasks};
-    auto taskResults{gather_results(pushers.futures(), deadline_for_a_hang)};
+    auto taskResults{concatenate_results(pushers.futures(), deadline_for_a_hang)};
 
     // This check sees a task that a push loses; a race between pushes that
     // loses no task is ThreadSanitizer's to see
