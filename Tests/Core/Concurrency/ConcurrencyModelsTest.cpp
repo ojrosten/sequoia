@@ -42,15 +42,16 @@ namespace sequoia::testing
     using int_task = std::packaged_task<int()>;
 
     /** \brief Returns the sum of the futures' values; a future whose value
-               is not ready after a wait of `deadline` for it, or whose task
-               was destroyed unrun, adds nothing.
+               is not ready once `deadline` has passed since the call, or
+               whose task was destroyed unrun, adds nothing.
      */
     [[nodiscard]]
     std::size_t sum_results(std::span<std::future<std::size_t>> futures, const std::chrono::seconds deadline)
     {
+      const auto end{std::chrono::steady_clock::now() + deadline};
       auto resultOrZero{
-        [deadline](std::future<std::size_t>& f) -> std::size_t {
-          if(!try_wait_for_result(f, deadline))
+        [end](std::future<std::size_t>& f) -> std::size_t {
+          if(!try_wait_for_result_until(f, end))
             return 0;
 
           try
@@ -71,6 +72,25 @@ namespace sequoia::testing
         [&resultOrZero](std::size_t sum, std::future<std::size_t>& f){ return sum + resultOrZero(f); }
       };
       return std::ranges::fold_left(futures, 0uz, addResult);
+    }
+
+    /** \brief Returns the elements of the futures' vectors, in order; a future
+               whose vector is not ready once `deadline` has passed since the
+               call adds nothing.
+     */
+    template<class T>
+    [[nodiscard]]
+    std::vector<T> gather_results(std::span<std::future<std::vector<T>>> futures, const std::chrono::seconds deadline)
+    {
+      const auto end{std::chrono::steady_clock::now() + deadline};
+      std::vector<T> results{};
+      for(auto& f : futures)
+      {
+        if(try_wait_for_result_until(f, end))
+          std::ranges::move(f.get(), std::back_inserter(results));
+      }
+
+      return results;
     }
 
     /** \brief An RAII wrapper of threads that each call a copy of a function
@@ -644,19 +664,21 @@ namespace sequoia::testing
     ThreadModel model{std::forward<Args>(args)...};
     std::latch startingGate{numPushers};
 
-    auto pushAndSum{
-      [&model, &startingGate, pushesPerPusher](){
+    // A pusher returns its tasks' futures without waiting for the tasks, so
+    // that a late task takes none of the time allowed for the pusher
+    auto pushTasks{
+      [&model, &startingGate, pushesPerPusher]() -> std::vector<std::future<std::size_t>> {
         auto pushTask{[&model](){ return model.push([](){ return 1uz; }); }};
         startingGate.count_down();
         if(!try_wait_for(startingGate, deadline_for_a_hang))
-          return 0uz;
+          return {};
 
-        auto pushedTaskResults{call_repeatedly(pushesPerPusher, pushTask)};
-        return sum_results(pushedTaskResults, deadline_for_a_hang);
+        return call_repeatedly(pushesPerPusher, pushTask);
       }
     };
 
-    concurrent_calls pushers{numPushers, pushAndSum};
+    concurrent_calls pushers{numPushers, pushTasks};
+    auto taskResults{gather_results(pushers.futures(), deadline_for_a_hang)};
 
     // This check sees a task that a push loses; a race between pushes that
     // loses no task is ThreadSanitizer's to see
@@ -665,7 +687,7 @@ namespace sequoia::testing
                       numPushers,
                       pushesPerPusher,
                       modelKind),
-          sum_results(pushers.futures(), deadline_for_a_hang),
+          sum_results(taskResults, deadline_for_a_hang),
           numPushers * pushesPerPusher);
   }
 
