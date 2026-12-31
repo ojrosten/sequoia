@@ -1117,11 +1117,12 @@ jobs:
       # copy, which holds the summaries that the test compares with its
       # predictions.
       #
-      # The artifact takes the whole working copies of the three tests that
-      # run the creation commands. The files that those commands write carry
-      # the current year in their copyright line, so in the first run of a
-      # year each of those files differs from its prediction, and the working
-      # copy holds the new prediction.
+      # The artifact also takes the working copies of the test-creation, the
+      # project-creation and the end-to-end tests. The creation commands write
+      # the current year into the copyright line of some of the files that
+      # these tests compare with predictions. After the year changes, each such
+      # file differs from its prediction until the prediction is replaced. The
+      # working copy holds the replacement.
       #
       # A working copy lies under <source path less extension>/<test class>,
       # so the paths below name both. A wrong path goes unnoticed:
