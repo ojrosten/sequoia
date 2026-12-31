@@ -1118,18 +1118,20 @@ jobs:
       # copy, which holds the summaries that the test compares with its
       # predictions.
       #
-      # The artifact also takes the working copies of the test-creation, the
-      # project-creation and the end-to-end tests. The creation commands write
-      # the current year into the copyright line of some of the files that
-      # these tests compare with predictions. After the year changes, each such
-      # file differs from its prediction until the prediction is replaced. The
-      # working copy holds the replacement.
+      # The artifact takes the working copies of the test-creation, the
+      # project-creation and the end-to-end tests so that their predictions can
+      # be updated when the year changes. The creation commands write the
+      # current year into the copyright line of some of the files that these
+      # tests compare with predictions. In a run of the new year, the working
+      # copy holds the replacement of each such prediction. Replace those
+      # predictions alone, not a whole Prediction directory: that would delete
+      # its .seqpat files, and bring in output that differs from run to run.
       #
       # A working copy lies under <source path less extension>/<test class>,
-      # so the paths below name both. A wrong path goes unnoticed:
-      # `if-no-files-found: warn` leaves the artifact a file short and the run
-      # green.
-      - name: Upload the drift, the run log, the execution records and the tests' working copies
+      # so the paths below name both. A wrong path goes unnoticed, since
+      # `if-no-files-found` acts only where all the paths together match no
+      # file.
+      - name: Upload the drift, the run log, the execution records and some tests' working copies
         if: ${{ always() && inputs.needs_testing == 'true' }}
         uses: actions/upload-artifact@v7
         with:
