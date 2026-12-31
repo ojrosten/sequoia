@@ -41,9 +41,10 @@ namespace sequoia::testing
   {
     using int_task = std::packaged_task<int()>;
 
-    /** \brief Returns the sum of the futures' values; a future whose value
-               is not ready once `deadline` has passed since the call, or
-               whose task was destroyed unrun, adds nothing.
+    /** \brief Returns the sum of the futures' values.
+
+        A future whose value is not ready once `deadline` has passed since the
+        call of `sum_results`, or whose task was destroyed unrun, adds nothing.
      */
     [[nodiscard]]
     std::size_t sum_results(std::span<std::future<std::size_t>> futures, const std::chrono::seconds deadline)
@@ -74,9 +75,10 @@ namespace sequoia::testing
       return std::ranges::fold_left(futures, 0uz, addResult);
     }
 
-    /** \brief Returns the elements of the futures' vectors, in order; a future
-               whose vector is not ready once `deadline` has passed since the
-               call adds nothing.
+    /** \brief Returns the elements of the futures' vectors.
+
+        A future whose vector is not ready once `deadline` has passed since the
+        call of `concatenate_results` adds nothing.
      */
     template<class T>
     [[nodiscard]]
