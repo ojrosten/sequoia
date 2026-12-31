@@ -1144,9 +1144,9 @@ jobs:
             output/TestsTemporaryData/TestFramework/TestRunnerProjectCreation/test_runner_project_creation/WorkingCopy/
             output/TestsTemporaryData/TestFramework/TestRunnerTestCreation/test_runner_test_creation/WorkingCopy/
             run-log/
-          # The action leaves out hidden files by default, and a created
-          # project holds some, such as its .gitignore; without them, a
-          # harvested working copy would lack files that its prediction holds
+          # By default, the action leaves out hidden files, such as a created
+          # project's .gitignore. A comparison of the artifact's working copies
+          # with the predictions would then report those files as missing.
           include-hidden-files: true
           if-no-files-found: warn
 
