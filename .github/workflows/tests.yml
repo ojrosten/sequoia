@@ -1128,7 +1128,7 @@ jobs:
       # so the paths below name both. A wrong path goes unnoticed:
       # `if-no-files-found: warn` leaves the artifact a file short and the run
       # green.
-      - name: Upload the drift, the run log, the execution records and the performance timings
+      - name: Upload the drift, the run log, the execution records and the tests' working copies
         if: ${{ always() && inputs.needs_testing == 'true' }}
         uses: actions/upload-artifact@v7
         with:
