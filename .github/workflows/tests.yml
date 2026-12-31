@@ -1109,8 +1109,9 @@ jobs:
 
       # The artifact takes the working copies of the performance test and the
       # reported-durations test for their io.txt files, which hold the timings
-      # that "Report the performance test's timings" prints. It does not take the versioned trees: the patch holds
-      # what moved in them, without the megabytes that did not. The artifact
+      # that "Report the performance test's timings" prints. It does not take
+      # the versioned trees: the patch holds what moved in them, without the
+      # megabytes that did not. The artifact
       # keeps its `-drift` name because statistical.yml collects the artifacts
       # by it.
       # The artifact also takes the performance-check-outcomes test's working
