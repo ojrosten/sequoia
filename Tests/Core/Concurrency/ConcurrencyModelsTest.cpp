@@ -75,27 +75,6 @@ namespace sequoia::testing
       return std::ranges::fold_left(futures, 0uz, addResult);
     }
 
-    /** \brief Returns the elements of the futures' vectors.
-
-        A future whose vector is not ready once `deadline` has passed since the
-        call of `concatenate_results` adds nothing.
-     */
-    template<class T>
-    [[nodiscard]]
-    std::vector<T> concatenate_results(std::span<std::future<std::vector<T>>> futures,
-                                       const std::chrono::seconds deadline)
-    {
-      const auto end{std::chrono::steady_clock::now() + deadline};
-      std::vector<T> elements{};
-      for(auto& f : futures)
-      {
-        if(try_wait_for_result_until(f, end))
-          std::ranges::move(f.get(), std::back_inserter(elements));
-      }
-
-      return elements;
-    }
-
     /** \brief An RAII wrapper of threads that each call a copy of a function
                object.
 
@@ -667,21 +646,24 @@ namespace sequoia::testing
     ThreadModel model{std::forward<Args>(args)...};
     std::latch startingGate{numPushers};
 
-    // A pusher returns its tasks' futures without waiting for the tasks, so
-    // that a late task takes none of the time allowed for the pusher
-    auto pushTasks{
-      [&model, &startingGate, pushesPerPusher]() -> std::vector<std::future<std::size_t>> {
+    auto pushAndSum{
+      [&model, &startingGate, pushesPerPusher](){
         auto pushTask{[&model](){ return model.push([](){ return 1uz; }); }};
         startingGate.count_down();
         if(!try_wait_for(startingGate, deadline_for_a_hang))
-          return {};
+          return 0uz;
 
-        return call_repeatedly(pushesPerPusher, pushTask);
+        auto pushedTaskResults{call_repeatedly(pushesPerPusher, pushTask)};
+        return sum_results(pushedTaskResults, deadline_for_a_hang);
       }
     };
 
-    concurrent_calls pushers{numPushers, pushTasks};
-    auto taskResults{concatenate_results(pushers.futures(), deadline_for_a_hang)};
+    concurrent_calls pushers{numPushers, pushAndSum};
+
+    // A pusher waits up to one deadline at the gate, then up to another for
+    // its tasks. Were the wait for the pushers shorter, one late task could
+    // lose its pusher's whole sum.
+    constexpr auto deadlineForPushers{2 * deadline_for_a_hang};
 
     // This check sees a task that a push loses; a race between pushes that
     // loses no task is ThreadSanitizer's to see
@@ -690,7 +672,7 @@ namespace sequoia::testing
                       numPushers,
                       pushesPerPusher,
                       modelKind),
-          sum_results(taskResults, deadline_for_a_hang),
+          sum_results(pushers.futures(), deadlineForPushers),
           numPushers * pushesPerPusher);
   }
 
