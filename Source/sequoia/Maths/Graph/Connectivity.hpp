@@ -1087,7 +1087,7 @@ namespace sequoia
         return {node, numeric::unchecked_conversion_to<std::size_t>(std::ranges::distance(cbegin_edges(node), citer))};
       }
 
-      template<std::predicate<const edge_type&> Pred>
+      template<std::indirect_unary_predicate<edge_iterator> Pred>
       constexpr void erase_from_partition_if(const edge_index_type partitionIndex, Pred pred)
       {
         auto discarded{std::ranges::remove_if(m_Edges.begin_partition(partitionIndex), m_Edges.end_partition(partitionIndex), pred)};
