@@ -637,19 +637,22 @@ namespace sequoia
                                               size_type parent,
                                               Args&&... args)
       {
+        if(this->order() == 0)
+          return insert_node(pos, std::forward<Args>(args)...);
+
+        graph_errors::check_node_index_range(this->order(), parent);
+
         const auto n{insert_node(pos, std::forward<Args>(args)...)};
+        const auto parentAfterInsertion{(parent < pos) ? parent : parent + 1};
 
-        if(this->order() > 1)
+        if constexpr((dir != tree_link_direction::forward) && is_directed(Connectivity::flavour))
         {
-          if constexpr((dir != tree_link_direction::forward) && is_directed(Connectivity::flavour))
-          {
-            Connectivity::join(n, parent);
-          }
+          Connectivity::join(n, parentAfterInsertion);
+        }
 
-          if constexpr(dir != tree_link_direction::backward)
-          {
-            Connectivity::join(parent, n);
-          }
+        if constexpr(dir != tree_link_direction::backward)
+        {
+          Connectivity::join(parentAfterInsertion, n);
         }
 
         return n;

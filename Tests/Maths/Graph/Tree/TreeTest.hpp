@@ -48,6 +48,9 @@ namespace sequoia::testing
     template<maths::dynamic_tree Tree>
     void test_root_fixed_at_zero();
 
+    template<maths::dynamic_tree Tree>
+    void test_insertion_parent();
+
     void test_unweighted_trees();
 
     template<maths::dynamic_tree Tree>

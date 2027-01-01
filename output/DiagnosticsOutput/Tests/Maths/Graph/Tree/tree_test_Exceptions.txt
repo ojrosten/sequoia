@@ -142,6 +142,51 @@ Neither node is the root
 
 =======================================
 
+Directed tree with forward links
+Transition from node 0 to 0
+Insert a node beyond the end of an empty tree
+Expected Exception Type:
+[std::out_of_range]
+insertion position 1 out of range - graph order is 0
+
+=======================================
+
+Directed tree with forward links
+Transition from node 2 to 2
+Insert a node as a child of node 2 of a tree of two nodes
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Directed tree with forward links
+Transition from node 2 to 2
+Insert a node into a non-empty tree as a child of npos
+Expected Exception Type:
+[std::out_of_range]
+node index 18446744073709551615 out of range - graph order is 2
+
+=======================================
+
+Directed tree with forward links
+Transition from node 2 to 2
+Add a node as a child of node 2 of a tree of two nodes
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Directed tree with forward links
+Transition from node 2 to 2
+Add a node to a non-empty tree as a child of npos
+Expected Exception Type:
+[std::out_of_range]
+node index 18446744073709551615 out of range - graph order is 2
+
+=======================================
+
 Directed tree with backward links
 Transition from node 0 to 0
 Prune an empty tree
@@ -286,6 +331,51 @@ Neither node is the root
 
 =======================================
 
+Directed tree with backward links
+Transition from node 0 to 0
+Insert a node beyond the end of an empty tree
+Expected Exception Type:
+[std::out_of_range]
+insertion position 1 out of range - graph order is 0
+
+=======================================
+
+Directed tree with backward links
+Transition from node 2 to 2
+Insert a node as a child of node 2 of a tree of two nodes
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Directed tree with backward links
+Transition from node 2 to 2
+Insert a node into a non-empty tree as a child of npos
+Expected Exception Type:
+[std::out_of_range]
+node index 18446744073709551615 out of range - graph order is 2
+
+=======================================
+
+Directed tree with backward links
+Transition from node 2 to 2
+Add a node as a child of node 2 of a tree of two nodes
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Directed tree with backward links
+Transition from node 2 to 2
+Add a node to a non-empty tree as a child of npos
+Expected Exception Type:
+[std::out_of_range]
+node index 18446744073709551615 out of range - graph order is 2
+
+=======================================
+
 Directed tree with symmetric links
 Transition from node 0 to 0
 Prune an empty tree
@@ -430,6 +520,51 @@ Neither node is the root
 
 =======================================
 
+Directed tree with symmetric links
+Transition from node 0 to 0
+Insert a node beyond the end of an empty tree
+Expected Exception Type:
+[std::out_of_range]
+insertion position 1 out of range - graph order is 0
+
+=======================================
+
+Directed tree with symmetric links
+Transition from node 2 to 2
+Insert a node as a child of node 2 of a tree of two nodes
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Directed tree with symmetric links
+Transition from node 2 to 2
+Insert a node into a non-empty tree as a child of npos
+Expected Exception Type:
+[std::out_of_range]
+node index 18446744073709551615 out of range - graph order is 2
+
+=======================================
+
+Directed tree with symmetric links
+Transition from node 2 to 2
+Add a node as a child of node 2 of a tree of two nodes
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Directed tree with symmetric links
+Transition from node 2 to 2
+Add a node to a non-empty tree as a child of npos
+Expected Exception Type:
+[std::out_of_range]
+node index 18446744073709551615 out of range - graph order is 2
+
+=======================================
+
 Undirected tree with symmetric links
 Transition from node 0 to 0
 Prune an empty tree
@@ -574,7 +709,52 @@ Neither node is the root
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 895
+Undirected tree with symmetric links
+Transition from node 0 to 0
+Insert a node beyond the end of an empty tree
+Expected Exception Type:
+[std::out_of_range]
+insertion position 1 out of range - graph order is 0
+
+=======================================
+
+Undirected tree with symmetric links
+Transition from node 2 to 2
+Insert a node as a child of node 2 of a tree of two nodes
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Undirected tree with symmetric links
+Transition from node 2 to 2
+Insert a node into a non-empty tree as a child of npos
+Expected Exception Type:
+[std::out_of_range]
+node index 18446744073709551615 out of range - graph order is 2
+
+=======================================
+
+Undirected tree with symmetric links
+Transition from node 2 to 2
+Add a node as a child of node 2 of a tree of two nodes
+Expected Exception Type:
+[std::out_of_range]
+node index 2 out of range - graph order is 2
+
+=======================================
+
+Undirected tree with symmetric links
+Transition from node 2 to 2
+Add a node to a non-empty tree as a child of npos
+Expected Exception Type:
+[std::out_of_range]
+node index 18446744073709551615 out of range - graph order is 2
+
+=======================================
+
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 1019
 Subtrees beneath a node the tree lacks
 
 Expected Exception Type:
@@ -583,7 +763,7 @@ node index 4 out of range - graph order is 4
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 910
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 1034
 root_weight of an empty tree's adaptor
 
 Expected Exception Type:
@@ -592,7 +772,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 912
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 1036
 root_weight_iter of an empty tree's adaptor
 
 Expected Exception Type:
@@ -601,7 +781,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 921
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 1045
 root_weight of an adaptor at a node its tree has lost
 
 Expected Exception Type:
@@ -610,7 +790,7 @@ node index 0 out of range - graph order is 0
 
 =======================================
 
-Tests/Maths/Graph/Tree/TreeTest.cpp, Line 924
+Tests/Maths/Graph/Tree/TreeTest.cpp, Line 1048
 mutate_root_weight of an adaptor beyond the end of its tree
 
 Expected Exception Type:
