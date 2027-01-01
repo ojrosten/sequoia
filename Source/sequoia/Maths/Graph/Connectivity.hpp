@@ -709,7 +709,7 @@ namespace sequoia
 
           Each node whose index exceeded `node` moves down one index, with
           its remaining edges. Every edge to such a node targets the node's
-          new index.
+          new index. The remaining edges of each node keep their order.
 
           Gives the strong exception guarantee in the case below.
 
@@ -771,7 +771,7 @@ namespace sequoia
         fix_edge_data(
           [node](const auto targetNode) { return targetNode > node; },
           [](const auto index) { return index - 1; }
-	);
+        );
       }
 
       /** \brief Joins `node1` to `node2`; for a graph that is not directed,

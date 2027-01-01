@@ -611,7 +611,8 @@ namespace sequoia
 
           Each node whose index exceeded `node` moves down one index, with
           its remaining edges and, where the graph has node weights, its
-          weight. Every edge to such a node targets the node's new index.
+          weight. Every edge to such a node targets the node's new index. The
+          remaining edges of each node keep their order.
 
           Gives the strong exception guarantee in the case below.
 
