@@ -719,6 +719,8 @@ namespace sequoia
       {
         graph_errors::check_node_index_range(order(), node);
 
+        auto targetsNode{[node](const edge_type& e) { return e.target_node() == node; }};
+
         if constexpr(!is_directed(flavour))
         {
           std::vector<size_type> partitionsToVisit{};
@@ -734,14 +736,12 @@ namespace sequoia
 
           for(const auto partition : std::ranges::subrange{partitionsToVisit.begin(), duplicates.begin()})
           {
-            auto fn{[node](const edge_type& e) { return e.target_node() == node; }};
-
             if constexpr(edge_type::flavour == edge_flavour::partial_embedded)
             {
               // TODO: consider reversing iteration
               for(auto iter{m_Edges.begin_partition(partition)}; iter != m_Edges.end_partition(partition);)
               {
-                if(fn(*iter))
+                if(targetsNode(*iter))
                 {
                   iter = m_Edges.erase_from_partition(iter);
                   decrement_comp_indices(iter, m_Edges.end_partition(partition), 1);
@@ -754,7 +754,7 @@ namespace sequoia
             }
             else
             {
-              erase_from_partition_if(partition, fn);
+              erase_from_partition_if(partition, targetsNode);
             }
           }
         }
@@ -763,9 +763,7 @@ namespace sequoia
           for(size_type i{}; i < m_Edges.num_partitions(); ++i)
           {
             if(i == node) continue;
-            erase_from_partition_if(i, [node](const edge_type& e) {
-              return (e.target_node() == node);
-              });
+            erase_from_partition_if(i, targetsNode);
           }
         }
 
