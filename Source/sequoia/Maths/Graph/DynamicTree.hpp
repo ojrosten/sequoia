@@ -27,7 +27,8 @@ namespace sequoia::maths
   /** \brief A graph that offers a tree's node operations, and keeps its
              root at node 0.
 
-      A node operation that would displace the root throws instead.
+      Every other node has one parent, and descends from the root. A node
+      operation that would displace the root throws instead.
    */
   template
   <
@@ -77,6 +78,17 @@ namespace sequoia::maths
       : base_type{tree, tree_link_direction_constant<TreeLinkDir>{}}
     {}
 
+    /** \brief Adds a node after the last, as a child of node `parent`, and
+               returns the new node's index.
+
+        In an empty tree, the new node is the root, and `parent` goes unused.
+
+        Gives the strong exception guarantee if making an edge throws, and in
+        the case below.
+
+        \throws std::out_of_range if the tree is not empty and lacks
+        `parent`.
+     */
     template<class... Args>
       requires is_initializable_v<NodeWeight, Args...>
     constexpr size_type add_node(const size_type parent, Args&&... args)
@@ -87,12 +99,16 @@ namespace sequoia::maths
     /** \brief Inserts a node at `pos`, as `graph_primitive::insert_node`
                does, and returns `pos`.
 
-        In an empty tree, `parent` goes unused. Where `parent` is less than
-        `pos`, the node is a child of node `parent`.
+        The new node is a child of the node whose index is `parent` before
+        the insertion. In an empty tree, the new node is the root, and
+        `parent` goes unused.
 
-        Gives the strong exception guarantee in each case below.
+        Gives the strong exception guarantee in each case below, and,
+        provided that moving a weight does not throw, if making an edge
+        throws.
 
-        \throws std::out_of_range if `pos` exceeds `order()`.
+        \throws std::out_of_range if `pos` exceeds `order()`, or if `pos` is
+        not 0 and the tree lacks `parent`.
 
         \throws std::invalid_argument if `pos` is 0 and the tree is not
         empty.

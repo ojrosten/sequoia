@@ -12,6 +12,7 @@
 
 #include "sequoia/Maths/Graph/DynamicTree.hpp"
 #include "sequoia/Maths/Graph/TreeErrors.hpp"
+#include "sequoia/TestFramework/ExceptionSafetyTestUtilities.hpp"
 #include "sequoia/TestFramework/StateTransitionUtilities.hpp"
 
 #include <algorithm>
@@ -170,6 +171,20 @@ namespace sequoia::testing
       tree.sort_edges(tree.cedges(0), by_ascending_target);
     }
 
+    /** \brief Returns `tree` with nodes `i` and `j` swapped.
+
+        An initializer numbers the nodes depth first, so a swap can give a tree
+        that no initializer gives, such as one in which a child's index is
+        lower than its parent's.
+     */
+    template<maths::dynamic_tree Tree>
+    [[nodiscard]]
+    constexpr Tree with_nodes_swapped(Tree tree, const std::size_t i, const std::size_t j)
+    {
+      tree.swap_nodes(i, j);
+      return tree;
+    }
+
     template<maths::dynamic_tree Tree>
     [[nodiscard]]
     constexpr bool pruning_removes_child()
@@ -270,6 +285,28 @@ namespace sequoia::testing
 
     template<maths::dynamic_tree Tree>
     [[nodiscard]]
+    constexpr bool node_inserted_at_parents_index_is_its_child()
+    {
+      Tree t{{42, {{-7}}}};
+      t.insert_node(1, 1, 3);
+
+      return t == with_nodes_swapped(Tree{{42, {{-7, {{3}}}}}}, 1, 2);
+    }
+
+    template<maths::dynamic_tree Tree>
+    [[nodiscard]]
+    constexpr bool node_inserted_below_parents_index_is_its_child()
+    {
+      Tree t{{42, {{-7}, {6}}}};
+      t.insert_node(1, 2, 3);
+
+      // The prediction has the nodes of weights 3, -7 and 6 at 1, 2 and 3
+      const Tree initial{{42, {{-7}, {6, {{3}}}}}};
+      return t == with_nodes_swapped(with_nodes_swapped(initial, 1, 3), 2, 3);
+    }
+
+    template<maths::dynamic_tree Tree>
+    [[nodiscard]]
     constexpr bool added_node_takes_last_index()
     {
       // The constructor from an initializer and add_node share their
@@ -281,6 +318,26 @@ namespace sequoia::testing
              && (t == Tree{{42, {{-7, {{3}}}}}})
              && std::ranges::equal(t.cnode_weights(), std::array{42, -7, 3});
     }
+
+    /** \brief An edge weight that takes a fallible step when it is
+               default-constructed, copy-constructed or copy-assigned.
+     */
+    struct fallible_edge_weight
+    {
+      fallible_copy copy{};
+
+      fallible_edge_weight() { fallible_step_monitor::take_fallible_step(); }
+
+      [[nodiscard]]
+      friend bool operator==(const fallible_edge_weight&, const fallible_edge_weight&) noexcept = default;
+
+      template<class Stream>
+      friend Stream& operator<<(Stream& s, const fallible_edge_weight&)
+      {
+        s << "fallible edge weight";
+        return s;
+      }
+    };
 
     template<class Tree, class Compare>
     inline constexpr bool sort_all_nodes_callable_v{
@@ -316,6 +373,7 @@ namespace sequoia::testing
     test_constant_evaluation();
     test_node_weighted_trees();
     test_unweighted_trees();
+    test_insertion_failures();
     test_forest_ranges();
     test_adaptors_at_absent_nodes();
   }
@@ -449,6 +507,16 @@ namespace sequoia::testing
     );
 
     STATIC_CHECK(
+      node_inserted_at_parents_index_is_its_child<Tree>(),
+      "A node inserted at 1 with parent 1 is a child of the node that was at 1"
+    );
+
+    STATIC_CHECK(
+      node_inserted_below_parents_index_is_its_child<Tree>(),
+      "A node inserted at 1 with parent 2 is a child of the node that was at 2"
+    );
+
+    STATIC_CHECK(
       added_node_takes_last_index<Tree>(),
       "add_node gives a new child of node 1 the index after the last node's, and returns that index"
     );
@@ -467,6 +535,7 @@ namespace sequoia::testing
   {
     test_tree<Tree>();
     test_root_fixed_at_zero<Tree>();
+    test_insertion_parent<Tree>();
   }
 
   template<maths::dynamic_tree Tree>
@@ -806,6 +875,83 @@ namespace sequoia::testing
     transition_checker_t::check(report(context), g, tree_transition_check_fn<tree_t>(*this));
   }
 
+  template<maths::dynamic_tree Tree>
+  void tree_test::test_insertion_parent()
+  {
+    using tree_t      = Tree;
+    using initializer = tree_initializer<int>;
+
+    const auto context{tree_description<tree_t>()};
+
+    const auto initCheckFn{tree_initialization_check_fn<tree_t>(*this)};
+
+    using transition_checker_t = transition_checker<tree_t>;
+    using tree_state_graph     = transition_checker_t::transition_graph;
+    using edge_t               = transition_checker_t::edge;
+
+    // No transition from another state leads to one_child
+    enum tree_state : std::size_t { empty, root_only, one_child };
+
+    tree_state_graph g{
+      {
+        {  // begin 'empty'
+          edge_t{root_only, report("Add a node to an empty tree, with parent 3"), [](tree_t t) {
+              t.add_node(3, 42);
+              return t;
+            }
+          },
+          edge_t{root_only, report("Insert a node into an empty tree, with parent 3"), [](tree_t t) {
+              t.insert_node(0, 3, 42);
+              return t;
+            }
+          }
+        }, // end 'empty'
+        {  // begin 'root_only'
+        }, // end 'root_only'
+        {  // begin 'one_child'
+        }  // end 'one_child'
+      },
+      {
+        // 'empty'
+        tree_t{},
+        // 'root_only': 42
+        {report(""), initCheckFn, initializer{42}},
+        // 'one_child':
+        // -7
+        //  \
+        //   42
+        {report(""), initCheckFn, initializer{42, {{-7}}}}
+      }
+    };
+
+    add_refusal<tree_t, std::out_of_range>(
+      *this, g, context, empty, "Insert a node beyond the end of an empty tree",
+      [](tree_t& t) { t.insert_node(1, 0, 42); }
+    );
+
+    add_refusal<tree_t, std::out_of_range>(
+      *this, g, context, one_child, "Insert a node as a child of node 2 of a tree of two nodes",
+      [](tree_t& t) { t.insert_node(1, 2, 6); }
+    );
+
+    add_refusal<tree_t, std::out_of_range>(
+      *this, g, context, one_child, "Insert a node into a non-empty tree as a child of npos",
+      [](tree_t& t) { t.insert_node(1, tree_t::npos, 6); }
+    );
+
+    add_refusal<tree_t, std::out_of_range>(
+      *this, g, context, one_child, "Add a node as a child of node 2 of a tree of two nodes",
+      [](tree_t& t) { t.add_node(2, 6); }
+    );
+
+    add_refusal<tree_t, std::out_of_range>(
+      *this, g, context, one_child, "Add a node to a non-empty tree as a child of npos",
+      [](tree_t& t) { t.add_node(tree_t::npos, 6); }
+    );
+
+    transition_checker_t::check(report(context), g, tree_transition_check_fn<tree_t>(*this));
+  }
+
   void tree_test::test_unweighted_trees()
   {
     test_tree_unweighted_nodes<directed_tree<tree_link_direction::forward,     null_weight, null_weight>>();
@@ -872,6 +1018,46 @@ namespace sequoia::testing
     };
 
     transition_checker_t::check(report(tree_description<tree_t>()), g, tree_transition_check_fn<tree_t>(*this));
+  }
+
+  void tree_test::test_insertion_failures()
+  {
+    test_insertion_failures_of<directed_tree<tree_link_direction::forward,     fallible_edge_weight, int>>();
+    test_insertion_failures_of<directed_tree<tree_link_direction::backward,    fallible_edge_weight, int>>();
+    test_insertion_failures_of<directed_tree<tree_link_direction::symmetric,   fallible_edge_weight, int>>();
+    test_insertion_failures_of<undirected_tree<tree_link_direction::symmetric, fallible_edge_weight, int>>();
+  }
+
+  template<maths::dynamic_tree Tree>
+  void tree_test::test_insertion_failures_of()
+  {
+    using transition_checker_t = transition_checker<Tree>;
+
+    const auto context{tree_description<Tree>()};
+
+    // No transition from another state leads to one_child
+    enum tree_state : std::size_t { one_child, grandchild_at_1, grandchild_at_2 };
+
+    typename transition_checker_t::transition_graph g{};
+    g.add_node(Tree{{42, {{-7}}}});
+    g.add_node(with_nodes_swapped(Tree{{42, {{-7, {{3}}}}}}, 1, 2));
+    g.add_node(Tree{{42, {{-7, {{3}}}}}});
+
+    // A symmetric tree links each node to its parent, and the parent to the
+    // node. Each of the two links makes a weight
+    constexpr std::size_t numFallibleSteps{(Tree::link_dir == tree_link_direction::symmetric) ? 2 : 1};
+
+    add_fallible_transition<Tree>(
+      *this, g, context, one_child, grandchild_at_1, "Insert a node at 1 as a child of node 1", numFallibleSteps,
+      [](Tree& t) { t.insert_node(1, 1, 3); }
+    );
+
+    add_fallible_transition<Tree>(
+      *this, g, context, one_child, grandchild_at_2, "Add a node as a child of node 1", numFallibleSteps,
+      [](Tree& t) { t.add_node(1, 3); }
+    );
+
+    transition_checker_t::check(report(context), g, tree_transition_check_fn<Tree>(*this));
   }
 
   void tree_test::test_forest_ranges()
