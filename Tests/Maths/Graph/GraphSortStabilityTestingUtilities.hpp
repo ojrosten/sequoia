@@ -8,8 +8,7 @@
 #pragma once
 
 /** \file
-    \brief A check, for any graph type, that `sort_nodes` keeps the order of
-           the nodes its comparator treats as equivalent.
+    \brief Utilities for testing that the node sorts of graphs are stable.
  */
 
 #include "Maths/Graph/GraphTestingUtilities.hpp"
@@ -22,7 +21,6 @@
 #include <array>
 #include <concepts>
 #include <cstddef>
-#include <numeric>
 #include <string_view>
 
 namespace sequoia::testing
@@ -45,21 +43,13 @@ namespace sequoia::testing
    */
   inline constexpr std::size_t stability_check_equivalence_class_count{4};
 
-  static_assert(   (1 < stability_check_equivalence_class_count)
-                && (stability_check_equivalence_class_count < stability_check_node_count));
-
   using stability_check_weights_type = std::array<std::size_t, stability_check_node_count>;
 
   /** \brief Returns the weights `0` to `stability_check_node_count - 1`, in
              ascending order.
    */
   [[nodiscard]]
-  constexpr stability_check_weights_type ascending_stability_check_weights()
-  {
-    stability_check_weights_type weights{};
-    std::ranges::iota(weights, 0uz);
-    return weights;
-  }
+  stability_check_weights_type ascending_stability_check_weights();
 
   /** \brief Returns `ascending_stability_check_weights()`, ordered by their
              remainders on division by
@@ -67,22 +57,7 @@ namespace sequoia::testing
              ascending order.
    */
   [[nodiscard]]
-  constexpr stability_check_weights_type remainder_sorted_stability_check_weights()
-  {
-    stability_check_weights_type weights{};
-    std::size_t position{};
-    for(std::size_t remainder{}; remainder < stability_check_equivalence_class_count; ++remainder)
-    {
-      for(std::size_t weight{remainder};
-          weight < stability_check_node_count;
-          weight += stability_check_equivalence_class_count)
-      {
-        weights[position++] = weight;
-      }
-    }
-
-    return weights;
-  }
+  stability_check_weights_type remainder_sorted_stability_check_weights();
 
   /** \brief Returns a graph with no edges, in which node `i` has weight
              `weights[i]`.

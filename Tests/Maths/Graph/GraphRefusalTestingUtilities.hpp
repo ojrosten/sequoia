@@ -8,8 +8,8 @@
 #pragma once
 
 /** \file
-    \brief A function that adds to a transition graph a self-loop whose
-           transition checks that an operation throws.
+    \brief Utilities for testing that graph operations refuse invalid
+           arguments.
  */
 
 #include "sequoia/TestFramework/FreeTestCore.hpp"
