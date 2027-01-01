@@ -73,13 +73,13 @@ namespace sequoia::maths
     tree_base& operator=(const tree_base&) = default;
 
     // TODO: think about depth-like vs breadth-like initialization
-    tree_base(tree_initializer<NodeWeight> tree)
+    constexpr tree_base(tree_initializer<NodeWeight> tree)
       : base_type{tree, tree_link_direction_constant<TreeLinkDir>{}}
     {}
 
     template<class... Args>
       requires is_initializable_v<NodeWeight, Args...>
-    size_type add_node(const size_type parent, Args&&... args)
+    constexpr size_type add_node(const size_type parent, Args&&... args)
     {
       return base_type::add_node_to_tree(tree_link_direction_constant<TreeLinkDir>{}, parent, std::forward<Args>(args)...);
     }
@@ -99,7 +99,7 @@ namespace sequoia::maths
      */
     template<class... Args>
       requires is_initializable_v<NodeWeight, Args...>
-    size_type insert_node(const size_type pos, const size_type parent, Args&&... args)
+    constexpr size_type insert_node(const size_type pos, const size_type parent, Args&&... args)
     {
       tree_errors::check_insertion_not_displacing_root(this->order(), pos);
 
@@ -117,7 +117,7 @@ namespace sequoia::maths
 
         \throws std::out_of_range if the tree lacks `node`.
      */
-    void prune(const size_type node)
+    constexpr void prune(const size_type node)
     {
       graph_errors::check_node_index_range(this->order(), node);
 
@@ -199,7 +199,7 @@ namespace sequoia::maths
     template<tree_link_direction Dir>
       requires (Dir != tree_link_direction::backward)
     [[nodiscard]]
-    std::vector<bool> subtree_membership(const size_type node, tree_link_direction_constant<Dir>) const
+    constexpr std::vector<bool> subtree_membership(const size_type node, tree_link_direction_constant<Dir>) const
     {
       std::vector<bool> isInSubtree(this->order(), false);
       bool withinSubtree{};
@@ -222,7 +222,7 @@ namespace sequoia::maths
     }
 
     [[nodiscard]]
-    std::vector<bool> subtree_membership(const size_type node, backward_tree_type) const
+    constexpr std::vector<bool> subtree_membership(const size_type node, backward_tree_type) const
     {
       std::vector<bool> isInSubtree(this->order(), false);
       isInSubtree[node] = true;

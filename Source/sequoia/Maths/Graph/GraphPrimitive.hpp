@@ -579,7 +579,7 @@ namespace sequoia
       }
 
       template<class... Args>
-      size_type add_node(Args&&... args)
+      constexpr size_type add_node(Args&&... args)
       {
         return insert_node(this->order(), std::forward<Args>(args)...);
       }
@@ -596,7 +596,7 @@ namespace sequoia
           \throws std::out_of_range if `pos` exceeds `order()`.
        */
       template<class... Args>
-      size_type insert_node(const size_type pos, Args&&... args)
+      constexpr size_type insert_node(const size_type pos, Args&&... args)
       {
         graph_errors::check_node_insertion_position(this->order(), pos);
 
@@ -617,7 +617,7 @@ namespace sequoia
 
           \throws std::out_of_range if `node` is not less than `order()`.
        */
-      void erase_node(const size_type node)
+      constexpr void erase_node(const size_type node)
       {
         Connectivity::erase_node(node);
         if constexpr (!std::is_empty_v<node_weight_type>)
@@ -631,7 +631,10 @@ namespace sequoia
       }
 
       template<tree_link_direction dir, class... Args>
-      size_type insert_node_to_tree(tree_link_direction_constant<dir>, size_type pos, size_type parent, Args&&... args)
+      constexpr size_type insert_node_to_tree(tree_link_direction_constant<dir>,
+                                              size_type pos,
+                                              size_type parent,
+                                              Args&&... args)
       {
         const auto n{insert_node(pos, std::forward<Args>(args)...)};
 
@@ -652,7 +655,7 @@ namespace sequoia
       }
 
       template<tree_link_direction dir, class... Args>
-      size_type add_node_to_tree(tree_link_direction_constant<dir> tldc, size_type parent, Args&&... args)
+      constexpr size_type add_node_to_tree(tree_link_direction_constant<dir> tldc, size_type parent, Args&&... args)
       {
         return insert_node_to_tree(tldc, this->order(), parent, std::forward<Args>(args)...);
       }
@@ -660,7 +663,7 @@ namespace sequoia
       class [[nodiscard]] insertion_sentinel
       {
       public:
-        insertion_sentinel(graph_primitive& g, size_type index)
+        constexpr insertion_sentinel(graph_primitive& g, size_type index)
           : m_Graph{g}
           , m_NodeIndex{index}
         {}
@@ -668,7 +671,7 @@ namespace sequoia
         insertion_sentinel(const insertion_sentinel&)            = delete;
         insertion_sentinel& operator=(const insertion_sentinel&) = delete;
 
-        ~insertion_sentinel()
+        constexpr ~insertion_sentinel()
         {
           if constexpr(!std::is_empty_v<node_weight_type>)
           {
@@ -724,7 +727,7 @@ namespace sequoia
       }
 
       template<class... Args>
-      void insert_node_weight(const size_type node, Args&&... args)
+      constexpr void insert_node_weight(const size_type node, Args&&... args)
       {
         if constexpr (!std::is_empty_v<node_weight_type>)
         {

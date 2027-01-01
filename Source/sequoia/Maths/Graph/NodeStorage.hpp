@@ -282,7 +282,7 @@ namespace sequoia::maths
     }
 
     template<class... Args>
-    const_iterator insert_node(const_iterator pos, Args&&... args)
+    constexpr const_iterator insert_node(const_iterator pos, Args&&... args)
     {
       auto iter = m_NodeWeights.emplace(pos, std::forward<Args>(args)...);
 
@@ -295,7 +295,7 @@ namespace sequoia::maths
 
         \throws std::out_of_range if `pos` is `cend_node_weights()`.
      */
-    const_iterator erase_node(const_iterator pos)
+    constexpr const_iterator erase_node(const_iterator pos)
     {
       graph_errors::check_node_index_range(size(), index_of(pos));
 

@@ -21,7 +21,9 @@
 #include <array>
 #include <concepts>
 #include <cstddef>
+#include <numeric>
 #include <string_view>
+#include <utility>
 
 namespace sequoia::testing
 {
@@ -49,7 +51,12 @@ namespace sequoia::testing
              ascending order.
    */
   [[nodiscard]]
-  stability_check_weights_type ascending_stability_check_weights();
+  constexpr stability_check_weights_type ascending_stability_check_weights()
+  {
+    stability_check_weights_type weights{};
+    std::ranges::iota(weights, 0uz);
+    return weights;
+  }
 
   /** \brief Returns `ascending_stability_check_weights()`, ordered by their
              remainders on division by
@@ -57,7 +64,16 @@ namespace sequoia::testing
              ascending order.
    */
   [[nodiscard]]
-  stability_check_weights_type remainder_sorted_stability_check_weights();
+  constexpr stability_check_weights_type remainder_sorted_stability_check_weights()
+  {
+    auto remainderThenWeight{
+      [](std::size_t weight) { return std::pair{weight % stability_check_equivalence_class_count, weight}; }
+    };
+
+    auto weights{ascending_stability_check_weights()};
+    std::ranges::sort(weights, {}, remainderThenWeight);
+    return weights;
+  }
 
   /** \brief Returns a graph with no edges, in which node `i` has weight
              `weights[i]`.
@@ -84,7 +100,7 @@ namespace sequoia::testing
              && (G::size() == 0)
              && (G::order() == stability_check_node_count)
   [[nodiscard]]
-  G edgeless_graph_with_node_weights(const stability_check_weights_type& weights)
+  constexpr G edgeless_graph_with_node_weights(const stability_check_weights_type& weights)
   {
     G g{};
     std::ranges::copy(weights, g.node_weights().begin());

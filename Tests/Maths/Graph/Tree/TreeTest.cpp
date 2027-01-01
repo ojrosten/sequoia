@@ -15,6 +15,7 @@
 #include "sequoia/TestFramework/StateTransitionUtilities.hpp"
 
 #include <algorithm>
+#include <array>
 #include <format>
 #include <iterator>
 #include <ranges>
@@ -179,6 +180,7 @@ namespace sequoia::testing
   void tree_test::run_tests()
   {
     test_constraints();
+    test_constant_evaluation();
     test_node_weighted_trees();
     test_unweighted_trees();
     test_forest_ranges();
@@ -234,6 +236,96 @@ namespace sequoia::testing
         return true;
       }(),
       "check_no_node_ordered_before_root calls a comparator that takes its arguments by non-const reference"
+    );
+  }
+
+  void tree_test::test_constant_evaluation()
+  {
+    test_constant_evaluation_of<directed_tree<tree_link_direction::forward,     null_weight, int>>();
+    test_constant_evaluation_of<directed_tree<tree_link_direction::backward,    null_weight, int>>();
+    test_constant_evaluation_of<directed_tree<tree_link_direction::symmetric,   null_weight, int>>();
+    test_constant_evaluation_of<undirected_tree<tree_link_direction::symmetric, null_weight, int>>();
+
+    STATIC_CHECK(
+      []() {
+        tree_errors::check_insertion_not_displacing_root(0, 0);
+        return true;
+      }(),
+      "check_insertion_not_displacing_root accepts an insertion at 0 of an empty tree"
+    );
+
+    STATIC_CHECK(
+      []() {
+        tree_errors::check_swap_not_displacing_root(0, 0);
+        return true;
+      }(),
+      "check_swap_not_displacing_root accepts a swap of the root with itself"
+    );
+  }
+
+  template<maths::dynamic_tree Tree>
+  void tree_test::test_constant_evaluation_of()
+  {
+    STATIC_CHECK(
+      []() {
+        Tree t{{42, {{-7, {{3}}}, {6}}}};
+        t.prune(1);
+        return t == Tree{{42, {{6}}}};
+      }(),
+      "Pruning a node removes its child too"
+    );
+
+    STATIC_CHECK(
+      []() {
+        Tree t{{42, {{-7}, {6}}}};
+        t.swap_nodes(1, 2);
+        t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
+        return t == Tree{{42, {{6}, {-7}}}};
+      }(),
+      "Swapping nodes 1 and 2 reverses the order of the root's children"
+    );
+
+    STATIC_CHECK(
+      []() {
+        Tree t{{42, {{-7}, {6}}}};
+        t.sort_nodes(1, 3, std::ranges::greater{});
+        t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
+        return t == Tree{{42, {{6}, {-7}}}};
+      }(),
+      "Sorting the nodes from 1 on by descending index reverses the order of the root's children"
+    );
+
+    STATIC_CHECK(
+      []() {
+        Tree t{{42, {{-7}, {6}}}};
+        t.sort_nodes(root_first_then_descending_index);
+        t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
+        return t == Tree{{42, {{6}, {-7}}}};
+      }(),
+      "Sorting all the nodes by descending index, the root first, reverses the order of the root's children"
+    );
+
+    STATIC_CHECK(
+      []() {
+        Tree t{{42, {{6}}}};
+        t.insert_node(1, 0, -7);
+        t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
+        return t == Tree{{42, {{-7}, {6}}}};
+      }(),
+      "A child inserted at 1 has a lower index than the root's other child"
+    );
+
+    // The constructor from an initializer and add_node share their
+    // implementation, so a comparison of the two trees alone would miss a
+    // node that both put at a wrong index
+    STATIC_CHECK(
+      []() {
+        Tree t{{42, {{-7}}}};
+        t.add_node(1, 3);
+        return    (t == Tree{{42, {{-7, {{3}}}}}})
+               && std::ranges::equal(t.cnode_weights(), std::array{42, -7, 3});
+      }(),
+      "A node added as a child of node 1 takes the index after the last node's"
     );
   }
 

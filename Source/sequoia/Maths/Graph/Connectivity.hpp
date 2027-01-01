@@ -688,7 +688,7 @@ namespace sequoia
         m_Edges.add_slot();
       }
 
-      size_type insert_node(const size_type node)
+      constexpr size_type insert_node(const size_type node)
       {
         const bool displacing{node < order()};
 
@@ -714,7 +714,7 @@ namespace sequoia
 
           \throws std::out_of_range if `node` is not less than `order()`.
        */
-      void erase_node(const size_type node)
+      constexpr void erase_node(const size_type node)
       {
         graph_errors::check_node_index_range(order(), node);
 
@@ -786,7 +786,7 @@ namespace sequoia
       template<class... Args>
         requires (    std::is_empty_v<edge_meta_data_type>
                   && initializable_from<edge_weight_type, Args...>)
-      void join(const edge_index_type node1, const edge_index_type node2, Args&&... args)
+      constexpr void join(const edge_index_type node1, const edge_index_type node2, Args&&... args)
       {
         graph_errors::check_node_index_range(order(), node1, node2);
 
@@ -1087,7 +1087,7 @@ namespace sequoia
       }
 
       template<class Pred>
-      void erase_from_partition_if(const edge_index_type partitionIndex, Pred pred)
+      constexpr void erase_from_partition_if(const edge_index_type partitionIndex, Pred pred)
       {
         auto discarded{std::ranges::remove_if(m_Edges.begin_partition(partitionIndex), m_Edges.end_partition(partitionIndex), pred)};
         m_Edges.erase_from_partition(discarded.begin(), discarded.end());
@@ -1673,10 +1673,10 @@ namespace sequoia
       class [[nodiscard]] join_sentinel
       {
       public:
-        join_sentinel(connectivity_base& connectivity,
-                      const edge_index_type node1,
-                      const edge_index_type pos,
-                      const edge_index_type node2)
+        constexpr join_sentinel(connectivity_base& connectivity,
+                                const edge_index_type node1,
+                                const edge_index_type pos,
+                                const edge_index_type node2)
           : m_Connectivity{connectivity}
           , m_Node1{node1}
           , m_Pos{pos}
@@ -1687,7 +1687,7 @@ namespace sequoia
         join_sentinel(const join_sentinel&)            = delete;
         join_sentinel& operator=(const join_sentinel&) = delete;
 
-        ~join_sentinel()
+        constexpr ~join_sentinel()
         {
           if(m_Connectivity.m_Edges.size_of_partition(m_Node2) == m_InitialPartitionSize)
           {
@@ -1711,7 +1711,7 @@ namespace sequoia
 
       template<class... MetaData>
         requires (std::is_same_v<MetaData, edge_meta_data_type> && ...)
-      void reciprocal_join(const edge_index_type node1, const edge_index_type node2, MetaData... md)
+      constexpr void reciprocal_join(const edge_index_type node1, const edge_index_type node2, MetaData... md)
       {
         join_sentinel sentinel{*this, node1, m_Edges.size_of_partition(node1) - 1, node2};
         if constexpr(edge_type::flavour == edge_flavour::partial)
@@ -1779,7 +1779,7 @@ namespace sequoia
       }
 
       template<class... Args>
-      void add_to_partition(const edge_index_type node1, const edge_index_type node2, Args&&... args)
+      constexpr void add_to_partition(const edge_index_type node1, const edge_index_type node2, Args&&... args)
       {
         if constexpr (edge_type::flavour == edge_flavour::partial)
         {

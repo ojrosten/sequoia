@@ -32,6 +32,11 @@ namespace sequoia::testing
 
     void test_root_order_check_constraints();
 
+    void test_constant_evaluation();
+
+    template<maths::dynamic_tree Tree>
+    void test_constant_evaluation_of();
+
     void test_node_weighted_trees();
 
     template<maths::dynamic_tree Tree>

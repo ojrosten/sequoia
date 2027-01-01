@@ -1,4 +1,4 @@
-Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 106
+Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 123
 
 Expected Exception Type:
 [std::logic_error]
@@ -6,7 +6,7 @@ Inconsistent number of elements supplied by initializer lists: expected 0 but go
 
 =======================================
 
-Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 106
+Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 123
 
 Expected Exception Type:
 [std::logic_error]
@@ -14,7 +14,7 @@ Inconsistent number of elements supplied by initializer lists: expected 0 but go
 
 =======================================
 
-Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 106
+Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 123
 
 Expected Exception Type:
 [std::logic_error]
@@ -22,7 +22,7 @@ Inconsistent number of elements supplied by initializer lists: expected 0 but go
 
 =======================================
 
-Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 124
+Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 141
 
 Expected Exception Type:
 [std::logic_error]
@@ -30,7 +30,7 @@ edge 0 of node 0: complementary index 1 out of range - the edge's target, node 0
 
 =======================================
 
-Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 124
+Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 141
 
 Expected Exception Type:
 [std::logic_error]
@@ -38,7 +38,7 @@ edge 0 of node 0: complementary index 1 out of range - the edge's target, node 0
 
 =======================================
 
-Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 208
+Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 225
 
 Expected Exception Type:
 [std::logic_error]
@@ -46,7 +46,7 @@ edge 0 of node 0: complementary index 2 out of range - the edge's target, node 0
 
 =======================================
 
-Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 209
+Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 226
 
 Expected Exception Type:
 [std::logic_error]
@@ -54,7 +54,7 @@ edge 0 of node 0: it names itself
 
 =======================================
 
-Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 210
+Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 227
 
 Expected Exception Type:
 [std::logic_error]
@@ -62,7 +62,7 @@ edge 0 of node 0: the edge it names, edge 1 of node 0, has another weight
 
 =======================================
 
-Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 208
+Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 225
 
 Expected Exception Type:
 [std::logic_error]
@@ -70,7 +70,7 @@ edge 0 of node 0: complementary index 2 out of range - the edge's target, node 0
 
 =======================================
 
-Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 209
+Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 226
 
 Expected Exception Type:
 [std::logic_error]
@@ -78,7 +78,7 @@ edge 0 of node 0: it names itself
 
 =======================================
 
-Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 210
+Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 227
 
 Expected Exception Type:
 [std::logic_error]
@@ -86,7 +86,7 @@ edge 0 of node 0: the edge it names, edge 1 of node 0, has another weight
 
 =======================================
 
-Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 603
+Tests/Maths/Graph/Static/UndirectedEmbedded/StaticUndirectedEmbeddedGraphFundamentalWeightTest.cpp, Line 620
 
 Expected Exception Type:
 [std::logic_error]
