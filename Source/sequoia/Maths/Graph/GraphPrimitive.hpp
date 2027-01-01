@@ -644,6 +644,8 @@ namespace sequoia
 
         const auto n{insert_node(pos, std::forward<Args>(args)...)};
         const auto parentAfterInsertion{(parent < pos) ? parent : parent + 1};
+        const auto lastJoinSource{(dir == tree_link_direction::backward) ? n : parentAfterInsertion};
+        unjoined_node_sentinel sentinel{*this, n, lastJoinSource};
 
         if constexpr((dir != tree_link_direction::forward) && is_directed(Connectivity::flavour))
         {
@@ -689,6 +691,36 @@ namespace sequoia
       };
 
       friend insertion_sentinel;
+
+      /** \brief A guard that undoes an insertion into a tree where joining the
+                 new node to its parent fails.
+
+          On destruction, the guard erases `node`, unless the number of edges
+          from `lastJoinSource` has changed since construction.
+       */
+      class [[nodiscard]] unjoined_node_sentinel
+      {
+      public:
+        constexpr unjoined_node_sentinel(graph_primitive& g, const size_type node, const size_type lastJoinSource)
+          : m_Graph{g}
+          , m_Node{node}
+          , m_LastJoinSource{lastJoinSource}
+          , m_InitialNumEdges{std::ranges::size(g.cedges(lastJoinSource))}
+        {}
+
+        unjoined_node_sentinel(const unjoined_node_sentinel&)            = delete;
+        unjoined_node_sentinel& operator=(const unjoined_node_sentinel&) = delete;
+
+        constexpr ~unjoined_node_sentinel()
+        {
+          if(std::ranges::size(m_Graph.cedges(m_LastJoinSource)) == m_InitialNumEdges)
+            m_Graph.erase_node(m_Node);
+        }
+      private:
+        graph_primitive& m_Graph;
+        size_type m_Node{}, m_LastJoinSource{};
+        std::size_t m_InitialNumEdges{};
+      };
 
       [[nodiscard]]
       constexpr static const edges_initializer& validate_node_weight_count(const edges_initializer& edges,

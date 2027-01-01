@@ -56,6 +56,11 @@ namespace sequoia::testing
     template<maths::dynamic_tree Tree>
     void test_tree_unweighted_nodes();
 
+    void test_insertion_failures();
+
+    template<maths::dynamic_tree Tree>
+    void test_insertion_failures_of();
+
     void test_forest_ranges();
 
     void test_adaptors_at_absent_nodes();

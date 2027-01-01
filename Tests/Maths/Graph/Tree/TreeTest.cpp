@@ -12,6 +12,7 @@
 
 #include "sequoia/Maths/Graph/DynamicTree.hpp"
 #include "sequoia/Maths/Graph/TreeErrors.hpp"
+#include "sequoia/TestFramework/ExceptionSafetyTestUtilities.hpp"
 #include "sequoia/TestFramework/StateTransitionUtilities.hpp"
 
 #include <algorithm>
@@ -318,6 +319,26 @@ namespace sequoia::testing
              && std::ranges::equal(t.cnode_weights(), std::array{42, -7, 3});
     }
 
+    /** \brief An edge weight that takes a fallible step when it is
+               default-constructed, copy-constructed or copy-assigned.
+     */
+    struct fallible_edge_weight
+    {
+      fallible_copy copy{};
+
+      fallible_edge_weight() { fallible_step_monitor::take_fallible_step(); }
+
+      [[nodiscard]]
+      friend bool operator==(const fallible_edge_weight&, const fallible_edge_weight&) noexcept = default;
+
+      template<class Stream>
+      friend Stream& operator<<(Stream& s, const fallible_edge_weight&)
+      {
+        s << "fallible edge weight";
+        return s;
+      }
+    };
+
     template<class Tree, class Compare>
     inline constexpr bool sort_all_nodes_callable_v{
       requires(Tree& tree, Compare c) { tree.sort_nodes(c); }
@@ -352,6 +373,7 @@ namespace sequoia::testing
     test_constant_evaluation();
     test_node_weighted_trees();
     test_unweighted_trees();
+    test_insertion_failures();
     test_forest_ranges();
     test_adaptors_at_absent_nodes();
   }
@@ -996,6 +1018,46 @@ namespace sequoia::testing
     };
 
     transition_checker_t::check(report(tree_description<tree_t>()), g, tree_transition_check_fn<tree_t>(*this));
+  }
+
+  void tree_test::test_insertion_failures()
+  {
+    test_insertion_failures_of<directed_tree<tree_link_direction::forward,     fallible_edge_weight, int>>();
+    test_insertion_failures_of<directed_tree<tree_link_direction::backward,    fallible_edge_weight, int>>();
+    test_insertion_failures_of<directed_tree<tree_link_direction::symmetric,   fallible_edge_weight, int>>();
+    test_insertion_failures_of<undirected_tree<tree_link_direction::symmetric, fallible_edge_weight, int>>();
+  }
+
+  template<maths::dynamic_tree Tree>
+  void tree_test::test_insertion_failures_of()
+  {
+    using transition_checker_t = transition_checker<Tree>;
+
+    const auto context{tree_description<Tree>()};
+
+    // No transition from another state leads to one_child
+    enum tree_state : std::size_t { one_child, grandchild_at_1, grandchild_at_2 };
+
+    typename transition_checker_t::transition_graph g{};
+    g.add_node(Tree{{42, {{-7}}}});
+    g.add_node(with_nodes_swapped(Tree{{42, {{-7, {{3}}}}}}, 1, 2));
+    g.add_node(Tree{{42, {{-7, {{3}}}}}});
+
+    // A symmetric tree links each node to its parent, and the parent to the
+    // node. Each of the two links makes a weight
+    constexpr std::size_t numFallibleSteps{(Tree::link_dir == tree_link_direction::symmetric) ? 2 : 1};
+
+    add_fallible_transition<Tree>(
+      *this, g, context, one_child, grandchild_at_1, "Insert a node at 1 as a child of node 1", numFallibleSteps,
+      [](Tree& t) { t.insert_node(1, 1, 3); }
+    );
+
+    add_fallible_transition<Tree>(
+      *this, g, context, one_child, grandchild_at_2, "Add a node as a child of node 1", numFallibleSteps,
+      [](Tree& t) { t.add_node(1, 3); }
+    );
+
+    transition_checker_t::check(report(context), g, tree_transition_check_fn<Tree>(*this));
   }
 
   void tree_test::test_forest_ranges()

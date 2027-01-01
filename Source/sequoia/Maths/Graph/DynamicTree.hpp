@@ -27,7 +27,8 @@ namespace sequoia::maths
   /** \brief A graph that offers a tree's node operations, and keeps its
              root at node 0.
 
-      A node operation that would displace the root throws instead.
+      Every other node has one parent, and descends from the root. A node
+      operation that would displace the root throws instead.
    */
   template
   <
@@ -82,7 +83,8 @@ namespace sequoia::maths
 
         In an empty tree, the new node is the root, and `parent` goes unused.
 
-        Gives the strong exception guarantee in the case below.
+        Gives the strong exception guarantee if making an edge throws, and in
+        the case below.
 
         \throws std::out_of_range if the tree is not empty and lacks
         `parent`.
@@ -101,7 +103,9 @@ namespace sequoia::maths
         the insertion. In an empty tree, the new node is the root, and
         `parent` goes unused.
 
-        Gives the strong exception guarantee in each case below.
+        Gives the strong exception guarantee in each case below, and,
+        provided that moving a weight does not throw, if making an edge
+        throws.
 
         \throws std::out_of_range if `pos` exceeds `order()`, or if `pos` is
         not 0 and the tree lacks `parent`.
