@@ -107,7 +107,7 @@ namespace sequoia::testing
         auto g{edgeless_graph_with_node_weights<edgeless_graph_t>(ascending_stability_check_weights())};
 
         g.sort_nodes([](std::size_t i, std::size_t j) {
-          return stability_check_equivalence_class_of(i) < stability_check_equivalence_class_of(j);
+          return stability_check_equivalence_class_index_of(i) < stability_check_equivalence_class_index_of(j);
         });
 
         return g == edgeless_graph_with_node_weights<edgeless_graph_t>(remainder_sorted_stability_check_weights());

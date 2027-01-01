@@ -47,7 +47,7 @@ namespace sequoia::testing
 
   /** \brief Returns the index of the equivalence class that holds `weight`. */
   [[nodiscard]]
-  constexpr std::size_t stability_check_equivalence_class_of(std::size_t weight)
+  constexpr std::size_t stability_check_equivalence_class_index_of(std::size_t weight)
   {
     return weight % stability_check_equivalence_class_count;
   }
@@ -74,7 +74,7 @@ namespace sequoia::testing
   constexpr stability_check_weights_type remainder_sorted_stability_check_weights()
   {
     auto remainderThenWeight{
-      [](std::size_t weight) { return std::pair{stability_check_equivalence_class_of(weight), weight}; }
+      [](std::size_t weight) { return std::pair{stability_check_equivalence_class_index_of(weight), weight}; }
     };
 
     auto weights{ascending_stability_check_weights()};
@@ -123,8 +123,8 @@ namespace sequoia::testing
 
       The check sorts by remainders twice: over every node, and over the
       nodes from 1 on. Both sorts reach the same state, since a stable sort
-      of every node keeps node 0 first: the remainder of node 0's weight, 0,
-      is the least.
+      of every node keeps node 0 first: no weight has a remainder less than
+      that of node 0's weight, 0.
 
       The check also sorts the nodes by weight, and expects the order that
       they had before the sorts by remainders.
@@ -145,8 +145,8 @@ namespace sequoia::testing
     auto remainderComparatorFor{
       [weightOf](const G& g) {
         return [&g, weightOf](std::size_t i, std::size_t j) {
-          return   stability_check_equivalence_class_of(weightOf(g, i))
-                 < stability_check_equivalence_class_of(weightOf(g, j));
+          return   stability_check_equivalence_class_index_of(weightOf(g, i))
+                 < stability_check_equivalence_class_index_of(weightOf(g, j));
         };
       }
     };
