@@ -64,6 +64,9 @@ namespace sequoia::testing
     check_sort_nodes_is_stable<static_embedded_graph<0, stability_check_node_count, null_weight, std::size_t>>(*this);
   }
 
+  static_assert(   (1 < stability_check_equivalence_class_count)
+                && (stability_check_equivalence_class_count < stability_check_node_count));
+
   void static_undirected_embedded_graph_fundamental_weight_test::test_sort_nodes_in_constant_evaluation()
   {
     using graph_t     = static_embedded_graph<7, 5, float, double>;
