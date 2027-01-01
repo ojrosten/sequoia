@@ -181,7 +181,7 @@ namespace sequoia::testing
 
     template<maths::dynamic_tree Tree>
     [[nodiscard]]
-    constexpr bool pruning_keeps_grandchild()
+    constexpr bool pruning_keeps_siblings_child()
     {
       Tree t{{42, {{-7}, {6, {{3}}}}}};
       t.prune(1);
@@ -223,6 +223,20 @@ namespace sequoia::testing
 
     template<maths::dynamic_tree Tree>
     [[nodiscard]]
+    constexpr bool swapped_nodes_keep_parents_and_children()
+    {
+      Tree t{{42, {{-7}, {6, {{3}}}}}};
+      t.swap_nodes(1, 2);
+
+      // An initializer numbers the nodes depth first, so no initializer gives
+      // the tree that the first swap leaves
+      t.swap_nodes(2, 3);
+      sort_root_edges(t);
+      return t == Tree{{42, {{6, {{3}}}, {-7}}}};
+    }
+
+    template<maths::dynamic_tree Tree>
+    [[nodiscard]]
     constexpr bool range_sort_reverses_children()
     {
       return reverses_children<Tree>([](Tree& t) { t.sort_nodes(1, 3, std::ranges::greater{}); });
@@ -240,9 +254,18 @@ namespace sequoia::testing
     constexpr bool inserted_child_precedes_other()
     {
       Tree t{{42, {{6}}}};
-      const auto inserted{t.insert_node(1, 0, -7)};
+      const auto insertedIndex{t.insert_node(1, 0, -7)};
       sort_root_edges(t);
-      return (inserted == 1) && (t == Tree{{42, {{-7}, {6}}}});
+      return (insertedIndex == 1) && (t == Tree{{42, {{-7}, {6}}}});
+    }
+
+    template<maths::dynamic_tree Tree>
+    [[nodiscard]]
+    constexpr bool inserted_node_is_child_of_given_parent()
+    {
+      Tree t{{42, {{-7}, {6}}}};
+      t.insert_node(2, 1, 3);
+      return t == Tree{{42, {{-7, {{3}}}, {6}}}};
     }
 
     template<maths::dynamic_tree Tree>
@@ -253,8 +276,9 @@ namespace sequoia::testing
       // implementation, so a comparison of the two trees alone would miss a
       // node that both put at a wrong index
       Tree t{{42, {{-7}}}};
-      t.add_node(1, 3);
-      return    (t == Tree{{42, {{-7, {{3}}}}}})
+      const auto addedIndex{t.add_node(1, 3)};
+      return    (addedIndex == 2)
+             && (t == Tree{{42, {{-7, {{3}}}}}})
              && std::ranges::equal(t.cnode_weights(), std::array{42, -7, 3});
     }
 
@@ -390,7 +414,7 @@ namespace sequoia::testing
     // function template as a redefinition of the first's lambda (C2011).
     STATIC_CHECK(pruning_removes_child<Tree>(), "Pruning a node removes its child too");
 
-    STATIC_CHECK(pruning_keeps_grandchild<Tree>(), "Pruning a child of the root keeps the other child's own child");
+    STATIC_CHECK(pruning_keeps_siblings_child<Tree>(), "Pruning a child of the root keeps the other child's own child");
 
     STATIC_CHECK(
       pruning_keeps_edge_order<Tree>(),
@@ -398,6 +422,11 @@ namespace sequoia::testing
     );
 
     STATIC_CHECK(swap_reverses_children<Tree>(), "Swapping nodes 1 and 2 reverses the order of the root's children");
+
+    STATIC_CHECK(
+      swapped_nodes_keep_parents_and_children<Tree>(),
+      "Each of two swapped nodes keeps its parent and its children"
+    );
 
     STATIC_CHECK(
       range_sort_reverses_children<Tree>(),
@@ -411,12 +440,17 @@ namespace sequoia::testing
 
     STATIC_CHECK(
       inserted_child_precedes_other<Tree>(),
-      "insert_node returns the index of the child it inserts, which is lower than that of the root's other child"
+      "insert_node gives the child it inserts a lower index than the root's other child, and returns that index"
+    );
+
+    STATIC_CHECK(
+      inserted_node_is_child_of_given_parent<Tree>(),
+      "A node inserted at 2 with parent 1 is a child of node 1"
     );
 
     STATIC_CHECK(
       added_node_takes_last_index<Tree>(),
-      "A node added as a child of node 1 takes the index after the last node's"
+      "add_node gives a new child of node 1 the index after the last node's, and returns that index"
     );
   }
 
@@ -543,6 +577,11 @@ namespace sequoia::testing
         {report(""), initCheckFn, initializer{42, {{-7}, {6, {{3}}}}}}
       } // end nodes
     };
+
+    add_refusal<tree_t, std::out_of_range>(
+      *this, g, context, 0, "Prune an empty tree",
+      [](tree_t& t) { t.prune(0); }
+    );
 
     add_refusal<tree_t, std::out_of_range>(
       *this, g, context, 2, "Prune a node the tree lacks",
@@ -715,6 +754,11 @@ namespace sequoia::testing
     );
 
     add_refusal<tree_t, std::out_of_range>(
+      *this, g, context, one_child, "Swap a node the tree lacks with itself",
+      [](tree_t& t) { t.swap_nodes(2, 2); }
+    );
+
+    add_refusal<tree_t, std::out_of_range>(
       *this, g, context, one_child, "Swap an absent node with the root",
       [](tree_t& t) { t.swap_nodes(2, 0); }
     );
@@ -839,7 +883,9 @@ namespace sequoia::testing
 
     auto rootWeights{
       [](const auto& forest) {
-        return forest | std::views::transform([](const auto& adaptor){ return root_weight(adaptor); }) | std::ranges::to<std::vector>();
+        return   forest
+               | std::views::transform([](const auto& adaptor){ return root_weight(adaptor); })
+               | std::ranges::to<std::vector>();
       }
     };
 
