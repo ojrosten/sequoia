@@ -113,7 +113,7 @@ namespace sequoia::testing
       std::format("Undirected graph with {}", meta::tidy_type_name(meta::type_name<EdgeStorageConfig>()))
     };
 
-    // No mutation reaches edge_5 or loop_5: they are inputs
+    // No transition from another state leads to edge_5 or loop_5
     enum state : std::size_t { edge_5, edge_6, edge_7, loop_5, loop_7, edges_5_7, edges_5_5, edges_7_7 };
 
     transition_graph_type<graph_t> trg{};
@@ -192,7 +192,7 @@ namespace sequoia::testing
       std::format("Embedded graph with {}", meta::tidy_type_name(meta::type_name<EdgeStorageConfig>()))
     };
 
-    // No mutation reaches edges_5_6 or loop_4_edge_5: they are inputs
+    // No transition from another state leads to edges_5_6 or loop_4_edge_5
     enum state : std::size_t {
       edges_5_6,
       edges_7_6,
@@ -336,7 +336,7 @@ namespace sequoia::testing
       std::format("Undirected graph with {}", meta::tidy_type_name(meta::type_name<EdgeStorageConfig>()))
     };
 
-    // No mutation reaches edge_5 or loop_5: they are inputs
+    // No transition from another state leads to edge_5 or loop_5
     enum state : std::size_t { edge_5, edge_6, edge_7, loop_5, loop_7, edges_5_7 };
 
     transition_graph_type<graph_t> trg{};
@@ -387,7 +387,7 @@ namespace sequoia::testing
 
     const std::string context{"Directed graph"};
 
-    // No mutation reaches two_nodes: it is an input
+    // No transition from another state leads to two_nodes
     enum state : std::size_t { two_nodes, inserted_ahead, inserted_at_end, inserted_ahead_then_between };
 
     transition_graph_type<graph_t> trg{};

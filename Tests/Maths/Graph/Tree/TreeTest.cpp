@@ -16,7 +16,10 @@
 
 #include <algorithm>
 #include <array>
+#include <concepts>
+#include <cstddef>
 #include <format>
+#include <functional>
 #include <iterator>
 #include <ranges>
 #include <stdexcept>
@@ -127,9 +130,10 @@ namespace sequoia::testing
       };
     }
 
-    /** \brief Returns a CheckFn for a transition graph, checking equality on
-               every edge of the transition graph, and `check_semantics` on
-               every such edge that is not a self-loop.
+    /** \brief Returns a CheckFn for a transition graph.
+
+        The CheckFn checks equality on every edge of the transition graph, and
+        calls `check_semantics` on every such edge that is not a self-loop.
      */
     template<maths::dynamic_tree Tree>
     [[nodiscard]]
@@ -155,6 +159,15 @@ namespace sequoia::testing
       [](const auto& l, const auto& r) { return l.target_node() > r.target_node(); }
     };
 
+    /** \brief Sorts the root's edges by ascending index of their targets, the
+               order that a tree built from an initializer has.
+     */
+    template<maths::dynamic_tree Tree>
+    constexpr void sort_root_edges(Tree& tree)
+    {
+      tree.sort_edges(tree.cedges(0), by_ascending_target);
+    }
+
     template<maths::dynamic_tree Tree>
     [[nodiscard]]
     constexpr bool pruning_removes_child()
@@ -166,32 +179,49 @@ namespace sequoia::testing
 
     template<maths::dynamic_tree Tree>
     [[nodiscard]]
-    constexpr bool swap_reverses_children()
+    constexpr bool pruning_keeps_edge_order()
+    {
+      Tree t{{42, {{-7}, {6}, {3}}}};
+      t.sort_edges(t.cedges(0), by_descending_target);
+      t.prune(1);
+
+      Tree prediction{{42, {{6}, {3}}}};
+      prediction.sort_edges(prediction.cedges(0), by_descending_target);
+      return t == prediction;
+    }
+
+    /** \brief Returns whether `reorderNodes` reverses the order of the root's
+               children, in a tree whose root has two.
+     */
+    template<maths::dynamic_tree Tree, std::invocable<Tree&> Operation>
+    [[nodiscard]]
+    constexpr bool reverses_children(Operation reorderNodes)
     {
       Tree t{{42, {{-7}, {6}}}};
-      t.swap_nodes(1, 2);
-      t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
+      reorderNodes(t);
+      sort_root_edges(t);
       return t == Tree{{42, {{6}, {-7}}}};
+    }
+
+    template<maths::dynamic_tree Tree>
+    [[nodiscard]]
+    constexpr bool swap_reverses_children()
+    {
+      return reverses_children<Tree>([](Tree& t) { t.swap_nodes(1, 2); });
     }
 
     template<maths::dynamic_tree Tree>
     [[nodiscard]]
     constexpr bool range_sort_reverses_children()
     {
-      Tree t{{42, {{-7}, {6}}}};
-      t.sort_nodes(1, 3, std::ranges::greater{});
-      t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
-      return t == Tree{{42, {{6}, {-7}}}};
+      return reverses_children<Tree>([](Tree& t) { t.sort_nodes(1, 3, std::ranges::greater{}); });
     }
 
     template<maths::dynamic_tree Tree>
     [[nodiscard]]
     constexpr bool whole_sort_reverses_children()
     {
-      Tree t{{42, {{-7}, {6}}}};
-      t.sort_nodes(root_first_then_descending_index);
-      t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
-      return t == Tree{{42, {{6}, {-7}}}};
+      return reverses_children<Tree>([](Tree& t) { t.sort_nodes(root_first_then_descending_index); });
     }
 
     template<maths::dynamic_tree Tree>
@@ -200,7 +230,7 @@ namespace sequoia::testing
     {
       Tree t{{42, {{6}}}};
       t.insert_node(1, 0, -7);
-      t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
+      sort_root_edges(t);
       return t == Tree{{42, {{-7}, {6}}}};
     }
 
@@ -333,6 +363,8 @@ namespace sequoia::testing
     // function template as a redefinition of the first's lambda (C2011).
     STATIC_CHECK(pruning_removes_child<Tree>(), "Pruning a node removes its child too");
 
+    STATIC_CHECK(pruning_keeps_edge_order<Tree>(), "Pruning a child of the root keeps the order of the root's other edges");
+
     STATIC_CHECK(swap_reverses_children<Tree>(), "Swapping nodes 1 and 2 reverses the order of the root's children");
 
     STATIC_CHECK(
@@ -391,8 +423,8 @@ namespace sequoia::testing
           edge_t{1, report("Add node to empty tree"), [](tree_t t) { t.add_node(tree_t::npos, 42); return t; }}
         }, // end node 0 edges
         {
-          edge_t{2, report("Add second node"), [](tree_t t) { t.add_node(0, -7); return t; }},
-          edge_t{3, report("Add second node"), [](tree_t t) { t.add_node(0, 6); return t; }},
+          edge_t{2, report("Add a second node of weight -7"), [](tree_t t) { t.add_node(0, -7); return t; }},
+          edge_t{3, report("Add a second node of weight 6"),  [](tree_t t) { t.add_node(0, 6); return t; }},
           edge_t{0, report("Prune a chain whose indices fall from the root's child to the leaf"), [](tree_t t) {
               t.add_node(0, 1);
               t.add_node(1, 2);
@@ -409,13 +441,13 @@ namespace sequoia::testing
           edge_t{0, report("Prune both nodes"),  [](tree_t t) { t.prune(0); return t; }}
         }, // end node 2 edges
         {
-          edge_t{4, report("Insert node"), [](tree_t t) -> tree_t {
+          edge_t{4, report("Insert a node, then sort the root's edges"), [](tree_t t) -> tree_t {
               t.insert_node(1, 0, -7);
               t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
               return t;
             }
           },
-          edge_t{4, report("Insert node"), [](tree_t t) -> tree_t {
+          edge_t{4, report("Insert a node, then sort the root's edges stably"), [](tree_t t) -> tree_t {
               t.insert_node(1, 0, -7);
               t.stable_sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
               return t;
@@ -443,7 +475,7 @@ namespace sequoia::testing
               return t;
             }
           },
-          edge_t{2, report("Prune a branch whose first edge goes to its leaf"), [](tree_t t) {
+          edge_t{2, report("Prune right branch, with the edges of its top node in descending order of target"), [](tree_t t) {
               t.sort_edges(t.cbegin_edges(2), t.cend_edges(2), by_descending_target);
               t.prune(2);
               return t;
@@ -541,21 +573,21 @@ namespace sequoia::testing
               return t;
             }
           },
-          edge_t{two_children_swapped, report("Sort a range of nodes from the root, keeping it first"), [](tree_t t) {
+          edge_t{two_children_swapped, report("Sort a range of nodes from the root, keeping the root first"), [](tree_t t) {
               t.sort_nodes(0, 3, root_first_then_descending_index);
-              t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
+              sort_root_edges(t);
               return t;
             }
           },
           edge_t{two_children_swapped, report("Sort all the nodes, keeping the root first"), [](tree_t t) {
               t.sort_nodes(root_first_then_descending_index);
-              t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
+              sort_root_edges(t);
               return t;
             }
           },
           edge_t{two_children_swapped, report("Swap the two children"), [](tree_t t) {
               t.swap_nodes(1, 2);
-              t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
+              sort_root_edges(t);
               return t;
             }
           }
@@ -563,15 +595,15 @@ namespace sequoia::testing
         {  // begin 'two_children_swapped'
         }, // end 'two_children_swapped'
         {  // begin 'star'
-          edge_t{star_odd_children_first, report("Sort a range with some nodes equivalent to the root"), [](tree_t t) {
+          edge_t{star_odd_children_first, report("Sort a range of nodes by a comparator that treats some nodes as equivalent to the root"), [](tree_t t) {
               t.sort_nodes(0, t.order(), root_and_odd_nodes_first);
-              t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
+              sort_root_edges(t);
               return t;
             }
           },
-          edge_t{star_odd_children_first, report("Sort all the nodes with some equivalent to the root"), [](tree_t t) {
+          edge_t{star_odd_children_first, report("Sort all the nodes by a comparator that treats some nodes as equivalent to the root"), [](tree_t t) {
               t.sort_nodes(root_and_odd_nodes_first);
-              t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
+              sort_root_edges(t);
               return t;
             }
           }
@@ -740,18 +772,18 @@ namespace sequoia::testing
         {report(""), initCheckFn, initializer{{{}}}},
         // x   x
         //  \ /
-        //   42
+        //   x
         {report(""), initCheckFn, initializer{{{}, {}}}},
         //       x
         //      /
         // x   x
         //  \ /
-        //   42
+        //   x
         {report(""), initCheckFn, initializer{{{}, {{{}}}}}}
       } // end nodes
     };
 
-    transition_checker_t::check(report(""), g, tree_transition_check_fn<tree_t>(*this));
+    transition_checker_t::check(report(tree_description<tree_t>()), g, tree_transition_check_fn<tree_t>(*this));
   }
 
   void tree_test::test_forest_ranges()
@@ -799,7 +831,6 @@ namespace sequoia::testing
     check_exception_thrown<std::out_of_range>("root_weight of an adaptor at a node its tree has lost",
                                               [&rootAdaptor](){ return root_weight(rootAdaptor); });
 
-    // At node 0, the node storage would refuse the mutation itself
     check_exception_thrown<std::out_of_range>("mutate_root_weight of an adaptor beyond the end of its tree",
                                               [&leafAdaptor](){ mutate_root_weight(leafAdaptor, [](int& w){ ++w; }); });
   }
