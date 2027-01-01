@@ -34,6 +34,7 @@
 #include "sequoia/PlatformSpecific/Preprocessor.hpp"
 #include "sequoia/Core/DataStructures/PartitionedData.hpp"
 
+#include <concepts>
 #include <cstddef>
 #include <functional>
 #include <limits>
@@ -1086,7 +1087,7 @@ namespace sequoia
         return {node, numeric::unchecked_conversion_to<std::size_t>(std::ranges::distance(cbegin_edges(node), citer))};
       }
 
-      template<class Pred>
+      template<std::predicate<const edge_type&> Pred>
       constexpr void erase_from_partition_if(const edge_index_type partitionIndex, Pred pred)
       {
         auto discarded{std::ranges::remove_if(m_Edges.begin_partition(partitionIndex), m_Edges.end_partition(partitionIndex), pred)};
@@ -1666,9 +1667,12 @@ namespace sequoia
         set_source_edge_weight(to_edge_iterator(citer), std::move(sourceWeight));
       }
 
-      /** \brief Erases the first half of a join, at `pos` in the partition of
-                 `node1`, on destruction unless the size of the partition of
-                 `node2` has changed since construction.
+      /** \brief A guard that undoes the first half of a join whose second half
+                 fails.
+
+          On destruction, the guard erases the edge at `pos` in the partition
+          of `node1`, unless the size of the partition of `node2` has changed
+          since construction.
        */
       class [[nodiscard]] join_sentinel
       {
