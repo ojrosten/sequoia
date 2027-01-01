@@ -18,6 +18,8 @@ namespace sequoia::testing
 
   namespace
   {
+    using edgeless_graph_t = static_embedded_graph<0, stability_check_node_count, null_weight, std::size_t>;
+
     class compare
     {
       static_undirected_embedded_graph_fundamental_weight_test& m_Test;
@@ -61,7 +63,7 @@ namespace sequoia::testing
     test_node_1_1_node_0_0();
     test_node_1_1_node_0_0interleaved();
 
-    check_sort_nodes_is_stable<static_embedded_graph<0, stability_check_node_count, null_weight, std::size_t>>(*this);
+    check_sort_nodes_is_stable<edgeless_graph_t>(*this);
   }
 
   static_assert(   (1 < stability_check_equivalence_class_count)
@@ -98,8 +100,6 @@ namespace sequoia::testing
       }()
     );
 
-    using edgeless_graph_t = static_embedded_graph<0, stability_check_node_count, null_weight, std::size_t>;
-
     // Node i has weight i, so the comparator orders the nodes by the
     // remainders of their weights
     STATIC_CHECK(
@@ -107,7 +107,7 @@ namespace sequoia::testing
         auto g{edgeless_graph_with_node_weights<edgeless_graph_t>(ascending_stability_check_weights())};
 
         g.sort_nodes([](std::size_t i, std::size_t j) {
-          return (i % stability_check_equivalence_class_count) < (j % stability_check_equivalence_class_count);
+          return stability_check_equivalence_class_of(i) < stability_check_equivalence_class_of(j);
         });
 
         return g == edgeless_graph_with_node_weights<edgeless_graph_t>(remainder_sorted_stability_check_weights());

@@ -45,6 +45,13 @@ namespace sequoia::testing
    */
   inline constexpr std::size_t stability_check_equivalence_class_count{4};
 
+  /** \brief Returns the class of equivalent weights that holds `weight`. */
+  [[nodiscard]]
+  constexpr std::size_t stability_check_equivalence_class_of(std::size_t weight)
+  {
+    return weight % stability_check_equivalence_class_count;
+  }
+
   using stability_check_weights_type = std::array<std::size_t, stability_check_node_count>;
 
   /** \brief Returns the weights `0` to `stability_check_node_count - 1`, in
@@ -58,16 +65,16 @@ namespace sequoia::testing
     return weights;
   }
 
-  /** \brief Returns `ascending_stability_check_weights()`, ordered by their
-             remainders on division by
-             `stability_check_equivalence_class_count`, and each class in
-             ascending order.
+  /** \brief Returns the weights of `ascending_stability_check_weights()`, in
+             ascending order of remainder on division by
+             `stability_check_equivalence_class_count`, and of weight where
+             the remainders are equal.
    */
   [[nodiscard]]
   constexpr stability_check_weights_type remainder_sorted_stability_check_weights()
   {
     auto remainderThenWeight{
-      [](std::size_t weight) { return std::pair{weight % stability_check_equivalence_class_count, weight}; }
+      [](std::size_t weight) { return std::pair{stability_check_equivalence_class_of(weight), weight}; }
     };
 
     auto weights{ascending_stability_check_weights()};
@@ -114,8 +121,8 @@ namespace sequoia::testing
              them.
 
       The check sorts by remainders twice: over every node, and over the
-      nodes from 1 on. Both sorts reach the same state, since node 0 has
-      weight 0, the least weight of its class, and so stays first.
+      nodes from 1 on. Both sorts reach the same state, since a stable sort
+      of every node keeps node 0 first: node 0's remainder, 0, is the least.
    */
   template<maths::network G>
   void check_sort_nodes_is_stable(regular_test& test)
@@ -133,8 +140,8 @@ namespace sequoia::testing
     auto remainderComparatorFor{
       [weightOf](const G& g) {
         return [&g, weightOf](std::size_t i, std::size_t j) {
-          return   (weightOf(g, i) % stability_check_equivalence_class_count)
-                 < (weightOf(g, j) % stability_check_equivalence_class_count);
+          return   stability_check_equivalence_class_of(weightOf(g, i))
+                 < stability_check_equivalence_class_of(weightOf(g, j));
         };
       }
     };
