@@ -1,2 +1,2 @@
 tree_test
-Standard Top Level Checks:               541;  Failures:  0  [Deep checks: 42626]
+Standard Top Level Checks:               547;  Failures:  0  [Deep checks: 42632]

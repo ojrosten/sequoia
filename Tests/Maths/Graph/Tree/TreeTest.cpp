@@ -92,8 +92,8 @@ namespace sequoia::testing
       return std::views::iota(1, nodeCount) | std::ranges::to<std::vector>();
     }
 
-    /** \brief Returns the odd weights of `star_child_weights()`, then its even
-               ones, each in ascending order.
+    /** \brief Returns the odd weights of `star_child_weights()`, in ascending
+               order, then its even weights, in ascending order.
      */
     [[nodiscard]]
     std::vector<int> star_child_weights_odd_first()
@@ -159,8 +159,10 @@ namespace sequoia::testing
       [](const auto& l, const auto& r) { return l.target_node() > r.target_node(); }
     };
 
-    /** \brief Sorts the root's edges by ascending index of their targets, the
-               order that a tree built from an initializer has.
+    /** \brief Sorts the root's edges by ascending index of their targets.
+
+        The root's edges are already sorted so in a tree built from an
+        initializer.
      */
     template<maths::dynamic_tree Tree>
     constexpr void sort_root_edges(Tree& tree)
@@ -175,6 +177,15 @@ namespace sequoia::testing
       Tree t{{42, {{-7, {{3}}}, {6}}}};
       t.prune(1);
       return t == Tree{{42, {{6}}}};
+    }
+
+    template<maths::dynamic_tree Tree>
+    [[nodiscard]]
+    constexpr bool pruning_keeps_grandchild()
+    {
+      Tree t{{42, {{-7}, {6, {{3}}}}}};
+      t.prune(1);
+      return t == Tree{{42, {{6, {{3}}}}}};
     }
 
     template<maths::dynamic_tree Tree>
@@ -229,9 +240,9 @@ namespace sequoia::testing
     constexpr bool inserted_child_precedes_other()
     {
       Tree t{{42, {{6}}}};
-      t.insert_node(1, 0, -7);
+      const auto inserted{t.insert_node(1, 0, -7)};
       sort_root_edges(t);
-      return t == Tree{{42, {{-7}, {6}}}};
+      return (inserted == 1) && (t == Tree{{42, {{-7}, {6}}}});
     }
 
     template<maths::dynamic_tree Tree>
@@ -255,6 +266,12 @@ namespace sequoia::testing
     template<class Tree, class Compare>
     inline constexpr bool sort_range_of_nodes_callable_v{
       requires(Tree& tree, Compare c) { tree.sort_nodes(0, 1, c); }
+    };
+
+    struct rvalue_only_comparison
+    {
+      [[nodiscard]]
+      constexpr bool operator()(std::size_t i, std::size_t j) && { return i < j; }
     };
 
     template<class Compare>
@@ -320,6 +337,7 @@ namespace sequoia::testing
     STATIC_CHECK( root_order_check_callable_v<     lvalue_comparison_t>);
     STATIC_CHECK(!root_order_check_callable_v<     rvalue_comparison_t>);
     STATIC_CHECK(!root_order_check_callable_v<void_result_comparison_t>);
+    STATIC_CHECK(!root_order_check_callable_v<  rvalue_only_comparison>);
 
     STATIC_CHECK(
       []() {
@@ -328,6 +346,15 @@ namespace sequoia::testing
         return true;
       }(),
       "check_no_node_ordered_before_root calls a comparator that takes its arguments by non-const reference"
+    );
+
+    STATIC_CHECK(
+      []() {
+        std::ranges::greater descending{};
+        tree_errors::check_no_node_ordered_before_root(0, descending);
+        return true;
+      }(),
+      "check_no_node_ordered_before_root accepts an empty range, whatever the comparator"
     );
   }
 
@@ -363,7 +390,12 @@ namespace sequoia::testing
     // function template as a redefinition of the first's lambda (C2011).
     STATIC_CHECK(pruning_removes_child<Tree>(), "Pruning a node removes its child too");
 
-    STATIC_CHECK(pruning_keeps_edge_order<Tree>(), "Pruning a child of the root keeps the order of the root's other edges");
+    STATIC_CHECK(pruning_keeps_grandchild<Tree>(), "Pruning a child of the root keeps the other child's own child");
+
+    STATIC_CHECK(
+      pruning_keeps_edge_order<Tree>(),
+      "Pruning a child of the root keeps the order of the root's remaining edges"
+    );
 
     STATIC_CHECK(swap_reverses_children<Tree>(), "Swapping nodes 1 and 2 reverses the order of the root's children");
 
@@ -379,7 +411,7 @@ namespace sequoia::testing
 
     STATIC_CHECK(
       inserted_child_precedes_other<Tree>(),
-      "A child inserted at 1 has a lower index than the root's other child"
+      "insert_node returns the index of the child it inserts, which is lower than that of the root's other child"
     );
 
     STATIC_CHECK(
@@ -475,7 +507,10 @@ namespace sequoia::testing
               return t;
             }
           },
-          edge_t{2, report("Prune right branch, with the edges of its top node in descending order of target"), [](tree_t t) {
+          edge_t{
+            2,
+            report("Prune right branch, with the edges of its top node in descending order of target"),
+            [](tree_t t) {
               t.sort_edges(t.cbegin_edges(2), t.cend_edges(2), by_descending_target);
               t.prune(2);
               return t;
@@ -573,7 +608,10 @@ namespace sequoia::testing
               return t;
             }
           },
-          edge_t{two_children_swapped, report("Sort a range of nodes from the root, keeping the root first"), [](tree_t t) {
+          edge_t{
+            two_children_swapped,
+            report("Sort a range of nodes from the root, keeping the root first"),
+            [](tree_t t) {
               t.sort_nodes(0, 3, root_first_then_descending_index);
               sort_root_edges(t);
               return t;
@@ -595,13 +633,19 @@ namespace sequoia::testing
         {  // begin 'two_children_swapped'
         }, // end 'two_children_swapped'
         {  // begin 'star'
-          edge_t{star_odd_children_first, report("Sort a range of nodes by a comparator that treats some nodes as equivalent to the root"), [](tree_t t) {
+          edge_t{
+            star_odd_children_first,
+            report("Sort a range of nodes by a comparator that treats some nodes as equivalent to the root"),
+            [](tree_t t) {
               t.sort_nodes(0, t.order(), root_and_odd_nodes_first);
               sort_root_edges(t);
               return t;
             }
           },
-          edge_t{star_odd_children_first, report("Sort all the nodes by a comparator that treats some nodes as equivalent to the root"), [](tree_t t) {
+          edge_t{
+            star_odd_children_first,
+            report("Sort all the nodes by a comparator that treats some nodes as equivalent to the root"),
+            [](tree_t t) {
               t.sort_nodes(root_and_odd_nodes_first);
               sort_root_edges(t);
               return t;
