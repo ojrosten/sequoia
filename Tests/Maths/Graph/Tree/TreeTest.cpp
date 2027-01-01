@@ -155,6 +155,68 @@ namespace sequoia::testing
       [](const auto& l, const auto& r) { return l.target_node() > r.target_node(); }
     };
 
+    template<maths::dynamic_tree Tree>
+    [[nodiscard]]
+    constexpr bool pruning_removes_child()
+    {
+      Tree t{{42, {{-7, {{3}}}, {6}}}};
+      t.prune(1);
+      return t == Tree{{42, {{6}}}};
+    }
+
+    template<maths::dynamic_tree Tree>
+    [[nodiscard]]
+    constexpr bool swap_reverses_children()
+    {
+      Tree t{{42, {{-7}, {6}}}};
+      t.swap_nodes(1, 2);
+      t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
+      return t == Tree{{42, {{6}, {-7}}}};
+    }
+
+    template<maths::dynamic_tree Tree>
+    [[nodiscard]]
+    constexpr bool range_sort_reverses_children()
+    {
+      Tree t{{42, {{-7}, {6}}}};
+      t.sort_nodes(1, 3, std::ranges::greater{});
+      t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
+      return t == Tree{{42, {{6}, {-7}}}};
+    }
+
+    template<maths::dynamic_tree Tree>
+    [[nodiscard]]
+    constexpr bool whole_sort_reverses_children()
+    {
+      Tree t{{42, {{-7}, {6}}}};
+      t.sort_nodes(root_first_then_descending_index);
+      t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
+      return t == Tree{{42, {{6}, {-7}}}};
+    }
+
+    template<maths::dynamic_tree Tree>
+    [[nodiscard]]
+    constexpr bool inserted_child_precedes_other()
+    {
+      Tree t{{42, {{6}}}};
+      t.insert_node(1, 0, -7);
+      t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
+      return t == Tree{{42, {{-7}, {6}}}};
+    }
+
+    template<maths::dynamic_tree Tree>
+    [[nodiscard]]
+    constexpr bool added_node_takes_last_index()
+    {
+      // The constructor from an initializer and add_node share their
+      // implementation, so a comparison of the two trees alone would miss a
+      // node that both put at a wrong index
+      Tree t{{42, {{-7}}}};
+      t.add_node(1, 3);
+      return    (t == Tree{{42, {{-7, {{3}}}}}})
+             && std::ranges::equal(t.cnode_weights(), std::array{42, -7, 3});
+    }
+
     template<class Tree, class Compare>
     inline constexpr bool sort_all_nodes_callable_v{
       requires(Tree& tree, Compare c) { tree.sort_nodes(c); }
@@ -266,81 +328,32 @@ namespace sequoia::testing
   template<maths::dynamic_tree Tree>
   void tree_test::test_constant_evaluation_of()
   {
-    // Each lambda is named, not written in its STATIC_CHECK: MSVC 19.52 gives
-    // two lambdas in the STATIC_CHECKs of one function template the same type
-    constexpr auto prunesChildToo{
-      []() {
-        Tree t{{42, {{-7, {{3}}}, {6}}}};
-        t.prune(1);
-        return t == Tree{{42, {{6}}}};
-      }
-    };
+    // TODO: write each evaluation as a lambda in its STATIC_CHECK, once MSVC
+    // accepts that. MSVC 19.52 reports the second such STATIC_CHECK of a
+    // function template as a redefinition of the first's lambda (C2011).
+    STATIC_CHECK(pruning_removes_child<Tree>(), "Pruning a node removes its child too");
 
-    STATIC_CHECK(prunesChildToo(), "Pruning a node removes its child too");
-
-    constexpr auto swapReversesChildren{
-      []() {
-        Tree t{{42, {{-7}, {6}}}};
-        t.swap_nodes(1, 2);
-        t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
-        return t == Tree{{42, {{6}, {-7}}}};
-      }
-    };
-
-    STATIC_CHECK(swapReversesChildren(), "Swapping nodes 1 and 2 reverses the order of the root's children");
-
-    constexpr auto rangeSortReversesChildren{
-      []() {
-        Tree t{{42, {{-7}, {6}}}};
-        t.sort_nodes(1, 3, std::ranges::greater{});
-        t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
-        return t == Tree{{42, {{6}, {-7}}}};
-      }
-    };
+    STATIC_CHECK(swap_reverses_children<Tree>(), "Swapping nodes 1 and 2 reverses the order of the root's children");
 
     STATIC_CHECK(
-      rangeSortReversesChildren(),
+      range_sort_reverses_children<Tree>(),
       "Sorting the nodes from 1 on by descending index reverses the order of the root's children"
     );
 
-    constexpr auto wholeSortReversesChildren{
-      []() {
-        Tree t{{42, {{-7}, {6}}}};
-        t.sort_nodes(root_first_then_descending_index);
-        t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
-        return t == Tree{{42, {{6}, {-7}}}};
-      }
-    };
-
     STATIC_CHECK(
-      wholeSortReversesChildren(),
+      whole_sort_reverses_children<Tree>(),
       "Sorting all the nodes by descending index, the root first, reverses the order of the root's children"
     );
 
-    constexpr auto insertedChildPrecedesOther{
-      []() {
-        Tree t{{42, {{6}}}};
-        t.insert_node(1, 0, -7);
-        t.sort_edges(t.cbegin_edges(0), t.cend_edges(0), by_ascending_target);
-        return t == Tree{{42, {{-7}, {6}}}};
-      }
-    };
+    STATIC_CHECK(
+      inserted_child_precedes_other<Tree>(),
+      "A child inserted at 1 has a lower index than the root's other child"
+    );
 
-    STATIC_CHECK(insertedChildPrecedesOther(), "A child inserted at 1 has a lower index than the root's other child");
-
-    // The constructor from an initializer and add_node share their
-    // implementation, so a comparison of the two trees alone would miss a
-    // node that both put at a wrong index
-    constexpr auto addedNodeTakesLastIndex{
-      []() {
-        Tree t{{42, {{-7}}}};
-        t.add_node(1, 3);
-        return    (t == Tree{{42, {{-7, {{3}}}}}})
-               && std::ranges::equal(t.cnode_weights(), std::array{42, -7, 3});
-      }
-    };
-
-    STATIC_CHECK(addedNodeTakesLastIndex(), "A node added as a child of node 1 takes the index after the last node's");
+    STATIC_CHECK(
+      added_node_takes_last_index<Tree>(),
+      "A node added as a child of node 1 takes the index after the last node's"
+    );
   }
 
   void tree_test::test_node_weighted_trees()
