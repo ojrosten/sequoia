@@ -1109,19 +1109,29 @@ jobs:
 
       # The artifact takes the working copies of the performance test and the
       # reported-durations test for their io.txt files, which hold the timings
-      # that "Report the performance test's timings" prints. It does not take the versioned trees: the patch holds
-      # what moved in them, without the megabytes that did not. The artifact
+      # that "Report the performance test's timings" prints. It does not take
+      # the versioned trees: the patch holds what moved in them, without the
+      # megabytes that did not. The artifact
       # keeps its `-drift` name because statistical.yml collects the artifacts
       # by it.
       # The artifact also takes the performance-check-outcomes test's working
       # copy, which holds the summaries that the test compares with its
       # predictions.
       #
+      # The artifact takes the working copies of the test-creation, the
+      # project-creation and the end-to-end tests so that their predictions can
+      # be updated when the year changes. The creation commands write the
+      # current year into the copyright line of some of the files that these
+      # tests compare with predictions. In a run of the new year, the working
+      # copy holds the replacement of each such prediction. Replace those
+      # predictions alone, not a whole Prediction directory: that would delete
+      # its .seqpat files, and bring in output that differs from run to run.
+      #
       # A working copy lies under <source path less extension>/<test class>,
-      # so the paths below name both. A wrong path goes unnoticed:
-      # `if-no-files-found: warn` leaves the artifact a file short and the run
-      # green.
-      - name: Upload the drift, the run log, the execution records and the performance timings
+      # so the paths below name both. A wrong path goes unnoticed, since
+      # `if-no-files-found` acts only where all the paths together match no
+      # file.
+      - name: Upload the drift, the run log, the execution records and some tests' working copies
         if: ${{ always() && inputs.needs_testing == 'true' }}
         uses: actions/upload-artifact@v7
         with:
@@ -1133,8 +1143,14 @@ jobs:
             output/TestsTemporaryData/TestFramework/TestRunnerPerformanceCheckOutcomesFreeTest/test_runner_performance_check_outcomes_free_test/WorkingCopy/
             output/TestsTemporaryData/TestFramework/TestRunnerReportedDurationsFreeTest/test_runner_reported_durations_free_test/WorkingCopy/
             output/TestsTemporaryData/TestFramework/TestRunnerEndToEndFreeTest/test_runner_end_to_end_test/GeneratedProject/output/ExecutionRecords/
-            output/TestsTemporaryData/TestFramework/TestRunnerEndToEndFreeTest/test_runner_end_to_end_test/WorkingCopy/InitOutput/
+            output/TestsTemporaryData/TestFramework/TestRunnerEndToEndFreeTest/test_runner_end_to_end_test/WorkingCopy/
+            output/TestsTemporaryData/TestFramework/TestRunnerProjectCreation/test_runner_project_creation/WorkingCopy/
+            output/TestsTemporaryData/TestFramework/TestRunnerTestCreation/test_runner_test_creation/WorkingCopy/
             run-log/
+          # By default, the action leaves out hidden files, such as a created
+          # project's .gitignore. A comparison of the artifact's working copies
+          # with the predictions would then report those files as missing.
+          include-hidden-files: true
           if-no-files-found: warn
 
   # A column that reported without running the suite looks exactly like one
