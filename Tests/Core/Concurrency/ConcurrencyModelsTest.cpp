@@ -41,16 +41,18 @@ namespace sequoia::testing
   {
     using int_task = std::packaged_task<int()>;
 
-    /** \brief Returns the sum of the futures' values; a future whose value
-               is not ready after a wait of `deadline` for it, or whose task
-               was destroyed unrun, adds nothing.
+    /** \brief Returns the sum of the futures' values.
+
+        A future whose value is not ready once `deadline` has passed since the
+        call of `sum_results`, or whose task was destroyed unrun, adds nothing.
      */
     [[nodiscard]]
     std::size_t sum_results(std::span<std::future<std::size_t>> futures, const std::chrono::seconds deadline)
     {
+      const auto end{std::chrono::steady_clock::now() + deadline};
       auto resultOrZero{
-        [deadline](std::future<std::size_t>& f) -> std::size_t {
-          if(!try_wait_for_result(f, deadline))
+        [end](std::future<std::size_t>& f) -> std::size_t {
+          if(!try_wait_for_result_until(f, end))
             return 0;
 
           try
@@ -658,6 +660,11 @@ namespace sequoia::testing
 
     concurrent_calls pushers{numPushers, pushAndSum};
 
+    // A pusher waits up to one deadline at the gate, then up to another for
+    // its tasks. Were the wait for the pushers shorter, one late task could
+    // lose its pusher's whole sum.
+    constexpr auto deadlineForPushers{2 * deadline_for_a_hang};
+
     // This check sees a task that a push loses; a race between pushes that
     // loses no task is ThreadSanitizer's to see
     check(equality,
@@ -665,7 +672,7 @@ namespace sequoia::testing
                       numPushers,
                       pushesPerPusher,
                       modelKind),
-          sum_results(pushers.futures(), deadline_for_a_hang),
+          sum_results(pushers.futures(), deadlineForPushers),
           numPushers * pushesPerPusher);
   }
 

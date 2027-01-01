@@ -27,8 +27,23 @@ namespace sequoia::testing
   /** \brief A deadline meant to be far longer than any wait that the code
              under test ends, such as a wait for a task to run or for a push
              to wake a pop, so that only a hang reaches it.
+
+      On GitHub's Windows runners, under AddressSanitizer, such waits have
+      taken more than 5 seconds. The slowest run measured there of a whole test
+      with such waits took 45 seconds, so the deadline exceeds each wait in it.
    */
-  inline constexpr std::chrono::seconds deadline_for_a_hang{5};
+  inline constexpr std::chrono::seconds deadline_for_a_hang{60};
+
+  /** \brief Waits until `end` at the latest for `f`'s result, and returns
+             whether `f` is valid and its result is ready, so `false` for a
+             deferred function that has not run.
+   */
+  template<class T>
+  [[nodiscard]]
+  bool try_wait_for_result_until(const std::future<T>& f, const std::chrono::steady_clock::time_point end)
+  {
+    return f.valid() && (f.wait_until(end) == std::future_status::ready);
+  }
 
   /** \brief Waits at most `deadline` for `f`'s result, and returns whether
              `f` is valid and its result is ready, so `false` for a
@@ -38,7 +53,7 @@ namespace sequoia::testing
   [[nodiscard]]
   bool try_wait_for_result(const std::future<T>& f, const std::chrono::seconds deadline)
   {
-    return f.valid() && (f.wait_for(deadline) == std::future_status::ready);
+    return try_wait_for_result_until(f, std::chrono::steady_clock::now() + deadline);
   }
 
   /** \brief Calls `fn` `n` times, and returns the results. */
