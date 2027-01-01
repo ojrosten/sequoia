@@ -45,7 +45,7 @@ namespace sequoia::testing
    */
   inline constexpr std::size_t stability_check_equivalence_class_count{4};
 
-  /** \brief Returns the class of equivalent weights that holds `weight`. */
+  /** \brief Returns the index of the equivalence class that holds `weight`. */
   [[nodiscard]]
   constexpr std::size_t stability_check_equivalence_class_of(std::size_t weight)
   {
@@ -114,15 +114,20 @@ namespace sequoia::testing
     return g;
   }
 
-  /** \brief Checks, through `test`, that sorting the nodes of an edgeless
-             graph of type `G` by the remainders of their weights on division
-             by `stability_check_equivalence_class_count` keeps each class's
-             nodes in their order, and that sorting them by weight restores
-             them.
+  /** \brief Checks, through `test`, that the node sorts of `G` are stable.
+
+      The check sorts the nodes of an edgeless graph by the remainders of
+      their weights on division by
+      `stability_check_equivalence_class_count`, and expects nodes with
+      equal remainders to keep their order.
 
       The check sorts by remainders twice: over every node, and over the
       nodes from 1 on. Both sorts reach the same state, since a stable sort
-      of every node keeps node 0 first: node 0's remainder, 0, is the least.
+      of every node keeps node 0 first: the remainder of node 0's weight, 0,
+      is the least.
+
+      The check also sorts the nodes by weight, and expects the order that
+      they had before the sorts by remainders.
    */
   template<maths::network G>
   void check_sort_nodes_is_stable(regular_test& test)
@@ -172,7 +177,7 @@ namespace sequoia::testing
         {  // begin 'graph_description::remainder_sorted_weights'
           {
             graph_description::ascending_weights,
-            test.report("Sorting the nodes by weight"),
+            test.report("Sorting the nodes by weight restores their original order"),
             [weightOf](G g) -> G {
               g.sort_nodes([&g, weightOf](std::size_t i, std::size_t j) { return weightOf(g, i) < weightOf(g, j); });
               return g;
