@@ -34,6 +34,7 @@
 #include "sequoia/PlatformSpecific/Preprocessor.hpp"
 #include "sequoia/Core/DataStructures/PartitionedData.hpp"
 
+#include <concepts>
 #include <cstddef>
 #include <functional>
 #include <limits>
@@ -465,11 +466,11 @@ namespace sequoia
       // TODO: change semantics to non-throwing?
       /** \brief Swaps the `i`th and the `j`th of `node`'s edges.
 
+          Gives the strong exception guarantee in each case below.
+
           \throws std::out_of_range if one or more of these holds:
           - `node` is not less than `order()`;
           - `i` or `j` is not less than the number of `node`'s edges.
-
-          A refusal leaves the graph unchanged.
        */
       constexpr void swap_edges(edge_index_type node, edge_index_type i, edge_index_type j)
       {
@@ -489,8 +490,10 @@ namespace sequoia
           Every edge that targeted `i` targets `j`, and every edge that
           targeted `j` targets `i`.
 
+          Gives the strong exception guarantee in the case below.
+
           \throws std::out_of_range if `i`, `j` or both are not less than
-          `order()`. A refusal leaves the connectivity unchanged.
+          `order()`.
        */
       // TODO: change semantics to non-throwing?
       constexpr void swap_nodes(edge_index_type i, edge_index_type j)
@@ -686,7 +689,7 @@ namespace sequoia
         m_Edges.add_slot();
       }
 
-      size_type insert_node(const size_type node)
+      constexpr size_type insert_node(const size_type node)
       {
         const bool displacing{node < order()};
 
@@ -706,14 +709,17 @@ namespace sequoia
 
           Each node whose index exceeded `node` moves down one index, with
           its remaining edges. Every edge to such a node targets the node's
-          new index.
+          new index. The remaining edges of each node keep their order.
 
-          \throws std::out_of_range if `node` is not less than `order()`. A
-          refusal leaves the connectivity unchanged.
+          Gives the strong exception guarantee in the case below.
+
+          \throws std::out_of_range if `node` is not less than `order()`.
        */
-      void erase_node(const size_type node)
+      constexpr void erase_node(const size_type node)
       {
         graph_errors::check_node_index_range(order(), node);
+
+        auto targetsNode{[node](const edge_type& e) { return e.target_node() == node; }};
 
         if constexpr(!is_directed(flavour))
         {
@@ -730,14 +736,12 @@ namespace sequoia
 
           for(const auto partition : std::ranges::subrange{partitionsToVisit.begin(), duplicates.begin()})
           {
-            auto fn{[node](const edge_type& e) { return e.target_node() == node; }};
-
             if constexpr(edge_type::flavour == edge_flavour::partial_embedded)
             {
               // TODO: consider reversing iteration
               for(auto iter{m_Edges.begin_partition(partition)}; iter != m_Edges.end_partition(partition);)
               {
-                if(fn(*iter))
+                if(targetsNode(*iter))
                 {
                   iter = m_Edges.erase_from_partition(iter);
                   decrement_comp_indices(iter, m_Edges.end_partition(partition), 1);
@@ -750,7 +754,7 @@ namespace sequoia
             }
             else
             {
-              erase_from_partition_if(partition, fn);
+              erase_from_partition_if(partition, targetsNode);
             }
           }
         }
@@ -759,9 +763,7 @@ namespace sequoia
           for(size_type i{}; i < m_Edges.num_partitions(); ++i)
           {
             if(i == node) continue;
-            erase_from_partition_if(i, [node](const edge_type& e) {
-              return (e.target_node() == node);
-              });
+            erase_from_partition_if(i, targetsNode);
           }
         }
 
@@ -769,19 +771,21 @@ namespace sequoia
         fix_edge_data(
           [node](const auto targetNode) { return targetNode > node; },
           [](const auto index) { return index - 1; }
-	);
+        );
       }
 
       /** \brief Joins `node1` to `node2`; for a graph that is not directed,
                  the edge's partner joins `node2` to `node1`.
 
+          Gives the strong exception guarantee in the case below.
+
           \throws std::out_of_range if `node1`, `node2` or both are not less
-          than `order()`. A refusal leaves the graph unchanged.
+          than `order()`.
        */
       template<class... Args>
         requires (    std::is_empty_v<edge_meta_data_type>
                   && initializable_from<edge_weight_type, Args...>)
-      void join(const edge_index_type node1, const edge_index_type node2, Args&&... args)
+      constexpr void join(const edge_index_type node1, const edge_index_type node2, Args&&... args)
       {
         graph_errors::check_node_index_range(order(), node1, node2);
 
@@ -796,8 +800,10 @@ namespace sequoia
       /** \brief Joins `node1` to `node2`; for a graph that is not directed,
                  the edge's partner joins `node2` to `node1`.
 
+          Gives the strong exception guarantee in the case below.
+
           \throws std::out_of_range if `node1`, `node2` or both are not less
-          than `order()`. A refusal leaves the graph unchanged.
+          than `order()`.
        */
       template<class... Args>
         requires (   !std::is_empty_v<edge_meta_data_type>
@@ -855,8 +861,10 @@ namespace sequoia
           `pos2` is a position among the node's edges with the first half
           among them.
 
+          Gives the strong exception guarantee in the case below.
+
           \throws std::out_of_range if `pos2` exceeds one more than the
-          number of the node's edges. A refusal leaves the graph unchanged.
+          number of the node's edges.
        */
       template<class... Args>
         requires (    std::is_empty_v<edge_meta_data_type>
@@ -879,8 +887,10 @@ namespace sequoia
           `pos2` is a position among the node's edges with the first half
           among them.
 
+          Gives the strong exception guarantee in the case below.
+
           \throws std::out_of_range if `pos2` exceeds one more than the
-          number of the node's edges. A refusal leaves the graph unchanged.
+          number of the node's edges.
        */
       template<class... Args>
         requires (   !std::is_empty_v<edge_meta_data_type>
@@ -1075,8 +1085,8 @@ namespace sequoia
         return {node, numeric::unchecked_conversion_to<std::size_t>(std::ranges::distance(cbegin_edges(node), citer))};
       }
 
-      template<class Pred>
-      void erase_from_partition_if(const edge_index_type partitionIndex, Pred pred)
+      template<std::indirect_unary_predicate<edge_iterator> Pred>
+      constexpr void erase_from_partition_if(const edge_index_type partitionIndex, Pred pred)
       {
         auto discarded{std::ranges::remove_if(m_Edges.begin_partition(partitionIndex), m_Edges.end_partition(partitionIndex), pred)};
         m_Edges.erase_from_partition(discarded.begin(), discarded.end());
@@ -1655,17 +1665,20 @@ namespace sequoia
         set_source_edge_weight(to_edge_iterator(citer), std::move(sourceWeight));
       }
 
-      /** \brief Erases the first half of a join, at `pos` in the partition of
-                 `node1`, on destruction unless the size of the partition of
-                 `node2` has changed since construction.
+      /** \brief A guard that undoes the first half of a join whose second half
+                 fails.
+
+          On destruction, the guard erases the edge at `pos` in the partition
+          of `node1`, unless the size of the partition of `node2` has changed
+          since construction.
        */
       class [[nodiscard]] join_sentinel
       {
       public:
-        join_sentinel(connectivity_base& connectivity,
-                      const edge_index_type node1,
-                      const edge_index_type pos,
-                      const edge_index_type node2)
+        constexpr join_sentinel(connectivity_base& connectivity,
+                                const edge_index_type node1,
+                                const edge_index_type pos,
+                                const edge_index_type node2)
           : m_Connectivity{connectivity}
           , m_Node1{node1}
           , m_Pos{pos}
@@ -1676,7 +1689,7 @@ namespace sequoia
         join_sentinel(const join_sentinel&)            = delete;
         join_sentinel& operator=(const join_sentinel&) = delete;
 
-        ~join_sentinel()
+        constexpr ~join_sentinel()
         {
           if(m_Connectivity.m_Edges.size_of_partition(m_Node2) == m_InitialPartitionSize)
           {
@@ -1700,7 +1713,7 @@ namespace sequoia
 
       template<class... MetaData>
         requires (std::is_same_v<MetaData, edge_meta_data_type> && ...)
-      void reciprocal_join(const edge_index_type node1, const edge_index_type node2, MetaData... md)
+      constexpr void reciprocal_join(const edge_index_type node1, const edge_index_type node2, MetaData... md)
       {
         join_sentinel sentinel{*this, node1, m_Edges.size_of_partition(node1) - 1, node2};
         if constexpr(edge_type::flavour == edge_flavour::partial)
@@ -1768,7 +1781,7 @@ namespace sequoia
       }
 
       template<class... Args>
-      void add_to_partition(const edge_index_type node1, const edge_index_type node2, Args&&... args)
+      constexpr void add_to_partition(const edge_index_type node1, const edge_index_type node2, Args&&... args)
       {
         if constexpr (edge_type::flavour == edge_flavour::partial)
         {
